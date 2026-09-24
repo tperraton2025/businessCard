@@ -266,7 +266,6 @@ static inline void stm32_lock_release(LockingData_t *lock)
 /* Includes ----------------------------------------------------------------*/
 #include <FreeRTOS.h>
 #include <task.h>
-
 #if defined (__GNUC__) && !defined (__CC_ARM) && !(defined (__ARMCC_VERSION) && (__ARMCC_VERSION >= 6010050)) && configUSE_NEWLIB_REENTRANT == 0
 #warning Please set configUSE_NEWLIB_REENTRANT to 1 in FreeRTOSConfig.h, otherwise newlib will not be thread-safe
 #endif /* defined (__GNUC__) && !defined (__CC_ARM) && !(defined (__ARMCC_VERSION) && (__ARMCC_VERSION >= 6010050)) && configUSE_NEWLIB_REENTRANT == 0 */

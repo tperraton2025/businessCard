@@ -1,0 +1,11 @@
+# C sources
+C_SOURCES += \
+lib/Fonts/font8.c \
+lib/Fonts/font10.c \
+lib/Fonts/font12.c \
+lib/Fonts/font16.c \
+lib/Fonts/font20.c
+
+# C includes
+C_INCLUDES +=  \
+-Ilib/Fonts
