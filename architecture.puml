@@ -1,0 +1,133 @@
+@startuml architecture
+hide empty members
+
+class sGui{
++iGuiOpenTerminal()
++iGuiInit()
++iGuiOpenImage()
++iGuiOpenTextBox() 
+
+-sRingBuf items
+-sLcd   sLcd
+}
+
+sGui *-- sRingBuf
+sGui *-- item
+sGui *-- sLcd
+
+class sLcd{
++iLcdInit()
++iLcdSetArea()
++iLcdReSetArea()
++iLcdEditPixel()
++iLcdScroll() 
++iLcdUpload()  
+
+-eGuiEnum ucBufUse
+-u32 bytesTotl
+-u32 bytesDone
+-sRgbfFrm* psRgbFrm
+}
+
+sLcd *-- eGuiEnum
+sLcd o-- sRgbfFrm
+ 
+class item{
+eGuiEnum type
+sArea area
+sPoint pos
+}
+
+item o-- eGuiEnum
+item o-- sArea
+item o-- sPoint
+
+class sRgbfFrm{
+eGuiEnum type
++encode()
++decode()
+}
+
+class sBuf{
++psBufNew()
++vBufFree()
++pucBufData()
++usBufSize()
+u32 size
+u8 *data
+}
+
+class sRingBuf{
++psRingBufNew()
++vRingBufFree()
++iRingBufPushFront()
++iRingBufPushBack()
++iRingBufSpaceLeft()
++iRingBufItemsCount()
++pvRingBufPopFirst()
++pvRingBufPopLast()
++pvRingBufPeek()
+
+-u32 head
+-u32 tail
+-u32 len
+-u32 count
+-void **data
+}
+sRingBuf -- sBuf
+
+class sPoint{
++sPointNew(u16 sX, u16 sY)
++iPointAdjustX()
++iPointAdjustY()
++iPointCheckSumX()
++iPointCheckSumY()
++iPointSetX()
++iPointSetY()
+
++u16 sX
++u16 sY 
+}
+
+class sArea{
++iAreaSet()
++iAreaExpand()
++iAreaSplit()
++iAreaResize()
++iAreaMove()
++iAreaShrink()
++iAreaInsideArea()
++iPointInsideArea()
++vAreasSwapXY()
++sAreaWidth()
++sAreaHeight()
+
+-sPoint start
+-sPoint end
+-void **data
+}
+
+sArea o-- sPoint
+
+enum eGuiEnum
+
+@enduml
+
+/'
+abstract class  "abstract class"
+annotation      annotation
+circle          circle
+()              circle_short_form
+class           class
+class           class_stereo  <<stereotype>>
+dataclass       dataclass
+diamond         diamond
+<>              diamond_short_form
+entity          entity
+enum            enum
+exception       exception
+interface       interface
+metaclass       metaclass
+protocol        protocol
+record          record
+stereotype      stereotype'/
