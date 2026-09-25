@@ -21,19 +21,6 @@ typedef struct sGuiItem
 typedef struct sGui *psGui;
 typedef struct sTerm *psTerm;
 
-typedef struct sTxtEd
-{
-    eGuiEnum item;
-    sPoint pos;
-    sArea area;
-    char *str;
-    const sFont *font;
-    const sRgb *fColor;
-    const sRgb *tColor;
-    const sRgb *bColor;
-} sTxtEd;
-
-typedef struct sTxtEd *psTxtEd;
 
 typedef int (*drvInit)(void *, void *);
 
@@ -47,18 +34,18 @@ int iGuiInit(void *,
              const unsigned int);
 
 int iGuiPrintf(const char *const);
+int iGuiFillArea(const sArea *, cpsRgb);
+
 int iGuiDrawChar(const sArea *frm,
                  const char chr,
                  const font_h font,
                  cpsRgb fColor,
                  cpsRgb bColor);
-int iGuiFillArea(const sArea *, cpsRgb);
 int iGuiDrawRectangle(const sArea *,
                       const sRgb *,
                       const sRgb *,
                       unsigned int);
 int iGuiFill(cpsRgb);
-unsigned int uiGuiMaxStringLen(void);
  
 
 /** Terminal    */

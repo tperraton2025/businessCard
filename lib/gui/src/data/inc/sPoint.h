@@ -3,8 +3,8 @@
 
 typedef struct
 {
-    short x;
-    short y;
+    short sX;
+    short sY;
 } sPoint;
 
 sPoint sPointNew(short x, short y);

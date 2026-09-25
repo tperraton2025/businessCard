@@ -1,6 +1,7 @@
 #include <gPort.h>
 #include <runtime.h>
 #include <sArea.h>
+#include <sEditor.h>
 #include <sGui.h>
 #include <sRgb.h>
 #include <sTerm.h>
@@ -56,8 +57,11 @@ static int iTerminalPrompt(psTerm term,
                            const struct sString *const psStr)
 {
     int ret = 0;
+
+    if (!psStr)
+        return -1;
+
     unsigned short usCharOffset = 0U;
-    assert(psStr);
 
     unsigned int len = uiStringLen(psStr);
 
@@ -72,8 +76,8 @@ static int iTerminalPrompt(psTerm term,
 
 static int iTerminalResetCursor(psTerm term)
 {
-    term->editor.pos.y = 1;
-    term->editor.pos.x = 1;
+    term->editor.sPointCursor.sY = 1;
+    term->editor.sPointCursor.sX = 1;
 
     return 0;
 }
@@ -88,7 +92,7 @@ static int iTerminalWipeText(psTerm term)
     sArea wipeArea = term->item.area;
     iAreaShrink(&wipeArea, term->window.sBorderThickness);
 
-    ret = iGuiFillArea(&wipeArea, term->editor.bColor); /* filling */
+    ret = iGuiFillArea(&wipeArea, term->editor.sRgbBackColor); /* filling */
     iTerminalResetCursor(term);
 
     runtime_stop();
@@ -103,7 +107,7 @@ static void vTerminalPomptLastLines(psTerm term)
     iTerminalResetCursor(term);
 
     unsigned int strcnt = iRingBufItemsCount(term->strings);
-    unsigned int maxLns = term->window.focus.end.y;
+    unsigned int maxLns = term->window.focus.end.sY;
     unsigned int frstLine = (strcnt > maxLns ? strcnt - maxLns : 0);
 
     if (strcnt)
@@ -123,48 +127,57 @@ static void vTerminalPomptLastLines(psTerm term)
     }
 }
 
-static int iTerminalSetAreaFromPos(psTerm term)
+static int iTerminalSetStringAreaFromPos(psTerm term)
 {
+    int ret = 0;
+
     sArea *sAreaFocus = &term->window.focus;
-    sPoint *cPointPos = &term->editor.pos;
-    const sFont *sFontUsed = term->editor.font;
+    sPoint *cPointPos = &term->editor.sPointCursor;
+    const sFont *sFontUsed = term->editor.sFontUsed;
 
-    short xStart = term->item.pos.x;
-    short yStart = term->item.pos.y;
+    short sXStart = term->item.pos.sX;
+    short sYStart = term->item.pos.sY;
 
-    xStart += (cPointPos->x - sAreaFocus->start.x) * sFontUsed->Width;
-    yStart += (cPointPos->y - sAreaFocus->start.y) * sFontUsed->Height;
+    sXStart += (cPointPos->sX - sAreaFocus->start.sX) * sFontUsed->usWidth;
+    sYStart += (cPointPos->sY - sAreaFocus->start.sY) * sFontUsed->usHeight;
 
-    assert(xStart > (short)0);
-    assert(yStart > (short)0);
+    if ((sXStart < (short)0) ||
+        (sYStart < (short)0))
+    {
+        ret = -1;
+    }
 
-    int ret = iAreaSet(&term->editor.area,
-                       sPointNew(xStart,
-                                 yStart),
-                       sPointNew(sFontUsed->Width,
-                                 sFontUsed->Height));
-    assert(!ret);
+    if (!ret)
+    {
+        ret = iAreaSet(&term->editor.sAreaChr,
+                       sPointNew(sXStart,
+                                 sYStart),
+                       sPointNew(sFontUsed->usWidth,
+                                 sFontUsed->usHeight));
+    }
     return ret;
 }
 
 static int iTerminalInFocus(psTerm term)
 {
-    sPoint *cPos = &term->editor.pos;
+    sPoint *cPos = &term->editor.sPointCursor;
     sArea *wFoc = &term->window.focus;
 
-    return (cPos->x <= wFoc->end.x &&
-            cPos->x >= wFoc->start.x &&
-            cPos->y >= wFoc->start.y &&
-            cPos->y <= wFoc->end.y);
+    return (cPos->sX <= wFoc->end.sX &&
+            cPos->sX >= wFoc->start.sX &&
+            cPos->sY >= wFoc->start.sY &&
+            cPos->sY <= wFoc->end.sY);
 }
 
 static int iTerminalMoveCursor(psTerm term, short line, short coln)
 {
-    assert(line > (short)0);
-    assert(coln > (short)0);
+    if ((line < (short)0) || (coln < (short)0))
+    {
+        return -1;
+    }
 
-    term->editor.pos.y = line;
-    term->editor.pos.x = coln;
+    term->editor.sPointCursor.sY = line;
+    term->editor.sPointCursor.sX = coln;
 
     return 0;
 }
@@ -178,7 +191,7 @@ static unsigned int iTerminalParseAnsiTextMode(psTerm term, const char *chr)
         unsigned int len = strlen(ansiColors[ii].str);
         if (!strncmp(ansiColors[ii].str, chr, len))
         {
-            term->editor.tColor = ansiColors[ii].color;
+            term->editor.sRgbTextColor = ansiColors[ii].color;
             return len;
         }
     }
@@ -221,12 +234,12 @@ static unsigned int iParseChar(psTerm term, const char *chr)
     {
     case '\n':
     {
-        iTerminalMoveCursor(term, term->editor.pos.y + 1, 1);
+        assert(!iTerminalMoveCursor(term, term->editor.sPointCursor.sY + 1, 1));
         return 1;
     }
     case '\r':
     {
-        iTerminalMoveCursor(term, term->editor.pos.y, 1);
+        assert(!iTerminalMoveCursor(term, term->editor.sPointCursor.sY, 1));
         return 1;
     }
     case '\e':
@@ -239,17 +252,17 @@ static unsigned int iParseChar(psTerm term, const char *chr)
         return 1;
     }
     default:
-    {
+    { 
         if (iTerminalInFocus(term))
         {
-            assert(!iTerminalSetAreaFromPos(term));
-            assert(!iGuiDrawChar(&term->editor.area,
+            assert(!iTerminalSetStringAreaFromPos(term));
+            assert(!iGuiDrawChar(&term->editor.sAreaChr,
                                  *chr,
-                                 term->editor.font,
-                                 term->editor.tColor,
-                                 term->editor.bColor));
+                                 term->editor.sFontUsed,
+                                 term->editor.sRgbTextColor,
+                                 term->editor.sRgbBackColor));
         }
-        iTerminalMoveCursor(term, term->editor.pos.y, term->editor.pos.x + 1);
+        iTerminalMoveCursor(term, term->editor.sPointCursor.sY, term->editor.sPointCursor.sX + 1);
         return 1;
     }
     }
@@ -263,22 +276,23 @@ void *psTermNew(const sArea *area)
     term->item.type = eGUI_ITEM_TERM;
     term->item.area = *area;
 
-    term->editor.fColor = &wte;
-    term->editor.tColor = &wte;
-    term->editor.bColor = &blk;
-    term->editor.font = font8_h;
+    term->editor.sRgbFrntColor = &wte;
+    term->editor.sRgbTextColor = &wte;
+    term->editor.sRgbBackColor = &blk;
+    term->editor.sFontUsed = font8_h;
+    term->editor.uiCharCnt = 1U;
 
     short sWidth = sAreaWidth(&term->item.area);
     short sHeight = sAreaHeight(&term->item.area);
-    
-    term->window.sBorderThickness = 1;
-    term->window.focus.end.x = (sWidth / term->editor.font->Width) - 1;
-    term->window.focus.end.y = (sHeight / term->editor.font->Height) - 1;
 
+    term->window.sBorderThickness = 1;
+    term->window.focus.end.sX = (sWidth / term->editor.sFontUsed->usWidth) - 1;
+    term->window.focus.end.sY = (sHeight / term->editor.sFontUsed->usHeight) - 1;
 
     iTerminalResetCursor(term);
+    iTerminalSetStringAreaFromPos(term);
 
-    term->strings = psRingBufNew(term->window.focus.end.y);
+    term->strings = psRingBufNew(term->window.focus.end.sY);
     assert(term->strings);
 
     return (void *)term;
@@ -318,15 +332,15 @@ int iTermDraw(void *pvItm)
     assert(eGUI_ITEM_TERM == term->item.type);
 
     iGuiDrawRectangle(&term->item.area,
-                      term->editor.fColor,
-                      term->editor.bColor,
+                      term->editor.sRgbFrntColor,
+                      term->editor.sRgbBackColor,
                       term->window.sBorderThickness);
 
     short sWidth = sAreaWidth(&term->item.area);
     short sHeight = sAreaHeight(&term->item.area);
 
-    term->window.focus.end.x = (sWidth / term->editor.font->Width) - 1;
-    term->window.focus.end.y = (sHeight / term->editor.font->Height) - 1;
+    term->window.focus.end.sX = (sWidth / term->editor.sFontUsed->usWidth) - 1;
+    term->window.focus.end.sY = (sHeight / term->editor.sFontUsed->usHeight) - 1;
 
     vTerminalPomptLastLines(term);
     return 0;
@@ -337,7 +351,7 @@ int iTermWipe(void *pvItm)
     psTerm term = (psTerm)pvItm;
     assert(eGUI_ITEM_TERM == term->item.type);
     int ret = 0;
-    ret = iGuiFillArea(&term->item.area, term->editor.bColor); /* filling */
+    ret = iGuiFillArea(&term->item.area, term->editor.sRgbTextColor); /* filling */
     return ret;
 }
 

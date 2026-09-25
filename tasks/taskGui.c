@@ -85,7 +85,7 @@ static void startguiTask(void const *argument)
 
     assert(!iGuiInit(psSt7789p3,
                      iSt7789p3Init,
-                     rgb_16bits_formatter_h,
+                     rgb_18bits_formatter_h,
                      &blk,
                      &wte,
                      PIXELS_BUF_SIZE));

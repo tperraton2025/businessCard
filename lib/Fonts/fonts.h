@@ -51,9 +51,9 @@ extern "C"
   // ASCII
   typedef struct
   {
-    unsigned short Width;
-    unsigned short Height;
-    unsigned short Size;
+    unsigned short usWidth;
+    unsigned short usHeight;
+    unsigned short usSize;
     const unsigned char *(*get)(const char chr);
   } sFont;
 

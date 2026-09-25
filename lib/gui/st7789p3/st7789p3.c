@@ -122,36 +122,36 @@ static int iSt7789SetArea(void *pvDrv, const sArea *const area)
 {
     struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
 
-    if ((area->end.x < area->start.x) ||
-        (area->end.x > ((driver->madctl & (1U << 5U)) ? CASET_MAX : RASET_MAX)) ||
-        (area->end.y < area->start.y) ||
-        (area->end.y > ((driver->madctl & (1U << 5U)) ? RASET_MAX : CASET_MAX)))
+    if ((area->end.sX < area->start.sX) ||
+        (area->end.sX > ((driver->madctl & (1U << 5U)) ? CASET_MAX : RASET_MAX)) ||
+        (area->end.sY < area->start.sY) ||
+        (area->end.sY > ((driver->madctl & (1U << 5U)) ? RASET_MAX : CASET_MAX)))
     {
         return -1;
     }
 
     unsigned char windowLims[4] = {0};
 
-    windowLims[0] = (unsigned char)((area->start.x + driver->xoff) >> 8);
-    windowLims[1] = (unsigned char)(area->start.x + driver->xoff);
-    windowLims[2] = (unsigned char)((area->end.x + driver->xoff - 1) >> 8);
-    windowLims[3] = (unsigned char)(area->end.x + driver->xoff - 1);
+    windowLims[0] = (unsigned char)((area->start.sX + driver->xoff) >> 8);
+    windowLims[1] = (unsigned char)(area->start.sX + driver->xoff);
+    windowLims[2] = (unsigned char)((area->end.sX + driver->xoff - 1) >> 8);
+    windowLims[3] = (unsigned char)(area->end.sX + driver->xoff - 1);
 
     iSt7789_cmd(st77xx_caset);
     iSt7789_data(windowLims, ARRAYDIM(windowLims));
 
-    windowLims[0] = (unsigned char)((area->start.y + driver->yoff) >> 8);
-    windowLims[1] = (unsigned char)(area->start.y + driver->yoff);
-    windowLims[2] = (unsigned char)((area->end.y + driver->yoff - 1) >> 8);
-    windowLims[3] = (unsigned char)(area->end.y + driver->yoff - 1);
+    windowLims[0] = (unsigned char)((area->start.sY + driver->yoff) >> 8);
+    windowLims[1] = (unsigned char)(area->start.sY + driver->yoff);
+    windowLims[2] = (unsigned char)((area->end.sY + driver->yoff - 1) >> 8);
+    windowLims[3] = (unsigned char)(area->end.sY + driver->yoff - 1);
 
     iSt7789_cmd(st77xx_raset);
     iSt7789_data(windowLims, ARRAYDIM(windowLims));
 
-    driver->activeArea.start.x = area->start.x;
-    driver->activeArea.end.x = area->end.x;
-    driver->activeArea.start.y = area->start.y;
-    driver->activeArea.end.y = area->end.y;
+    driver->activeArea.start.sX = area->start.sX;
+    driver->activeArea.end.sX = area->end.sX;
+    driver->activeArea.start.sY = area->start.sY;
+    driver->activeArea.end.sY = area->end.sY;
 
     return 0;
 }
@@ -240,10 +240,10 @@ int iSt7789p3Init(void *pvDrv, void *pvFuncs)
     funcs->uploadCont = iSt7789UploadCont;
     funcs->setFmt = iSt7789SetPixFmt;
 
-    driver->fullArea.start.x = 0;
-    driver->fullArea.end.x = ST7789_WIDTH;
-    driver->fullArea.start.y = 0;
-    driver->fullArea.end.y = ST7789_HEIGHT;
+    driver->fullArea.start.sX = 0;
+    driver->fullArea.end.sX = ST7789_WIDTH;
+    driver->fullArea.start.sY = 0;
+    driver->fullArea.end.sY = ST7789_HEIGHT;
 
     driver->xoff = ST7789_XS;
     driver->yoff = ST7789_YS;

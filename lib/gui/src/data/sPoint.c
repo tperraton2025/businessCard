@@ -2,9 +2,9 @@
 #include <sPoint.h>
 #include <stddef.h>
 
-int iPointCheckSumX(sPoint *point, short pix)
+int iPointCheckSumX(sPoint *psPoint, short pix)
 {
-    if (point->x + pix < (short)0)
+    if (psPoint->sX + pix < (short)0)
     {
         assert(0);
         return -1;
@@ -12,9 +12,9 @@ int iPointCheckSumX(sPoint *point, short pix)
     return 0;
 }
 
-int iPointCheckSumY(sPoint *point, short pix)
+int iPointCheckSumY(sPoint *psPoint, short pix)
 {
-    if (point->y + pix < (short)0)
+    if (psPoint->sY + pix < (short)0)
     {
         assert(0);
         return -1;
@@ -22,29 +22,40 @@ int iPointCheckSumY(sPoint *point, short pix)
     return 0;
 }
 
-int iPointAdjustX(sPoint *point, short pix)
+int iPointAdjustX(sPoint *psPoint, short pix)
 {
-    if (!iPointCheckSumX(point, pix))
+    if (!iPointCheckSumX(psPoint, pix))
     {
-        point->x += pix;
+        psPoint->sX += pix;
         return 0;
     }
     assert(0);
     return -1;
 }
 
-int iPointAdjustY(sPoint *point, short pix)
+int iPointAdjustY(sPoint *psPoint, short pix)
 {
-    if (!iPointCheckSumY(point, pix))
+    if (!iPointCheckSumY(psPoint, pix))
     {
-        point->y += pix;
+        psPoint->sY += pix;
         return 0;
     }
     assert(0);
     return -1;
 }
 
-int iPointSetX(sPoint *point, short pix)
+int iPointSetX(sPoint *psPoint, short pix)
+{
+    if (pix < (short)0)
+    {
+        assert(0);
+        return -1;
+    }
+    psPoint->sX = pix;
+    return 0;
+}
+
+int iPointSetY(sPoint *psPoint, short pix)
 {
     if (pix < (short)0)
     {
@@ -52,24 +63,12 @@ int iPointSetX(sPoint *point, short pix)
         assert(0);
         return -1;
     }
-    point->x = pix;
-    return 0;
-}
-
-int iPointSetY(sPoint *point, short pix)
-{
-    if (pix < (short)0)
-    {
-
-        assert(0);
-        return -1;
-    }
-    point->y = pix;
+    psPoint->sY = pix;
     return 0;
 }
 
 sPoint sPointNew(short x, short y)
 {
-    sPoint ret = {.x = x, .y = y};
+    sPoint ret = {.sX = x, .sY = y};
     return ret;
 }

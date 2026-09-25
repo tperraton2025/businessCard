@@ -39,22 +39,22 @@ int iAreaMove(sArea *frm,
 int iAreaResize(sArea *frm,
                 sPoint size)
 {
-    return iAreaSet(frm, sPointNew(frm->start.x, frm->start.y), size);
+    return iAreaSet(frm, sPointNew(frm->start.sX, frm->start.sY), size);
 }
 
 int iAreaSet(sArea *frm, sPoint point, sPoint size)
 {
-    if (iPointCheckSumX(&point, size.x) ||
+    if (iPointCheckSumX(&point, size.sX) ||
         iPointCheckSumX(&point, 0) ||
-        iPointCheckSumY(&point, size.y) ||
+        iPointCheckSumY(&point, size.sY) ||
         iPointCheckSumY(&point, 0))
     {
         return -1;
     }
-    iPointSetX(&frm->start, point.x);
-    iPointSetX(&frm->end, point.x + size.x);
-    iPointSetY(&frm->start, point.y);
-    iPointSetY(&frm->end, point.y + size.y);
+    iPointSetX(&frm->start, point.sX);
+    iPointSetX(&frm->end, point.sX + size.sX);
+    iPointSetY(&frm->start, point.sY);
+    iPointSetY(&frm->end, point.sY + size.sY);
     return 0;
 }
 
@@ -76,10 +76,10 @@ int iAreaShrink(sArea *frm, short pix)
 
 int isPointInsideArea(const sArea *const area, const sPoint *const point)
 {
-    return (point->x >= area->start.x) &&
-           (point->x <= area->end.x) &&
-           (point->y >= area->start.y) &&
-           (point->y <= area->end.y);
+    return (point->sX >= area->start.sX) &&
+           (point->sX <= area->end.sX) &&
+           (point->sY >= area->start.sY) &&
+           (point->sY <= area->end.sY);
 }
 
 int iAreaInsideArea(const sArea *const container, const sArea *const contained)
@@ -90,21 +90,21 @@ int iAreaInsideArea(const sArea *const container, const sArea *const contained)
 
 int iAreasEqual(const sArea *const _a, const sArea *const _b)
 {
-    return (_a->start.x == _b->start.x) &&
-           (_a->end.x == _b->end.x) &&
-           (_a->start.y == _b->start.y) &&
-           (_a->end.y == _b->end.y);
+    return (_a->start.sX == _b->start.sX) &&
+           (_a->end.sX == _b->end.sX) &&
+           (_a->start.sY == _b->start.sY) &&
+           (_a->end.sY == _b->end.sY);
 }
 
 void vAreasSwapXY(sArea *const _a)
 {
-    short copy = _a->start.x;
-    _a->start.x = _a->start.y;
-    _a->start.y = copy;
+    short copy = _a->start.sX;
+    _a->start.sX = _a->start.sY;
+    _a->start.sY = copy;
 
-    copy = _a->end.x;
-    _a->end.x = _a->end.y;
-    _a->end.y = copy;
+    copy = _a->end.sX;
+    _a->end.sX = _a->end.sY;
+    _a->end.sY = copy;
 }
 
 int iAreaSplit(sArea *const _old, sArea *_new, eGuiEnum split)
@@ -115,23 +115,23 @@ int iAreaSplit(sArea *const _old, sArea *_new, eGuiEnum split)
     {
     case AREA_SIDE_LEFT:
     {
-        _new->end.x = _old->end.x >> 1U;
-        _old->start.x = _new->end.x;
+        _new->end.sX = _old->end.sX >> 1U;
+        _old->start.sX = _new->end.sX;
     }
     case AREA_SIDE_RIGHT:
     {
-        _old->end.x = _new->end.x >> 1U;
-        _new->start.x = _new->end.x;
+        _old->end.sX = _new->end.sX >> 1U;
+        _new->start.sX = _new->end.sX;
     }
     case AREA_SIDE_TOP:
     {
-        _old->end.y = _new->end.y >> 1U;
-        _new->start.y = _new->end.y;
+        _old->end.sY = _new->end.sY >> 1U;
+        _new->start.sY = _new->end.sY;
     }
     case AREA_SIDE_BOTTOM:
     {
-        _old->end.y = _new->end.y >> 1U;
-        _new->start.y = _new->end.y;
+        _old->end.sY = _new->end.sY >> 1U;
+        _new->start.sY = _new->end.sY;
     }
     default:
     {
@@ -143,11 +143,11 @@ int iAreaSplit(sArea *const _old, sArea *_new, eGuiEnum split)
 
 short sAreaWidth(const sArea *const area)
 {
-    assert(area->end.x >= area->start.x);
-    return area->end.x - area->start.x;
+    assert(area->end.sX >= area->start.sX);
+    return area->end.sX - area->start.sX;
 }
 short sAreaHeight(const sArea *const area)
 {
-    assert(area->end.y >= area->start.y);
-    return area->end.y - area->start.y;
+    assert(area->end.sY >= area->start.sY);
+    return area->end.sY - area->start.sY;
 }

@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <taskHelpers.h>
+#include <sString.h>
 
 struct sTaskMsg
 {
@@ -9,8 +10,7 @@ struct sTaskMsg
     void *data;
 };
 
-// TODO
-unsigned int uiGuiMaxStringLen(void);
+// TODO 
 unsigned int uiLogPost(struct sLogMsg *log);
 
 int iTaskMsgQueue(osMessageQId *psQue,
@@ -46,7 +46,7 @@ unsigned int vLogSize(const char *const str,
     unsigned int size = 0;
     size += sizeof("[" ANSI_TMOD_GREEN "OK" ANSI_TMOD_WHITE "]");
     size += timestamp ? strlen(" 00:00:00 ") : 0;
-    size += strnlen(str, uiGuiMaxStringLen());
+    size += strnlen(str, uiStringMaxLen());
     size += 1;
     return size;
 }

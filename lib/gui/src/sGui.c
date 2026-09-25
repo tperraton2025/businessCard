@@ -4,6 +4,7 @@
 
 #include <gPort.h>
 #include <sLcd.h>
+#include <sString.h>
 #include <sTerm.h>
 
 #include <gutil.h>
@@ -15,7 +16,6 @@ char pcGuiMessageBuffer[128] = "";
 typedef struct sGui
 {
     sLcd lcd;
-    sArea activeArea;
 
     void *items[MAX_ITEMS];
     unsigned short top;
@@ -27,19 +27,19 @@ typedef struct sGui
 
 static sGui gui;
 
-typedef int (*pfiItemGraph)(void *);
+typedef int (*pfiItemFunc)(void *);
 
 int iGuiClearScreen(void);
 void vTerminalFree(psTerm psTbx);
 sArea sAreaGetFromItem(psTerm term);
 
-static pfiItemGraph apfiItemDraw[eGUI_ITEM_LAST] = {NULL,
-                                                    NULL,
-                                                    iTermDraw};
+static pfiItemFunc apfiItemDraw[eGUI_ITEM_LAST] = {NULL,
+                                                   NULL,
+                                                   iTermDraw};
 
-static pfiItemGraph apfiItemWipe[eGUI_ITEM_LAST] = {NULL,
-                                                    NULL,
-                                                    iTermWipe};
+static pfiItemFunc apfiItemWipe[eGUI_ITEM_LAST] = {NULL,
+                                                   NULL,
+                                                   iTermWipe};
 
 static eGuiEnum eGuiGetItemType(void *item)
 {
@@ -146,7 +146,7 @@ int iGuiItemMove(void *pvItm, short sMvX, short sMvY)
     sArea *psArea = &item->area;
 
     iAreaMove(psArea, sMvX, sMvY);
-    item->pos = sPointNew(psArea->start.x, psArea->start.y);
+    item->pos = sPointNew(psArea->start.sX, psArea->start.sY);
     return 0;
 }
 
@@ -158,8 +158,8 @@ int iGuiItemResize(void *pvItm, sPoint size)
     assert(!iAreaResize(sAreaItm, size));
     assert(!iAreaResize(sAreaItm, size));
 
-    item->pos.x = sAreaItm->start.x;
-    item->pos.y = sAreaItm->start.y;
+    item->pos.sX = sAreaItm->start.sX;
+    item->pos.sY = sAreaItm->start.sY;
     return 0;
 }
 
@@ -167,15 +167,15 @@ int iGuiItemsSplit(void)
 {
     if (gui.top > 0)
     {
-        unsigned int spaceing = sAreaLcdGetActiveArea(&gui.lcd).end.x / (gui.top + 1);
+        unsigned int spaceing = sAreaLcdGetActiveArea(&gui.lcd).end.sX / (gui.top + 1);
 
         for (unsigned int ii = 0; ii <= gui.top; ii++)
         {
             sArea termArea = sAreaGetFromItem(gui.items[ii]);
 
             iGuiItemResize(gui.items[ii],
-                           sPointNew(termArea.end.x / (short)(gui.top + 1),
-                                     termArea.end.y));
+                           sPointNew(termArea.end.sX / (short)(gui.top + 1),
+                                     termArea.end.sY));
             iGuiItemMove(gui.items[ii], ii * spaceing, 0);
         }
     }
@@ -248,14 +248,12 @@ int iGuiInit(void *driver,
     gui.bColor = bColor;
     gui.top = 0U;
 
-    iInitLcdDriver(&gui.lcd,
+    iLcdInit(&gui.lcd,
                    init,
                    formatter,
                    maxBufSize);
 
     iLcdResetArea(&gui.lcd);
-
-    gui.activeArea = sAreaLcdGetFull(&gui.lcd);
 
     iGuiFill(&blk);
     return 0;
@@ -281,38 +279,46 @@ int iGuiFillArea(const sArea *area, cpsRgb fColor)
     ulTaskNotifyTake(pdTRUE, 0);
 #endif
 
+    iLcdGetPixBuff(&gui.lcd);
+
     iLcdSetArea(&gui.lcd, area);
 
-    iLcdSetRamMode(&gui.lcd, eLCD_RAMW_MODE_STRT);
-    void *buffer = pvLcdGetPixBuff(&gui.lcd);
+    iLcdFillBuffer(&gui.lcd, fColor);
 
-    iLcdResetPayload(&gui.lcd, buffer);
-
-    for (unsigned int line = 0; line < gui.lcd.pixBuffsDim.y; line++)
-    {
-        for (unsigned int coln = 0; coln < gui.lcd.pixBuffsDim.x; coln++)
-        {
-            iPixBufEdit(&gui.lcd,
-                        buffer,
-                        fColor,
-                        sPointNew(coln, line));
-        }
-    }
-
-    iPixBufSetMode(&gui.lcd, eBUFFER_MODE_CONT);
-
-    iLcdMaxPayload(&gui.lcd, buffer);
-    iLcdUpload(&gui.lcd, buffer);
-    iLcdSetRamMode(&gui.lcd, eLCD_RAMW_MODE_CONT);
+    iLcdUpload(&gui.lcd, eLCD_RAMW_MODE_STRT);
 
     while (uiRemainingBytes(&gui.lcd))
     {
-        iLcdUpload(&gui.lcd, buffer);
+        iLcdUpload(&gui.lcd, eLCD_RAMW_MODE_CONT);
     }
 
     runtime_stop();
     runtime_eval();
     return 0;
+}
+
+int iGuiEditChar(const sArea *frm,
+                 const unsigned char *lookup,
+                 const font_h font,
+                 cpsRgb fColor,
+                 cpsRgb bColor)
+{
+    int ret = 0;
+
+    if (lookup)
+    {
+        const sRgb *color = NULL;
+
+        for (unsigned int line = 0; line < font->usHeight; line++)
+        {
+            for (unsigned int coln = 0; coln < font->usWidth; coln++)
+            {
+                color = (lookup[line] << coln) & 0x80 ? fColor : bColor;
+                iLcdEditPixel(&gui.lcd, color);
+            }
+        }
+    }
+    return ret;
 }
 
 int iGuiDrawChar(const sArea *frm,
@@ -322,48 +328,17 @@ int iGuiDrawChar(const sArea *frm,
                  cpsRgb bColor)
 {
     int ret = 0;
-
     const unsigned char *lookup = font->get(chr);
-
-    assert(lookup);
-    assert(!iLcdSetArea(&gui.lcd, frm));
-
-    assert(!iPixBufSetMode(&gui.lcd, eBUFFER_MODE_ALTR));
-    assert(!iLcdSetRamMode(&gui.lcd, eLCD_RAMW_MODE_STRT));
-
-    const sRgb *color = NULL;
-
-    void *buffer = pvLcdGetPixBuff(&gui.lcd);
-    unsigned int payload = fullScreenByteCount(font->Width,
-                                               font->Height,
-                                               gui.lcd.formatter->format);
-
-    iLcdResetPayload(&gui.lcd, buffer);
-
-    for (unsigned int line = 0; line < font->Height; line++)
+    if (lookup)
     {
-        for (unsigned int coln = 0; coln < font->Width; coln++)
-        {
-            color = (lookup[line] << coln) & 0x80 ? fColor : bColor;
-            iPixBufEdit(&gui.lcd,
-                        buffer,
-                        color,
-                        sPointNew(coln, line));
-        }
+        iLcdGetPixBuff(&gui.lcd);
+
+        assert(!iLcdSetArea(&gui.lcd, frm));
+
+        iGuiEditChar(frm, lookup, font, fColor, bColor);
+
+        assert(!iLcdUpload(&gui.lcd, eLCD_RAMW_MODE_STRT));
     }
-    iLcdAddPayload(&gui.lcd, buffer, payload);
-    assert(!iLcdUpload(&gui.lcd, buffer));
-
-    return ret;
-}
-
-int iGuiDrawString(const sArea *frm,
-                   const char *str,
-                   const font_h font,
-                   cpsRgb fColor,
-                   cpsRgb bColor)
-{
-    int ret = 0;
     return ret;
 }
 
@@ -379,19 +354,19 @@ int iGuiDrawRectangle(const sArea *area,
         assert(!iGuiFillArea(&line, bColor)); /* filling */
     }
 
-    iPointSetY(&line.end, area->start.y + thickness);
+    iPointSetY(&line.end, area->start.sY + thickness);
     assert(!iGuiFillArea(&line, fColor)); /* top line */
 
-    iPointSetY(&line.start, area->end.y - thickness);
-    iPointSetY(&line.end, area->end.y);
+    iPointSetY(&line.start, area->end.sY - thickness);
+    iPointSetY(&line.end, area->end.sY);
     assert(!iGuiFillArea(&line, fColor)); /* bottom line */
 
     line = *area;
-    iPointSetX(&line.end, area->start.x + thickness);
+    iPointSetX(&line.end, area->start.sX + thickness);
     assert(!iGuiFillArea(&line, fColor)); /* left line */
 
-    iPointSetX(&line.start, area->end.x - thickness);
-    iPointSetX(&line.end, area->end.x);
+    iPointSetX(&line.start, area->end.sX - thickness);
+    iPointSetX(&line.end, area->end.sX);
     assert(!iGuiFillArea(&line, fColor)); /* right line */
 
     return 0;
@@ -401,11 +376,6 @@ int iGuiClearScreen(void)
 {
     assert(!iGuiFill(gui.bColor));
     return 0;
-}
-
-unsigned int uiGuiMaxStringLen(void)
-{
-    return uiStringMaxLen();
 }
 
 int iGuiDrawImge(void *item)

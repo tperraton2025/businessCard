@@ -40,54 +40,49 @@ const sRgb cya = {.red = 0x00, .grn = 0xff, .blu = 0xff};
 static unsigned int uiEncode18bits(cpsRgb color,
                                    unsigned char *pcBuf,
                                    unsigned int uiPixOff)
-{
-    unsigned int uiByteOff = uiPixOff *= 3;
+{ 
 
-    pcBuf[uiByteOff] = (color->red & BIT_MASK(6U)) << 2;
-    pcBuf[uiByteOff + 1] = (color->grn & BIT_MASK(6U)) << 2;
-    pcBuf[uiByteOff + 2] = (color->blu & BIT_MASK(6U)) << 2;
+    pcBuf[uiPixOff] = (color->red & BIT_MASK(6U)) << 2;
+    pcBuf[uiPixOff + 1] = (color->grn & BIT_MASK(6U)) << 2;
+    pcBuf[uiPixOff + 2] = (color->blu & BIT_MASK(6U)) << 2;
     return 3U;
 }
 
 static unsigned int uiDecode18bits(psRgb color,
                                    unsigned char *pcBuf,
                                    unsigned int uiPixOff)
-{
-    unsigned int uiByteOff = uiPixOff *= 3;
+{ 
 
-    color->red = pcBuf[uiByteOff] >> 2;
-    color->grn = pcBuf[uiByteOff + 1] >> 2;
-    color->blu = pcBuf[uiByteOff + 2] >> 2;
+    color->red = pcBuf[uiPixOff] >> 2;
+    color->grn = pcBuf[uiPixOff + 1] >> 2;
+    color->blu = pcBuf[uiPixOff + 2] >> 2;
     return 3U;
 }
 
 static unsigned int uiEncode16bits(cpsRgb color,
                                    unsigned char *pcBuf,
                                    unsigned int uiPixOff)
-{
-    unsigned int uiByteOff = uiPixOff *= 2;
-
+{ 
     unsigned char red = (color->red >> 3) & BIT_MASK(5U);
     unsigned char grn = (color->grn >> 2) & BIT_MASK(6U);
     unsigned char blu = (color->blu >> 3) & BIT_MASK(5U);
 
-    pcBuf[uiByteOff] = (red << 3) | ((grn >> 3) & BIT_MASK(3U));
-    pcBuf[uiByteOff + 1] = (grn << 5) | blu;
+    pcBuf[uiPixOff] = (red << 3) | ((grn >> 3) & BIT_MASK(3U));
+    pcBuf[uiPixOff + 1] = (grn << 5) | blu;
     return 2U;
 }
 
 static unsigned int uiDecode16bits(psRgb color,
                                    unsigned char *pcBuf,
                                    unsigned int uiPixOff)
-{
-    unsigned int uiByteOff = uiPixOff *= 2;
+{ 
 
-    color->red = (pcBuf[uiByteOff] >> 3) & BIT_MASK(4U);
+    color->red = (pcBuf[uiPixOff] >> 3) & BIT_MASK(4U);
 
-    color->grn = ((pcBuf[uiByteOff] & BIT_MASK(3U)) << 3) |
-                 ((pcBuf[uiByteOff + 1] & 0xe0) >> 5);
+    color->grn = ((pcBuf[uiPixOff] & BIT_MASK(3U)) << 3) |
+                 ((pcBuf[uiPixOff + 1] & 0xe0) >> 5);
 
-    color->blu = pcBuf[uiByteOff + 1] & BIT_MASK(4U);
+    color->blu = pcBuf[uiPixOff + 1] & BIT_MASK(4U);
 
     return 2U;
 }
@@ -130,11 +125,11 @@ static unsigned int uiDecode12bits(psRgb color,
     color->red = (pcBuf[uiByteOff] >> 4) & BIT_MASK(4);
     color->grn = pcBuf[uiByteOff] & BIT_MASK(4);
     color->blu = (pcBuf[uiByteOff + 1] >> 4) & BIT_MASK(4);
-    
+
     return 1U;
 }
 
-unsigned int pixelBitCount(eGuiEnum fmt)
+unsigned int uiPixelSizeInBytes(eGuiEnum fmt)
 {
     switch (fmt)
     {
@@ -149,7 +144,7 @@ unsigned int pixelBitCount(eGuiEnum fmt)
     }
 }
 
-unsigned int fullScreenByteCount(const short cols,
+unsigned int uiAreaSizeInBytes(const short cols,
                                  const short rows,
                                  eGuiEnum fmt)
 {

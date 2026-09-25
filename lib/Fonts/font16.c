@@ -1769,9 +1769,9 @@ static const unsigned char *getfontCharTable(const char chr)
 }
 
 sFont Font16 = {
-	.Width = FONT_W,
-	.Height = FONT_H,
-	.Size = sizeof(Font16_Table),
+	FONT_W,
+	FONT_H,
+	.usSize = sizeof(Font16_Table),
 	.get = getfontCharTable};
 
 font_h font16_h = &Font16;

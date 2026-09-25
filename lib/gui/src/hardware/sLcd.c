@@ -13,13 +13,12 @@
 
 typedef int (*drvInit)(void *, void *);
 
-void *pvLcdGetPixBuff(void *pslcd)
+int iLcdGetPixBuff(psLcd pslcd)
 {
     assert(pslcd);
-    psLcd lcd = (psLcd)pslcd;
 
-    sPixBuf *pixbuf = (sPixBuf *)pvRingBufPeek(lcd->pixBuffs, lcd->ucCurBuf);
-
+    pslcd->psPixBufCur = (sPixBuf *)pvRingBufPeek(pslcd->pixBuffs,
+                                                  pslcd->ucCurBuf);
 #if (GUI_TRANSMIT_ASYNC == GUI_TRANSMIT_MODE)
     if (eBUFFER_MODE_ALTR == lcd->ucBufUse &&
         eBUFFER_STATUS_READY != pixbuf->status)
@@ -27,115 +26,68 @@ void *pvLcdGetPixBuff(void *pslcd)
         ulTaskNotifyTake(pdFALSE, HAL_MAX_DELAY);
     }
 #endif
+    pslcd->psPixBufCur->status = eBUFFER_STATUS_READY;
+    pslcd->psPixBufCur->payload = 0U;
 
-    pixbuf->status = eBUFFER_STATUS_READY;
-    return (void *)pixbuf;
+    return 0;
 }
 
-int iPixBufEdit(void *pslcd,
-                void *const buffer,
-                cpsRgb fColor,
-                const sPoint pos)
+int iLcdEditPixel(psLcd pslcd, cpsRgb fColor)
 {
-    psLcd lcd = (psLcd)pslcd;
-    sPixBuf *pixbuf = (sPixBuf *)buffer;
+    sPixBuf *pixbuf = (sPixBuf *)pslcd->psPixBufCur;
 
     unsigned char *pcBuf = pucBufData(pixbuf->buf);
-    unsigned int uiPixLine = sAreaWidth(&lcd->refresh.area);
 
-    // assert(pos.y <= lcd->pixBuffsDim.y);
-    // assert(pos.x <= lcd->pixBuffsDim.x);
-
-    unsigned int uiPixOff = ((pos.x + (pos.y * uiPixLine)));
-
-    // TODO : iPixBufEdit must ensure boundary but
+    // TODO : iLcdEditPixel must ensure boundary but
     // TODO : also prevent wild accesses
 
-    return lcd->formatter->encode(fColor, pcBuf, uiPixOff);
+    unsigned int iBytesWritten = pslcd->psRgbFrm->encode(fColor,
+                                                         pcBuf,
+                                                         pixbuf->payload);
+    pixbuf->payload += iBytesWritten;
+    assert(pixbuf->payload <= usBufSize(pixbuf->buf));
+
+    return iBytesWritten;
 }
 
-int iLcdUpload(void *pslcd, void *const psPixB)
+int iLcdFillBuffer(psLcd pslcd, cpsRgb fColor)
 {
-    assert(pslcd && psPixB);
-
-    psLcd lcd = (psLcd)pslcd;
-    sPixBuf *pixbuf = (sPixBuf *)psPixB;
-    unsigned char *data = pucBufData(pixbuf->buf);
-
-    assert(eBUFFER_STATUS_TRANSMITTING != pixbuf->payload);
-    pixbuf->status = eBUFFER_STATUS_TRANSMITTING;
-
-    drvUpload upload = eLCD_RAMW_MODE_STRT ==
-                               lcd->ucRamWrM
-                           ? lcd->funcs.upload
-                           : lcd->funcs.uploadCont;
-
-    assert(pixbuf->payload);
-    assert(!upload(data, pixbuf->payload));
-
-    pixbuf->payload = MIN(uiRemainingBytes(lcd), pixbuf->payload);
-    lcd->refresh.bytesDone += pixbuf->payload;
-
-    if (eBUFFER_MODE_ALTR == lcd->ucBufUse)
+    for (unsigned int ii = 0;
+         ii < usBufSize(pslcd->psPixBufCur->buf) &&
+         ii < pslcd->refresh.bytesTotl;)
     {
-        lcd->ucCurBuf += 1;
+        ii += iLcdEditPixel(pslcd, fColor);
     }
 
     return 0;
 }
 
-int iLcdMaxPayload(void *pslcd, void *const psPixB)
-{
-    assert(pslcd && psPixB);
-    sPixBuf *pixbuf = (sPixBuf *)psPixB;
-
-    pixbuf->payload += usBufSize(pixbuf->buf);
-    return 0;
-}
-
-int iLcdAddPayload(void *pslcd, void *const psPixB, unsigned int inc)
-{
-    assert(pslcd && psPixB);
-
-    sPixBuf *pixbuf = (sPixBuf *)psPixB;
-
-    assert(usBufSize(pixbuf->buf) >= pixbuf->payload + inc);
-    pixbuf->payload += inc;
-    return 0;
-}
-
-int iLcdResetPayload(void *pslcd, void *const psPixB)
+int iLcdUpload(psLcd pslcd, eGuiEnum mode)
 {
     assert(pslcd);
-    assert(psPixB);
+    assert(mode >= eLCD_RAMW_MODE_FIRST);
+    assert(mode < eLCD_RAMW_MODE_LAST);
 
-    sPixBuf *pixbuf = (sPixBuf *)psPixB;
+    sPixBuf *pixbuf = (sPixBuf *)pslcd->psPixBufCur;
+    unsigned char *data = pucBufData(pixbuf->buf);
 
-    pixbuf->payload = 0;
-    return 0;
-}
+    // assert(eBUFFER_STATUS_TRANSMITTING != pixbuf->status);
+    pixbuf->status = eBUFFER_STATUS_TRANSMITTING;
 
-int iPixBufSetMode(void *pslcd,
-                   const eGuiEnum mode)
-{
-    assert(pslcd);
-    assert(eBUFFER_MODE_FIRST <= mode);
-    assert(eBUFFER_MODE_LAST > mode);
+    drvUpload upload = eLCD_RAMW_MODE_STRT == mode
+                           ? pslcd->funcs.upload
+                           : pslcd->funcs.uploadCont;
 
-    psLcd lcd = (psLcd)pslcd;
-    lcd->ucBufUse = mode;
+    pixbuf->payload = MIN(uiRemainingBytes(pslcd), pixbuf->payload);
+    pslcd->refresh.bytesDone += pixbuf->payload;
 
-    return 0;
-}
+    assert(pixbuf->payload);
+    assert(!upload(data, pixbuf->payload));
 
-int iLcdSetRamMode(void *pslcd, const eGuiEnum mode)
-{
-    assert(pslcd);
-    assert(eLCD_RAMW_MODE_FIRST <= mode);
-    assert(eLCD_RAMW_MODE_LAST > mode);
-
-    psLcd lcd = (psLcd)pslcd;
-    lcd->ucRamWrM = mode;
+    if (eBUFFER_MODE_ALTR == pslcd->ucBufUse)
+    {
+        pslcd->ucCurBuf += 1;
+    }
 
     return 0;
 }
@@ -157,10 +109,10 @@ sPixBuf *sPixBufNew(unsigned int size)
     return newbuf;
 }
 
-int iInitLcdDriver(void *pLcd,
-                   drvInit init,
-                   psRgbFrm frmt,
-                   const unsigned int maxBufSize)
+int iLcdInit(void *pLcd,
+             drvInit init,
+             psRgbFrm frmt,
+             const unsigned int maxBufSize)
 {
     struct sLcd *lcd = (struct sLcd *)pLcd;
 
@@ -175,27 +127,26 @@ int iInitLcdDriver(void *pLcd,
 
     lcd->ucCurBuf = 0U;
     lcd->ucBufCnt = 1U;
-    lcd->formatter = frmt;
+    lcd->psRgbFrm = frmt;
 
-    lcd->ucRamWrM = eLCD_RAMW_MODE_FIRST;
-    lcd->ucBufUse = eBUFFER_MODE_FIRST;
+    lcd->ucBufUse = eBUFFER_MODE_CONT;
 
     lcd->refresh.area = lcd->funcs.getAreaFull(lcd->driver);
 
-    lcd->pixBuffsDim.x = sAreaWidth(&lcd->refresh.area);
-    lcd->pixBuffsDim.y = 1;
+    lcd->pixBuffsDim.sX = sAreaWidth(&lcd->refresh.area);
+    lcd->pixBuffsDim.sY = 0;
 
-    unsigned int size = 0;
-    unsigned int buffIncInBytes = (lcd->pixBuffsDim.x * pixelBitCount(frmt->format)) >> 3;
+    unsigned int size;
+    unsigned int buffIncInBytes = (lcd->pixBuffsDim.sX * uiPixelSizeInBytes(frmt->format)) >> 3;
 
     for (size = 0;
          size < maxBufSize;
          size += buffIncInBytes)
     {
-        lcd->pixBuffsDim.y += 1;
+        lcd->pixBuffsDim.sY += 1;
     }
 
-    lcd->refresh.area.end.y = lcd->refresh.area.start.y + lcd->pixBuffsDim.y;
+    lcd->refresh.area.end.sY = lcd->refresh.area.start.sY + lcd->pixBuffsDim.sY;
     lcd->pixBuffs = psRingBufNew(lcd->ucBufCnt);
 
     assert(!lcd->funcs.setFmt(frmt->format));
@@ -220,23 +171,17 @@ int iLcdSetArea(void *pslcd, const sArea *const area)
 {
     psLcd lcd = (psLcd)pslcd;
 
-    assert(area->start.x < area->end.x);
-    assert(area->start.y < area->end.y);
-
+    if ((area->start.sX > area->end.sX) ||
+        (area->start.sY > area->end.sY))
+    {
+        return -1;
+    }
     lcd->refresh.area = *area;
-    lcd->refresh.bytesTotl = fullScreenByteCount(sAreaHeight(area),
-                                                 sAreaWidth(area),
-                                                 lcd->formatter->format);
     lcd->refresh.bytesDone = 0;
-    assert(!lcd->funcs.setArea(lcd->driver, area));
-
-    return 0;
-}
-
-unsigned int uiRefreshedBytes(void *pslcd)
-{
-    psLcd lcd = (psLcd)pslcd;
-    return lcd->refresh.bytesDone = 0;
+    lcd->refresh.bytesTotl = uiAreaSizeInBytes(sAreaHeight(area),
+                                               sAreaWidth(area),
+                                               lcd->psRgbFrm->format);
+    return lcd->funcs.setArea(lcd->driver, area);
 }
 
 unsigned int uiRemainingBytes(void *pslcd)

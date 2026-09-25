@@ -517,12 +517,12 @@ const unsigned char Font8_Table[] =
 		0x00, //
 
 		// @376 'O' (5 pixels wide)
-		0x30, //   ##
-		0x48, //  #  #
-		0x48, //  #  #
-		0x48, //  #  #
-		0x48, //  #  #
-		0x30, //   ##
+		0x30, // ..##.
+		0x48, // .#..#
+		0x48, // .#..#
+		0x48, // .#..#
+		0x48, // .#..#
+		0x30, // ..##.
 		0x00, //
 		0x00, //
 
@@ -1010,7 +1010,7 @@ static const unsigned char *get8fontCharTable(const char chr)
 sFont font8 = {
 	FONT8_W,
 	FONT8_H,
-	.Size = sizeof(Font8_Table),
+	.usSize = sizeof(Font8_Table),
 	.get = get8fontCharTable};
 
 font_h font8_h = &font8;

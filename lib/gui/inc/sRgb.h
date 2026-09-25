@@ -43,10 +43,9 @@ extern psRgbFrm rgb_18bits_formatter_h;
 extern psRgbFrm rgb_16bits_formatter_h;
 extern psRgbFrm rgb_12bits_formatter_h;
 
-unsigned int fullScreenByteCount(const short cols,
+unsigned int uiAreaSizeInBytes(const short cols,
                                  const short rows,
                                  eGuiEnum fmt);
-unsigned int pixelBitCount(eGuiEnum fmt);
-unsigned int pixelByteOffset(eGuiEnum fmt);
+unsigned int uiPixelSizeInBytes(eGuiEnum fmt);
 
 #endif // RGB_FORMATS_H

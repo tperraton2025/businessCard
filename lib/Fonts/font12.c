@@ -1391,7 +1391,7 @@ static const unsigned char *get12fontCharTable(const char chr)
 sFont Font12 = {
 	FONT_W,
 	FONT_H,
-	.Size = sizeof(Font12_Table),
+	.usSize = sizeof(Font12_Table),
 	.get = get12fontCharTable};
 
 font_h font12_h = &Font12;

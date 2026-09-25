@@ -3,8 +3,8 @@
 
 typedef struct sBuf
 {
-    unsigned short size;
-    unsigned char *data;
+    unsigned short usSize;
+    unsigned char *pucData;
 } sBuf;
 
 struct sBuf *psBufNew(unsigned int size)
@@ -13,12 +13,12 @@ struct sBuf *psBufNew(unsigned int size)
     if (ret)
     {
         memset(ret, 0, sizeof(struct sBuf));
-        ret->data = malloc(size * sizeof(void *));
+        ret->pucData = malloc(size * sizeof(void *));
 
-        if (ret->data)
+        if (ret->pucData)
         {
-            memset(ret->data, 0, size * sizeof(void *));
-            ret->size = size;
+            memset(ret->pucData, 0, size * sizeof(void *));
+            ret->usSize = size;
         }
         else
         {
@@ -32,28 +32,28 @@ struct sBuf *psBufNew(unsigned int size)
 void vBufFree(struct sBuf *buf)
 {
     assert(buf);
-    assert(buf->data);
-    free(buf->data);
+    assert(buf->pucData);
+    free(buf->pucData);
     free(buf);
 }
 
 unsigned short usBufSize(struct sBuf *buf)
 {
-    return buf->size;
+    return buf->usSize;
 }
 
 unsigned char *pucBufData(struct sBuf *buf)
 {
-    return buf->data;
+    return buf->pucData;
 }
 
 typedef struct sRingBuf
 {
-    unsigned int head;
-    unsigned int tail;
-    unsigned int len;
-    unsigned int count;
-    void **data;
+    unsigned int uiHead;
+    unsigned int uiTail;
+    unsigned int uiLen;
+    unsigned int uiCount;
+    void **ppvData;
 } sRingBuf;
 
 struct sRingBuf *psRingBufNew(unsigned int len)
@@ -64,11 +64,11 @@ struct sRingBuf *psRingBufNew(unsigned int len)
     assert(ret);
 
     memset(ret, 0, sizeof(struct sRingBuf));
-    ret->data = malloc(len * sizeof(void *));
+    ret->ppvData = malloc(len * sizeof(void *));
 
-    assert(ret->data);
-    memset(ret->data, 0, len * sizeof(void *));
-    ret->len = len;
+    assert(ret->ppvData);
+    memset(ret->ppvData, 0, len * sizeof(void *));
+    ret->uiLen = len;
 
     return ret;
 }
@@ -76,17 +76,17 @@ struct sRingBuf *psRingBufNew(unsigned int len)
 void vRingBufFree(struct sRingBuf *psRBuf)
 {
     assert(psRBuf);
-    assert(psRBuf->data);
+    assert(psRBuf->ppvData);
 
-    for (unsigned int ii = 0; ii < psRBuf->len; ii++)
+    for (unsigned int ii = 0; ii < psRBuf->uiLen; ii++)
     {
-        if (psRBuf->data[ii])
+        if (psRBuf->ppvData[ii])
         {
-            free(psRBuf->data[ii]);
+            free(psRBuf->ppvData[ii]);
         }
     }
 
-    free(psRBuf->data);
+    free(psRBuf->ppvData);
     free(psRBuf);
 }
 
@@ -95,39 +95,39 @@ int iRingBufPushFront(struct sRingBuf *psRBuf, void *pvIt)
     assert(psRBuf);
     assert(pvIt);
 
-    if (psRBuf->data[psRBuf->head])
+    if (psRBuf->ppvData[psRBuf->uiHead])
     {
         return -1;
     }
 
-    psRBuf->count++;
-    psRBuf->data[psRBuf->head] = pvIt;
-    psRBuf->head = (psRBuf->head + 1) % psRBuf->len;
+    psRBuf->uiCount++;
+    psRBuf->ppvData[psRBuf->uiHead] = pvIt;
+    psRBuf->uiHead = (psRBuf->uiHead + 1) % psRBuf->uiLen;
     return 0;
 }
 
 int iRingBufPushBack(struct sRingBuf *psRBuf, void *pvIt)
 {
-    if (psRBuf->data[psRBuf->tail])
+    if (psRBuf->ppvData[psRBuf->uiTail])
     {
         return -1;
     }
 
-    psRBuf->count++;
-    psRBuf->data[psRBuf->tail] = pvIt;
-    psRBuf->tail = psRBuf->tail ? psRBuf->tail - 1 : (psRBuf->len - 1);
+    psRBuf->uiCount++;
+    psRBuf->ppvData[psRBuf->uiTail] = pvIt;
+    psRBuf->uiTail = psRBuf->uiTail ? psRBuf->uiTail - 1 : (psRBuf->uiLen - 1);
     return 0;
 }
 
 void *pvRingBufPopLast(struct sRingBuf *psRBuf)
 {
     void *ret = NULL;
-    if (psRBuf->data[psRBuf->head])
+    if (psRBuf->ppvData[psRBuf->uiHead])
     {
-        psRBuf->count--;
-        ret = psRBuf->data[psRBuf->head];
-        psRBuf->data[psRBuf->head] = NULL;
-        psRBuf->head = psRBuf->head ? psRBuf->head - 1 : (psRBuf->len - 1);
+        psRBuf->uiCount--;
+        ret = psRBuf->ppvData[psRBuf->uiHead];
+        psRBuf->ppvData[psRBuf->uiHead] = NULL;
+        psRBuf->uiHead = psRBuf->uiHead ? psRBuf->uiHead - 1 : (psRBuf->uiLen - 1);
     }
     return ret;
 }
@@ -135,40 +135,40 @@ void *pvRingBufPopLast(struct sRingBuf *psRBuf)
 void *pvRingBufPopFirst(struct sRingBuf *psRBuf)
 {
     void *ret = NULL;
-    if (psRBuf->data[psRBuf->tail])
+    if (psRBuf->ppvData[psRBuf->uiTail])
     {
-        psRBuf->count--;
-        ret = psRBuf->data[psRBuf->tail];
-        psRBuf->data[psRBuf->tail] = NULL;
-        psRBuf->tail = (psRBuf->tail + 1) % psRBuf->len;
+        psRBuf->uiCount--;
+        ret = psRBuf->ppvData[psRBuf->uiTail];
+        psRBuf->ppvData[psRBuf->uiTail] = NULL;
+        psRBuf->uiTail = (psRBuf->uiTail + 1) % psRBuf->uiLen;
     }
     return ret;
 }
 
 void vRingBufForeach(struct sRingBuf *psRBuf, void(func)(void *))
 {
-    unsigned int index = psRBuf->tail;
+    unsigned int index = psRBuf->uiTail;
 
     for (unsigned int ii = 0;
-         ii < psRBuf->count;
+         ii < psRBuf->uiCount;
          ii++)
     {
-        func(psRBuf->data[index]);
-        index = (index + 1) % psRBuf->len;
+        func(psRBuf->ppvData[index]);
+        index = (index + 1) % psRBuf->uiLen;
     }
 }
 
 void *pvRingBufPeek(struct sRingBuf *psRBuf, unsigned int offset)
 {
-    return psRBuf->data[(psRBuf->tail + offset) % psRBuf->len];
+    return psRBuf->ppvData[(psRBuf->uiTail + offset) % psRBuf->uiLen];
 }
 
 int iRingBufSpaceLeft(struct sRingBuf *psRBuf)
 {
-    return psRBuf->len - psRBuf->count;
+    return psRBuf->uiLen - psRBuf->uiCount;
 }
 
 int iRingBufItemsCount(struct sRingBuf *psRBuf)
 {
-    return psRBuf->count;
+    return psRBuf->uiCount;
 }

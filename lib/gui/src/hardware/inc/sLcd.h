@@ -28,49 +28,39 @@ typedef struct sLcd
         unsigned int bytesDone;
     } refresh;
 
-    psRgbFrm formatter;
+    psRgbFrm psRgbFrm;
 
     unsigned char ucCurBuf;
     unsigned char ucBufCnt;
     eGuiEnum ucBufUse;
-    eGuiEnum ucRamWrM;
 
     psRingBuf pixBuffs;
     sPoint pixBuffsDim;
+    sPixBuf *psPixBufCur;
 
 } sLcd;
 
 typedef struct sLcd *psLcd;
 
 /** Lcd management */
-int iInitLcdDriver(void *,
-                  drvInit,
-                  psRgbFrm,
-                  const unsigned int);
+int iLcdInit(void *,
+                   drvInit,
+                   psRgbFrm,
+                   const unsigned int);
 
 int iLcdScroll(void *, short);
 int iLcdSetArea(void *, const sArea *const);
 int iLcdResetArea(void *);
-unsigned int uiRefreshedBytes(void *pslcd);
 unsigned int uiRemainingBytes(void *pslcd);
-int iLcdSetRamMode(void *pslcd, const eGuiEnum mode);
-
 sArea sAreaLcdGetFull(void *);
 sArea sAreaLcdGetActiveArea(void *);
 
 /** Pixel buffers */
-void *pvLcdGetPixBuff(void *);
-int iPixBufEdit(void *,
-                void *const,
-                cpsRgb,
-                const sPoint);
-int iLcdUpload(void *, void *const);
-int iPixBufSetMode(void *, const eGuiEnum);
-int iLcdResetPayload(void *, void *const);
-int iLcdAddPayload(void *, void *const, unsigned int);
-int iLcdMaxPayload(void *pslcd, void *const psPixB);
-sPixBuf *sPixBufNew(unsigned int);
+int iLcdGetPixBuff(psLcd);
+int iLcdEditPixel(psLcd, cpsRgb);
+int iLcdUpload(psLcd pslcd , const eGuiEnum);  
+int iLcdFillBuffer(psLcd pslcd, const sRgb *);
 
-int iPixBufFill(void *, void *const, cpsRgb);
+sPixBuf *sPixBufNew(unsigned int);
 
 #endif

@@ -2147,9 +2147,9 @@ static const unsigned char *getfontCharTable(const char chr)
 }
 
 sFont Font20 = {
-	.Width = FONT_W,
-	.Height = FONT_H,
-	.Size = sizeof(Font20_Table),
+	.usWidth = FONT_W,
+	.usHeight = FONT_H,
+	.usSize = sizeof(Font20_Table),
 	.get = getfontCharTable};
 
 font_h font20_h = &Font20;
