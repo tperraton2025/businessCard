@@ -9,7 +9,7 @@
 #include <sTerm.h>
 #include <stdint.h>
 
-#include <gutil.h>
+#include <core_util.h>
 #include <stdio.h>
 #include <string.h>
 

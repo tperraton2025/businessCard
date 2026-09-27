@@ -1,11 +1,11 @@
 #include <gPort.h>
+#include <rtc.h>
 #include <runtime.h>
 #include <sArea.h>
 #include <sClock.h>
 #include <sGui.h>
 #include <sItem.h>
 #include <sRgb.h>
-#include <rtc.h>
 
 #include <sBuf.h>
 #include <sPoint.h>
@@ -15,7 +15,7 @@
 
 #include <ansi.h>
 #include <fonts.h>
-#include <gutil.h>
+#include <core_util.h>
 
 typedef struct sClk
 {
@@ -35,11 +35,6 @@ typedef struct sClk
     psString sString;
 } sClk;
 
-#define TIME_DEF "00:00:00"
-#define TIME_FRM "%.2u:%.2u:%.2u"
-
-static char time[32];
-
 int iClockDrawString(struct sClk *psClk, struct sString *psString);
 int iClockDraw(void *pvItm);
 
@@ -51,26 +46,15 @@ int iClockTick(struct sClk *psClk)
     if (!psClk)
         return -1;
 
-    psClk->cSec += 1;
-    if (psClk->cSec == 60)
-    {
-        psClk->cMin += 1;
-        if (psClk->cMin == 60)
-        {
-            psClk->cHrs += 1;
-            if (psClk->cHrs == 24)
-            {
-                psClk->cHrs = 0;
-            }
-            psClk->cMin = 0;
-        }
-        psClk->cSec = 0;
-    }
+    sTime sTime = {0};
+    char pcTimeStamp[] = TIME_STAM_DEF;
 
-    sprintf(time, TIME_FRM, psClk->cHrs, psClk->cMin, psClk->cSec);
+    MX_RTC_GetTime(&sTime);
+
+    uiTimeStamp(&sTime, &pcTimeStamp[0]);
 
     iStringClear(psClk->sString);
-    iStringAppend(psClk->sString, time);
+    iStringAppend(psClk->sString, pcTimeStamp);
 
     iClockDraw(psClk);
 
@@ -141,14 +125,7 @@ int iClockDraw(void *pvItm)
     struct sClk *psClk = (sClk *)pvItm;
 
     assert(eGUI_ITEM_CLCK == psClk->sItem.type);
-
-    iItemDrawWindow(&psClk->sItem,
-                    psClk->sThick,
-                    psClk->cpsRgbFrnt,
-                    psClk->cpsRgbBack);
-
     iClockDrawString(psClk, psClk->sString);
-
     return 0;
 }
 
@@ -166,7 +143,7 @@ void *psClkNew(struct sItem *psItem)
     psClk->cpsRgbBack = &blk;
     psClk->cpsRgbFrnt = &wte;
 
-    psClk->sString = psStringNew(TIME_DEF, 0);
+    psClk->sString = psStringNew(TIME_STAM_DEF, 0);
     assert(psClk->sString);
 
     sArea area = iClockGetWindowArea(psClk);

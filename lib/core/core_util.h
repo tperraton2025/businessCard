@@ -56,7 +56,7 @@
  *  Array dimension using sizeof
  *
  */
-#define ARRAYDIM(arr) (sizeof(arr) / sizeof(arr[0]))
+#define ARRAY_DIM(arr) (sizeof(arr) / sizeof(arr[0]))
 
 /**
  *

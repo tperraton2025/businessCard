@@ -21,7 +21,7 @@
 #include "rtc.h"
 
 /* USER CODE BEGIN 0 */
-
+void HAL_RTC_MspInit(RTC_HandleTypeDef *rtcHandle);
 /* USER CODE END 0 */
 
 RTC_HandleTypeDef hrtc;
@@ -31,6 +31,8 @@ void MX_RTC_Init(void)
 {
 
   /* USER CODE BEGIN RTC_Init 0 */
+
+  HAL_PWR_EnableBkUpAccess();
 
   /* USER CODE END RTC_Init 0 */
 
@@ -83,6 +85,10 @@ void MX_RTC_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN RTC_Init 2 */
+  
+  HAL_RTC_MspInit(&hrtc);
+
+  HAL_PWR_DisableBkUpAccess();
 
   /* USER CODE END RTC_Init 2 */
 }
@@ -94,7 +100,6 @@ void HAL_RTC_MspInit(RTC_HandleTypeDef *rtcHandle)
   if (rtcHandle->Instance == RTC)
   {
     /* USER CODE BEGIN RTC_MspInit 0 */
-
     /* USER CODE END RTC_MspInit 0 */
 
     /** Initializes the peripherals clocks
@@ -110,7 +115,6 @@ void HAL_RTC_MspInit(RTC_HandleTypeDef *rtcHandle)
     __HAL_RCC_RTC_ENABLE();
     __HAL_RCC_RTCAPB_CLK_ENABLE();
     /* USER CODE BEGIN RTC_MspInit 1 */
-
     /* USER CODE END RTC_MspInit 1 */
   }
 }
@@ -133,17 +137,59 @@ void HAL_RTC_MspDeInit(RTC_HandleTypeDef *rtcHandle)
 }
 
 /* USER CODE BEGIN 1 */
-RTC_TimeTypeDef MX_RTC_GetTime()
+int MX_RTC_SetTime(const sTime *sTime)
 {
-  RTC_TimeTypeDef sTime;
-  HAL_RTC_GetTime(&hrtc, &sTime, RTC_FORMAT_BCD);
-  return sTime;
+  RTC_TimeTypeDef TimeTypeDef;
+  TimeTypeDef.Hours = sTime->Hours;
+  TimeTypeDef.Minutes = sTime->Minutes;
+  TimeTypeDef.Seconds = sTime->Seconds;
+  TimeTypeDef.TimeFormat = sTime->TimeFormat;
+  TimeTypeDef.SubSeconds = sTime->SubSeconds;
+  TimeTypeDef.SecondFraction = sTime->SecondFraction;
+  TimeTypeDef.DayLightSaving = sTime->DayLightSaving;
+  TimeTypeDef.StoreOperation = sTime->StoreOperation;
+
+  return HAL_RTC_SetTime(&hrtc, &TimeTypeDef, RTC_FORMAT_BCD);
 }
 
-RTC_DateTypeDef MX_RTC_GetDate()
+int MX_RTC_SetDate(const sDate sDate)
 {
-  RTC_DateTypeDef sDate;
-  HAL_RTC_GetDate(&hrtc, &sDate, RTC_FORMAT_BCD);
-  return sDate;
+  RTC_DateTypeDef DateTypeDef;
+  DateTypeDef.WeekDay = sDate.WeekDay;
+  DateTypeDef.Month = sDate.Month;
+  DateTypeDef.Date = sDate.Date;
+  DateTypeDef.Year = sDate.Year;
+
+  return HAL_RTC_SetDate(&hrtc, &DateTypeDef, RTC_FORMAT_BCD);
+}
+
+int MX_RTC_GetTime(sTime *psTime)
+{
+  RTC_TimeTypeDef TimeTypeDef;
+  int ret = HAL_RTC_GetTime(&hrtc, &TimeTypeDef, RTC_FORMAT_BCD);
+
+  psTime->Hours = TimeTypeDef.Hours;
+  psTime->Minutes = TimeTypeDef.Minutes;
+  psTime->Seconds = TimeTypeDef.Seconds;
+  psTime->TimeFormat = TimeTypeDef.TimeFormat;
+  psTime->SubSeconds = TimeTypeDef.SubSeconds;
+  psTime->SecondFraction = TimeTypeDef.SecondFraction;
+  psTime->DayLightSaving = TimeTypeDef.DayLightSaving;
+  psTime->StoreOperation = TimeTypeDef.StoreOperation;
+
+  return ret;
+}
+
+int MX_RTC_GetDate(sDate *psDate)
+{
+  RTC_DateTypeDef DateTypeDef;
+  int ret = HAL_RTC_GetDate(&hrtc, &DateTypeDef, RTC_FORMAT_BCD);
+
+  psDate->WeekDay = DateTypeDef.WeekDay;
+  psDate->Month = DateTypeDef.Month;
+  psDate->Date = DateTypeDef.Date;
+  psDate->Year = DateTypeDef.Year;
+
+  return ret;
 }
 /* USER CODE END 1 */

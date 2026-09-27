@@ -4,7 +4,7 @@
 #include <config.h>
 #include <main.h>
 #include <projdefs.h>
-#include <taskHelpers.h>
+#include <helper.h>
 
 #include <gpio.h>
 #include <runtime.h>

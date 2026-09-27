@@ -7,7 +7,7 @@
 
 #include <runtime.h>
 #include <taskGui.h>
-#include <taskHelpers.h>
+#include <helper.h>
 #include <taskSpi.h>
 #include <taskSys.h>
 
@@ -107,7 +107,7 @@ static void startguiTask(void const *argument)
         runtime_start();
         if (msg)
         {
-            iGuiPrintf(pccLogGet(msg));
+            iGuiPrintf(pccLogGetStr(msg));
             vLogFree(msg);
         }
         

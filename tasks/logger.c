@@ -1,8 +1,11 @@
 #include <ansi.h>
+#include <helper.h>
 #include <sString.h>
+#include <sTime.h>
 #include <stdio.h>
 #include <string.h>
-#include <taskHelpers.h>
+
+#include <rtc.h>
 
 struct sTaskMsg
 {
@@ -30,8 +33,6 @@ typedef struct sLogMsg
     eTaskEnum lvl;
 } sLogMsg;
 
-const char demoTitle[] = "Terminal\n";
-
 const char *pccLogHeader[eLOG_LEVEL_STOP] = {
     "",
     "[" ANSI_TMOD_YELLOW "DBG" ANSI_TMOD_WHITE "]",
@@ -44,30 +45,29 @@ unsigned int vLogSize(const char *const str,
                       unsigned int timestamp)
 {
     unsigned int size = 0;
-    size += sizeof("[" ANSI_TMOD_GREEN "OK" ANSI_TMOD_WHITE "]");
-    size += timestamp ? strlen(" 00:00:00 ") : 0;
-    size += strnlen(str, uiStringMaxLen());
+    size += strlen(pccLogHeader[severity]);
+    size += timestamp ? uiTimeStampLen() : 0;
+    size += strlen(str);
     size += 1;
+
+    assert(size < uiStringMaxLen());
     return size;
 }
 
-unsigned int vLogHeader(sLogMsg *ret)
+unsigned int vLogHeader(sLogMsg *ret, unsigned int size)
 {
-    return sprintf(ret->msg, "%s", pccLogHeader[ret->lvl]);
+    return snprintf(ret->msg, size, "%s", pccLogHeader[ret->lvl]);
 }
 
 unsigned int vLogTimeStamp(sLogMsg *ret,
-                           int offset,
-                           unsigned int timestamp)
+                           int offset)
 {
-    return sprintf(ret->msg + offset,
-                   " %2.2u:%2.2u:%2.2u ",
-                   ((timestamp / 1000) / 3600) % 24,
-                   ((timestamp / 1000) / 60) % 60,
-                   (timestamp / 1000) % 60);
+    sTime sTime = {0};
+    MX_RTC_GetTime(&sTime);
+    return uiTimeStamp(&sTime, ret->msg + offset);
 }
 
-const char *pccLogGet(void *ptr)
+const char *pccLogGetStr(void *ptr)
 {
     sLogMsg *log = (sLogMsg *)ptr;
     return log->msg;
@@ -90,16 +90,15 @@ sLogMsg *vLogNew(const char *const str,
 
     ret->lvl = severity;
 
-    int offset = vLogHeader(ret);
+    int offset = vLogHeader(ret, size);
 
     if (timestamp)
     {
-        offset += vLogTimeStamp(ret, offset, timestamp);
+        offset += vLogTimeStamp(ret, offset);
     }
 
     offset += sprintf(ret->msg + offset,
-                      "%.*s\n",
-                      size - offset,
+                      "%s\n",
                       str);
 
     assert(offset <= size);
@@ -138,42 +137,8 @@ void vLogTimeMs(unsigned int uiMs,
     uiLogPost(msg);
 }
 
-struct sRun
+void vLogInit(void)
 {
-    osThreadId id;
-    void *attr;
-};
-
-struct sRun *psRunNew(const osThreadDef_t *thdef,
-                      unsigned int attrSz)
-{
-    struct sRun *ret = malloc(sizeof(struct sRun));
-    assert(ret);
-    memset(ret, 0, sizeof(struct sRun));
-
-    ret->attr = malloc(attrSz);
-    assert(ret->attr);
-    memset(ret->attr, 0, attrSz);
-
-    ret->id = osThreadCreate(thdef, NULL);
-
-    return ret;
-}
-
-void vRunFree(struct sRun *run)
-{
-    free(run->attr);
-    free(run);
-}
-
-void *pvRunAttr(struct sRun *run)
-{
-    return (run)->attr;
-}
-
-void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
-{
-    while (1)
-    {
-    }
+    const sTime sTime = {.Hours = 1};
+    MX_RTC_SetTime(&sTime);
 }

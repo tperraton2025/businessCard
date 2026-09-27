@@ -13,7 +13,7 @@
 #include <string.h>
 
 #include <fonts.h>
-#include <gutil.h>
+#include <core_util.h>
 
 
 typedef struct sClk *psClk;

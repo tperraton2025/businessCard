@@ -1,5 +1,5 @@
 #include <fonts.h>
-#include <gutil.h>
+#include <core_util.h>
 
 extern const sFont sFont24;
 extern const sFont sFont20;
@@ -24,7 +24,7 @@ const psFont psFontGetDefault(void)
 
 const psFont psFontEnlarge(void)
 {
-    ucFontIndex = (ucFontIndex + 1U) % ARRAYDIM(ppsFonts);
+    ucFontIndex = (ucFontIndex + 1U) % ARRAY_DIM(ppsFonts);
     return ppsFonts[ucFontIndex];
 }
 

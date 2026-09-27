@@ -7,7 +7,6 @@ lib/hal/Src/dma.c \
 lib/hal/Src/i2c.c \
 lib/hal/Src/i2s.c \
 lib/hal/Src/rtc.c \
-lib/hal/Src/logger.c \
 lib/hal/Src/quadspi.c \
 lib/hal/Src/spi.c \
 lib/hal/Src/tim.c \
@@ -21,3 +20,5 @@ lib/hal/Src/system_stm32g4xx.c
 # C includes
 C_INCLUDES +=  \
 -Ilib/hal/Inc
+
+include lib/hal/STM32G4xx_HAL_Driver/Makefile

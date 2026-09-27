@@ -1,7 +1,6 @@
 
 #include <main.h>
-#include <taskHelpers.h>
-
+#include <helper.h> 
 #include <taskI2s.h>
 #include <taskSys.h>
 
@@ -9,7 +8,7 @@
 
 #include <stm32g4xx_hal_i2s.h>
 
-#include <gutil.h>
+#include <core_util.h>
 #include <string.h>
 
 #define PCM_FRAME_DURATION_IN_MS ((PCM_BUFFER_SAMPLES_CNT * 1000U) / I2S_AUDIOFREQ_22K)
@@ -87,7 +86,7 @@ HAL_StatusTypeDef i2sTaskInit(void)
 fail:
     if (i2sRunner)
     {
-        for (unsigned int ii = 0; ii < ARRAYDIM(i2sRunner->pcmBuffers); ii++)
+        for (unsigned int ii = 0; ii < ARRAY_DIM(i2sRunner->pcmBuffers); ii++)
         {
             free(i2sRunner->pcmBuffers[ii]);
         }

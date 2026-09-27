@@ -30,7 +30,7 @@ extern "C"
 #include "main.h"
 
   /* USER CODE BEGIN Includes */
-
+#include <sTime.h>
   /* USER CODE END Includes */
 
   extern RTC_HandleTypeDef hrtc;
@@ -42,8 +42,10 @@ extern "C"
   void MX_RTC_Init(void);
 
   /* USER CODE BEGIN Prototypes */
-  RTC_TimeTypeDef MX_RTC_GetTime(void);
-  RTC_DateTypeDef MX_RTC_GetDate(void);
+  int MX_RTC_SetTime(const sTime *sTime);
+  int MX_RTC_SetDate(const sDate sDate);
+  int MX_RTC_GetTime(sTime *psTime);
+  int MX_RTC_GetDate(sDate *psDate);
   /* USER CODE END Prototypes */
 
 #ifdef __cplusplus

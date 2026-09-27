@@ -4,7 +4,7 @@
 #include <string.h>
 
 #include <gPort.h>
-#include <gutil.h>
+#include <core_util.h>
 #include <sRgb.h>
 
 #define MAX_STRING_LEN (1024U - 1U)

@@ -1,11 +1,11 @@
 #include <main.h>
-#include <taskHelpers.h>
+#include <helper.h>
 
 #include <taskGui.h>
 #include <taskImu.h>
 
 #include <ansi.h>
-#include <lis3mdl/lis3mdl.h>
+#include <lis3mdl.h>
 #include <stm32g4xx_hal_i2c.h>
 
 #include <stdio.h>
@@ -92,7 +92,7 @@ int imuOutput(void *run)
 
     assert(sizeof(imuOutpuStr) > sprintf(imuOutpuStr, IMU_OUT_X_STR_FMT, atr->accXimu));
 
-    vLog(imuOutpuStr, eLOG_LEVEL_INFO, xTaskGetTickCount());
+    vLog(imuOutpuStr, eLOG_LEVEL_INFO, 0);
 
 
     return HAL_OK;

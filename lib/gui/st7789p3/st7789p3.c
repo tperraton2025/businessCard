@@ -2,7 +2,7 @@
 #include <sLcd.h>
 #include <st7789p3.h>
 
-#include <gutil.h>
+#include <core_util.h>
 #include <sLcd.h>
 #include <sRgb.h>
 
@@ -138,7 +138,7 @@ static int iSt7789SetArea(void *pvDrv, const sArea *const area)
     windowLims[3] = (unsigned char)(area->end.sX + driver->xoff - 1);
 
     iSt7789_cmd(st77xx_caset);
-    iSt7789_data(windowLims, ARRAYDIM(windowLims));
+    iSt7789_data(windowLims, ARRAY_DIM(windowLims));
 
     windowLims[0] = (unsigned char)((area->start.sY + driver->yoff) >> 8);
     windowLims[1] = (unsigned char)(area->start.sY + driver->yoff);
@@ -146,7 +146,7 @@ static int iSt7789SetArea(void *pvDrv, const sArea *const area)
     windowLims[3] = (unsigned char)(area->end.sY + driver->yoff - 1);
 
     iSt7789_cmd(st77xx_raset);
-    iSt7789_data(windowLims, ARRAYDIM(windowLims));
+    iSt7789_data(windowLims, ARRAY_DIM(windowLims));
 
     driver->activeArea.start.sX = area->start.sX;
     driver->activeArea.end.sX = area->end.sX;

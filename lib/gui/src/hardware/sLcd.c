@@ -6,7 +6,7 @@
 #include <sLcd.h>
 #include <sRgb.h>
 
-#include <gutil.h>
+#include <core_util.h>
 #include <stddef.h>
 #include <string.h>
 

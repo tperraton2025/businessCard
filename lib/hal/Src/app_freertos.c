@@ -19,12 +19,12 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include <main.h>
-#include <taskHelpers.h>
+#include <helper.h>
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
-#include <qspiExtRam23aa02m.h>
+#include <hd_23AA02M.h>
 #include <quadspi.h>
 #include <tasks.h>
 #include <tim.h>

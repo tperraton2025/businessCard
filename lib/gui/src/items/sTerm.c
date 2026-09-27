@@ -15,7 +15,7 @@
 
 #include <ansi.h>
 #include <fonts.h>
-#include <gutil.h>
+#include <core_util.h>
 
 typedef struct
 {
@@ -308,7 +308,7 @@ int iTerminalPrintf(void *pvItm, const char *const str)
     if (!iRingBufSpaceLeft(psTerm->strings))
     {
         sStringFree(pvRingBufPopFirst(psTerm->strings));
-        iTerminalWipeText(psTerm);
+        /* iTerminalWipeText(psTerm); */
     }
 
     iRingBufPushFront(psTerm->strings, psStringNew(str, 0));

@@ -1,15 +1,15 @@
 #include <main.h>
 #include <rodata_files.h>
-#include <taskHelpers.h>
+#include <helper.h>
 
 #include <gpio.h>
 
 #include <taskGui.h>
 #include <taskI2s.h>
-#include <taskMp3Conv.h>
+#include <taskMp3.h>
 #include <taskSys.h>
 
-#include <gutil.h>
+#include <core_util.h>
 #include <stdio.h>
 
 typedef unsigned short uint16_t;
@@ -54,12 +54,12 @@ void systemTaskLoop(void)
                 i2sSendCmd(GPIO_Pin == TOUCH_UP_Pin ? SYS_CMD_VOL_UP : SYS_CMD_VOL_DOWN);
             }
             vLog(gpioNameGet((unsigned int *)GPIOC, GPIO_Pin), eLOG_LEVEL_DEBUG, 0);
-            i2sSendPcmPacket(SysRunner.pcmRequest, (short *)systemSoundClick, ARRAYDIM(systemSoundClick));
+            i2sSendPcmPacket(SysRunner.pcmRequest, (short *)systemSoundClick, ARRAY_DIM(systemSoundClick));
         }
         else
         {
             assert(sizeof(heapByteStr) > sprintf(heapByteStr, HEAP_BYTE_STR_FMT, xPortGetFreeHeapSize()));
-            vLog(heapByteStr, eLOG_LEVEL_INFO, xTaskGetTickCount());
+            vLog(heapByteStr, eLOG_LEVEL_INFO, 0);
         }
 
     }

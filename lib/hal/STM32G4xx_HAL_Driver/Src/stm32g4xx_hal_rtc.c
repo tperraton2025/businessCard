@@ -237,14 +237,13 @@
 #include "stm32g4xx_hal.h"
 
 /** @addtogroup STM32G4xx_HAL_Driver
-  * @{
-  */
-
+ * @{
+ */
 
 /** @addtogroup RTC
-  * @brief RTC HAL module driver
-  * @{
-  */
+ * @brief RTC HAL module driver
+ * @{
+ */
 
 #ifdef HAL_RTC_MODULE_ENABLED
 
@@ -256,8 +255,8 @@
 /* Exported functions --------------------------------------------------------*/
 
 /** @addtogroup RTC_Exported_Functions
-  * @{
-  */
+ * @{
+ */
 
 /** @addtogroup RTC_Exported_Functions_Group1
   *  @brief    Initialization and Configuration functions
@@ -294,10 +293,10 @@
   */
 
 /**
-  * @brief  Initialize the RTC peripheral
-  * @param  hrtc RTC handle
-  * @retval HAL status
-  */
+ * @brief  Initialize the RTC peripheral
+ * @param  hrtc RTC handle
+ * @retval HAL status
+ */
 HAL_StatusTypeDef HAL_RTC_Init(RTC_HandleTypeDef *hrtc)
 {
   HAL_StatusTypeDef status = HAL_ERROR;
@@ -321,30 +320,30 @@ HAL_StatusTypeDef HAL_RTC_Init(RTC_HandleTypeDef *hrtc)
       /* Allocate lock resource and initialize it */
       hrtc->Lock = HAL_UNLOCKED;
 
-      hrtc->AlarmAEventCallback          =  HAL_RTC_AlarmAEventCallback;        /* Legacy weak AlarmAEventCallback      */
-      hrtc->AlarmBEventCallback          =  HAL_RTCEx_AlarmBEventCallback;      /* Legacy weak AlarmBEventCallback      */
-      hrtc->TimeStampEventCallback       =  HAL_RTCEx_TimeStampEventCallback;   /* Legacy weak TimeStampEventCallback   */
-      hrtc->WakeUpTimerEventCallback     =  HAL_RTCEx_WakeUpTimerEventCallback; /* Legacy weak WakeUpTimerEventCallback */
-      hrtc->Tamper1EventCallback         =  HAL_RTCEx_Tamper1EventCallback;     /* Legacy weak Tamper1EventCallback     */
-      hrtc->Tamper2EventCallback         =  HAL_RTCEx_Tamper2EventCallback;     /* Legacy weak Tamper2EventCallback     */
+      hrtc->AlarmAEventCallback = HAL_RTC_AlarmAEventCallback;             /* Legacy weak AlarmAEventCallback      */
+      hrtc->AlarmBEventCallback = HAL_RTCEx_AlarmBEventCallback;           /* Legacy weak AlarmBEventCallback      */
+      hrtc->TimeStampEventCallback = HAL_RTCEx_TimeStampEventCallback;     /* Legacy weak TimeStampEventCallback   */
+      hrtc->WakeUpTimerEventCallback = HAL_RTCEx_WakeUpTimerEventCallback; /* Legacy weak WakeUpTimerEventCallback */
+      hrtc->Tamper1EventCallback = HAL_RTCEx_Tamper1EventCallback;         /* Legacy weak Tamper1EventCallback     */
+      hrtc->Tamper2EventCallback = HAL_RTCEx_Tamper2EventCallback;         /* Legacy weak Tamper2EventCallback     */
 #if (RTC_TAMP_NB == 3)
-      hrtc->Tamper3EventCallback         =  HAL_RTCEx_Tamper3EventCallback;     /* Legacy weak Tamper3EventCallback     */
-#endif /* RTC_TAMP_NB */
+      hrtc->Tamper3EventCallback = HAL_RTCEx_Tamper3EventCallback; /* Legacy weak Tamper3EventCallback     */
+#endif                                                             /* RTC_TAMP_NB */
 #ifdef RTC_TAMP_INT_1_SUPPORT
-      hrtc->InternalTamper1EventCallback =  HAL_RTCEx_InternalTamper1EventCallback;   /*!< Legacy weak InternalTamper1EventCallback */
-#endif /* RTC_TAMP_INT_1_SUPPORT */
+      hrtc->InternalTamper1EventCallback = HAL_RTCEx_InternalTamper1EventCallback; /*!< Legacy weak InternalTamper1EventCallback */
+#endif                                                                             /* RTC_TAMP_INT_1_SUPPORT */
 #ifdef RTC_TAMP_INT_2_SUPPORT
-      hrtc->InternalTamper2EventCallback =  HAL_RTCEx_InternalTamper2EventCallback;   /*!< Legacy weak InternalTamper2EventCallback */
-#endif /* RTC_TAMP_INT_2_SUPPORT */
-      hrtc->InternalTamper3EventCallback =  HAL_RTCEx_InternalTamper3EventCallback;   /*!< Legacy weak InternalTamper3EventCallback */
-      hrtc->InternalTamper4EventCallback =  HAL_RTCEx_InternalTamper4EventCallback;   /*!< Legacy weak InternalTamper4EventCallback */
-      hrtc->InternalTamper5EventCallback =  HAL_RTCEx_InternalTamper5EventCallback;   /*!< Legacy weak InternalTamper5EventCallback */
+      hrtc->InternalTamper2EventCallback = HAL_RTCEx_InternalTamper2EventCallback; /*!< Legacy weak InternalTamper2EventCallback */
+#endif                                                                             /* RTC_TAMP_INT_2_SUPPORT */
+      hrtc->InternalTamper3EventCallback = HAL_RTCEx_InternalTamper3EventCallback; /*!< Legacy weak InternalTamper3EventCallback */
+      hrtc->InternalTamper4EventCallback = HAL_RTCEx_InternalTamper4EventCallback; /*!< Legacy weak InternalTamper4EventCallback */
+      hrtc->InternalTamper5EventCallback = HAL_RTCEx_InternalTamper5EventCallback; /*!< Legacy weak InternalTamper5EventCallback */
 #ifdef RTC_TAMP_INT_6_SUPPORT
-      hrtc->InternalTamper6EventCallback =  HAL_RTCEx_InternalTamper6EventCallback;   /*!< Legacy weak InternalTamper6EventCallback */
-#endif /* RTC_TAMP_INT_6_SUPPORT */
+      hrtc->InternalTamper6EventCallback = HAL_RTCEx_InternalTamper6EventCallback; /*!< Legacy weak InternalTamper6EventCallback */
+#endif                                                                             /* RTC_TAMP_INT_6_SUPPORT */
 #ifdef RTC_TAMP_INT_7_SUPPORT
-      hrtc->InternalTamper7EventCallback  =  HAL_RTCEx_InternalTamper7EventCallback;  /*!< Legacy weak InternalTamper7EventCallback */
-#endif /* RTC_TAMP_INT_7_SUPPORT */
+      hrtc->InternalTamper7EventCallback = HAL_RTCEx_InternalTamper7EventCallback; /*!< Legacy weak InternalTamper7EventCallback */
+#endif                                                                             /* RTC_TAMP_INT_7_SUPPORT */
 
       if (hrtc->MspInitCallback == NULL)
       {
@@ -397,8 +396,8 @@ HAL_StatusTypeDef HAL_RTC_Init(RTC_HandleTypeDef *hrtc)
 
       if (status == HAL_OK)
       {
-        MODIFY_REG(hrtc->Instance->CR, \
-                   RTC_CR_TAMPALRM_PU | RTC_CR_TAMPALRM_TYPE | RTC_CR_OUT2EN, \
+        MODIFY_REG(hrtc->Instance->CR,
+                   RTC_CR_TAMPALRM_PU | RTC_CR_TAMPALRM_TYPE | RTC_CR_OUT2EN,
                    hrtc->Init.OutPutPullUp | hrtc->Init.OutPutType | hrtc->Init.OutPutRemap);
       }
 
@@ -421,11 +420,11 @@ HAL_StatusTypeDef HAL_RTC_Init(RTC_HandleTypeDef *hrtc)
 }
 
 /**
-  * @brief  DeInitialize the RTC peripheral.
-  * @note   This function does not reset the RTC Backup Data registers.
-  * @param  hrtc RTC handle
-  * @retval HAL status
-  */
+ * @brief  DeInitialize the RTC peripheral.
+ * @note   This function does not reset the RTC Backup Data registers.
+ * @param  hrtc RTC handle
+ * @retval HAL status
+ */
 HAL_StatusTypeDef HAL_RTC_DeInit(RTC_HandleTypeDef *hrtc)
 {
   HAL_StatusTypeDef status;
@@ -508,30 +507,30 @@ HAL_StatusTypeDef HAL_RTC_DeInit(RTC_HandleTypeDef *hrtc)
 
 #if (USE_HAL_RTC_REGISTER_CALLBACKS == 1)
 /**
-  * @brief  Register a User RTC Callback
-  *         To be used instead of the weak predefined callback
-  * @param  hrtc RTC handle
-  * @param  CallbackID ID of the callback to be registered
-  *         This parameter can be one of the following values:
-  *          @arg @ref HAL_RTC_ALARM_A_EVENT_CB_ID          Alarm A Event Callback ID
-  *          @arg @ref HAL_RTC_ALARM_B_EVENT_CB_ID          Alarm B Event Callback ID
-  *          @arg @ref HAL_RTC_TIMESTAMP_EVENT_CB_ID        TimeStamp Event Callback ID
-  *          @arg @ref HAL_RTC_WAKEUPTIMER_EVENT_CB_ID      WakeUp Timer Event Callback ID
-  *          @arg @ref HAL_RTC_TAMPER1_EVENT_CB_ID          Tamper 1 Callback ID
-  *          @arg @ref HAL_RTC_TAMPER2_EVENT_CB_ID          Tamper 2 Callback ID
-  *          @arg @ref HAL_RTC_TAMPER3_EVENT_CB_ID          Tamper 3 Callback ID
-  *          @arg @ref HAL_RTC_INTERNAL_TAMPER1_EVENT_CB_ID Internal Tamper 1 Callback ID
-  *          @arg @ref HAL_RTC_INTERNAL_TAMPER2_EVENT_CB_ID Internal Tamper 2 Callback ID
-  *          @arg @ref HAL_RTC_INTERNAL_TAMPER3_EVENT_CB_ID Internal Tamper 3 Callback ID
-  *          @arg @ref HAL_RTC_INTERNAL_TAMPER4_EVENT_CB_ID Internal Tamper 4 Callback ID
-  *          @arg @ref HAL_RTC_INTERNAL_TAMPER5_EVENT_CB_ID Internal Tamper 5 Callback ID
-  *          @arg @ref HAL_RTC_INTERNAL_TAMPER6_EVENT_CB_ID Internal Tamper 6 Callback ID
-  *          @arg @ref HAL_RTC_INTERNAL_TAMPER7_EVENT_CB_ID Internal Tamper 7 Callback ID
-  *          @arg @ref HAL_RTC_MSPINIT_CB_ID                Msp Init callback ID
-  *          @arg @ref HAL_RTC_MSPDEINIT_CB_ID              Msp DeInit callback ID
-  * @param  pCallback pointer to the Callback function
-  * @retval HAL status
-  */
+ * @brief  Register a User RTC Callback
+ *         To be used instead of the weak predefined callback
+ * @param  hrtc RTC handle
+ * @param  CallbackID ID of the callback to be registered
+ *         This parameter can be one of the following values:
+ *          @arg @ref HAL_RTC_ALARM_A_EVENT_CB_ID          Alarm A Event Callback ID
+ *          @arg @ref HAL_RTC_ALARM_B_EVENT_CB_ID          Alarm B Event Callback ID
+ *          @arg @ref HAL_RTC_TIMESTAMP_EVENT_CB_ID        TimeStamp Event Callback ID
+ *          @arg @ref HAL_RTC_WAKEUPTIMER_EVENT_CB_ID      WakeUp Timer Event Callback ID
+ *          @arg @ref HAL_RTC_TAMPER1_EVENT_CB_ID          Tamper 1 Callback ID
+ *          @arg @ref HAL_RTC_TAMPER2_EVENT_CB_ID          Tamper 2 Callback ID
+ *          @arg @ref HAL_RTC_TAMPER3_EVENT_CB_ID          Tamper 3 Callback ID
+ *          @arg @ref HAL_RTC_INTERNAL_TAMPER1_EVENT_CB_ID Internal Tamper 1 Callback ID
+ *          @arg @ref HAL_RTC_INTERNAL_TAMPER2_EVENT_CB_ID Internal Tamper 2 Callback ID
+ *          @arg @ref HAL_RTC_INTERNAL_TAMPER3_EVENT_CB_ID Internal Tamper 3 Callback ID
+ *          @arg @ref HAL_RTC_INTERNAL_TAMPER4_EVENT_CB_ID Internal Tamper 4 Callback ID
+ *          @arg @ref HAL_RTC_INTERNAL_TAMPER5_EVENT_CB_ID Internal Tamper 5 Callback ID
+ *          @arg @ref HAL_RTC_INTERNAL_TAMPER6_EVENT_CB_ID Internal Tamper 6 Callback ID
+ *          @arg @ref HAL_RTC_INTERNAL_TAMPER7_EVENT_CB_ID Internal Tamper 7 Callback ID
+ *          @arg @ref HAL_RTC_MSPINIT_CB_ID                Msp Init callback ID
+ *          @arg @ref HAL_RTC_MSPDEINIT_CB_ID              Msp DeInit callback ID
+ * @param  pCallback pointer to the Callback function
+ * @retval HAL status
+ */
 HAL_StatusTypeDef HAL_RTC_RegisterCallback(RTC_HandleTypeDef *hrtc, HAL_RTC_CallbackIDTypeDef CallbackID,
                                            pRTC_CallbackTypeDef pCallback)
 {
@@ -549,109 +548,109 @@ HAL_StatusTypeDef HAL_RTC_RegisterCallback(RTC_HandleTypeDef *hrtc, HAL_RTC_Call
   {
     switch (CallbackID)
     {
-      case HAL_RTC_ALARM_A_EVENT_CB_ID :
-        hrtc->AlarmAEventCallback = pCallback;
-        break;
+    case HAL_RTC_ALARM_A_EVENT_CB_ID:
+      hrtc->AlarmAEventCallback = pCallback;
+      break;
 
-      case HAL_RTC_ALARM_B_EVENT_CB_ID :
-        hrtc->AlarmBEventCallback = pCallback;
-        break;
+    case HAL_RTC_ALARM_B_EVENT_CB_ID:
+      hrtc->AlarmBEventCallback = pCallback;
+      break;
 
-      case HAL_RTC_TIMESTAMP_EVENT_CB_ID :
-        hrtc->TimeStampEventCallback = pCallback;
-        break;
+    case HAL_RTC_TIMESTAMP_EVENT_CB_ID:
+      hrtc->TimeStampEventCallback = pCallback;
+      break;
 
-      case HAL_RTC_WAKEUPTIMER_EVENT_CB_ID :
-        hrtc->WakeUpTimerEventCallback = pCallback;
-        break;
+    case HAL_RTC_WAKEUPTIMER_EVENT_CB_ID:
+      hrtc->WakeUpTimerEventCallback = pCallback;
+      break;
 
-      case HAL_RTC_TAMPER1_EVENT_CB_ID :
-        hrtc->Tamper1EventCallback = pCallback;
-        break;
+    case HAL_RTC_TAMPER1_EVENT_CB_ID:
+      hrtc->Tamper1EventCallback = pCallback;
+      break;
 
-      case HAL_RTC_TAMPER2_EVENT_CB_ID :
-        hrtc->Tamper2EventCallback = pCallback;
-        break;
+    case HAL_RTC_TAMPER2_EVENT_CB_ID:
+      hrtc->Tamper2EventCallback = pCallback;
+      break;
 
 #if (RTC_TAMP_NB == 3)
-      case HAL_RTC_TAMPER3_EVENT_CB_ID :
-        hrtc->Tamper3EventCallback = pCallback;
-        break;
+    case HAL_RTC_TAMPER3_EVENT_CB_ID:
+      hrtc->Tamper3EventCallback = pCallback;
+      break;
 
 #endif /* RTC_TAMP_NB */
 
 #ifdef RTC_TAMP_INT_1_SUPPORT
-      case HAL_RTC_INTERNAL_TAMPER1_EVENT_CB_ID :
-        hrtc->InternalTamper1EventCallback = pCallback;
-        break;
+    case HAL_RTC_INTERNAL_TAMPER1_EVENT_CB_ID:
+      hrtc->InternalTamper1EventCallback = pCallback;
+      break;
 #endif /* RTC_TAMP_INT_1_SUPPORT */
 
 #ifdef RTC_TAMP_INT_2_SUPPORT
-      case HAL_RTC_INTERNAL_TAMPER2_EVENT_CB_ID :
-        hrtc->InternalTamper2EventCallback = pCallback;
-        break;
+    case HAL_RTC_INTERNAL_TAMPER2_EVENT_CB_ID:
+      hrtc->InternalTamper2EventCallback = pCallback;
+      break;
 
 #endif /* RTC_TAMP_INT_2_SUPPORT */
-      case HAL_RTC_INTERNAL_TAMPER3_EVENT_CB_ID :
-        hrtc->InternalTamper3EventCallback = pCallback;
-        break;
+    case HAL_RTC_INTERNAL_TAMPER3_EVENT_CB_ID:
+      hrtc->InternalTamper3EventCallback = pCallback;
+      break;
 
-      case HAL_RTC_INTERNAL_TAMPER4_EVENT_CB_ID :
-        hrtc->InternalTamper4EventCallback = pCallback;
-        break;
+    case HAL_RTC_INTERNAL_TAMPER4_EVENT_CB_ID:
+      hrtc->InternalTamper4EventCallback = pCallback;
+      break;
 
-      case HAL_RTC_INTERNAL_TAMPER5_EVENT_CB_ID :
-        hrtc->InternalTamper5EventCallback = pCallback;
-        break;
+    case HAL_RTC_INTERNAL_TAMPER5_EVENT_CB_ID:
+      hrtc->InternalTamper5EventCallback = pCallback;
+      break;
 
 #ifdef RTC_TAMP_INT_6_SUPPORT
-      case HAL_RTC_INTERNAL_TAMPER6_EVENT_CB_ID :
-        hrtc->InternalTamper6EventCallback = pCallback;
-        break;
+    case HAL_RTC_INTERNAL_TAMPER6_EVENT_CB_ID:
+      hrtc->InternalTamper6EventCallback = pCallback;
+      break;
 
 #endif /* RTC_TAMP_INT_6_SUPPORT */
 #ifdef RTC_TAMP_INT_7_SUPPORT
-      case HAL_RTC_INTERNAL_TAMPER7_EVENT_CB_ID :
-        hrtc->InternalTamper7EventCallback = pCallback;
-        break;
+    case HAL_RTC_INTERNAL_TAMPER7_EVENT_CB_ID:
+      hrtc->InternalTamper7EventCallback = pCallback;
+      break;
 
 #endif /* RTC_TAMP_INT_7_SUPPORT */
-      case HAL_RTC_MSPINIT_CB_ID :
-        hrtc->MspInitCallback = pCallback;
-        break;
+    case HAL_RTC_MSPINIT_CB_ID:
+      hrtc->MspInitCallback = pCallback;
+      break;
 
-      case HAL_RTC_MSPDEINIT_CB_ID :
-        hrtc->MspDeInitCallback = pCallback;
-        break;
+    case HAL_RTC_MSPDEINIT_CB_ID:
+      hrtc->MspDeInitCallback = pCallback;
+      break;
 
-      default :
-        /* Return error status */
-        status =  HAL_ERROR;
-        break;
+    default:
+      /* Return error status */
+      status = HAL_ERROR;
+      break;
     }
   }
   else if (HAL_RTC_STATE_RESET == hrtc->State)
   {
     switch (CallbackID)
     {
-      case HAL_RTC_MSPINIT_CB_ID :
-        hrtc->MspInitCallback = pCallback;
-        break;
+    case HAL_RTC_MSPINIT_CB_ID:
+      hrtc->MspInitCallback = pCallback;
+      break;
 
-      case HAL_RTC_MSPDEINIT_CB_ID :
-        hrtc->MspDeInitCallback = pCallback;
-        break;
+    case HAL_RTC_MSPDEINIT_CB_ID:
+      hrtc->MspDeInitCallback = pCallback;
+      break;
 
-      default :
-        /* Return error status */
-        status =  HAL_ERROR;
-        break;
+    default:
+      /* Return error status */
+      status = HAL_ERROR;
+      break;
     }
   }
   else
   {
     /* Return error status */
-    status =  HAL_ERROR;
+    status = HAL_ERROR;
   }
 
   /* Release Lock */
@@ -661,29 +660,29 @@ HAL_StatusTypeDef HAL_RTC_RegisterCallback(RTC_HandleTypeDef *hrtc, HAL_RTC_Call
 }
 
 /**
-  * @brief  Unregister an RTC Callback
-  *         RTC callback is redirected to the weak predefined callback
-  * @param  hrtc RTC handle
-  * @param  CallbackID ID of the callback to be unregistered
-  *         This parameter can be one of the following values:
-  *          @arg @ref HAL_RTC_ALARM_A_EVENT_CB_ID          Alarm A Event Callback ID
-  *          @arg @ref HAL_RTC_ALARM_B_EVENT_CB_ID          Alarm B Event Callback ID
-  *          @arg @ref HAL_RTC_TIMESTAMP_EVENT_CB_ID        TimeStamp Event Callback ID
-  *          @arg @ref HAL_RTC_WAKEUPTIMER_EVENT_CB_ID      WakeUp Timer Event Callback ID
-  *          @arg @ref HAL_RTC_TAMPER1_EVENT_CB_ID          Tamper 1 Callback ID
-  *          @arg @ref HAL_RTC_TAMPER2_EVENT_CB_ID          Tamper 2 Callback ID
-  *          @arg @ref HAL_RTC_TAMPER3_EVENT_CB_ID          Tamper 3 Callback ID
-  *          @arg @ref HAL_RTC_INTERNAL_TAMPER1_EVENT_CB_ID Internal Tamper 1 Callback ID
-  *          @arg @ref HAL_RTC_INTERNAL_TAMPER2_EVENT_CB_ID Internal Tamper 2 Callback ID
-  *          @arg @ref HAL_RTC_INTERNAL_TAMPER3_EVENT_CB_ID Internal Tamper 3 Callback ID
-  *          @arg @ref HAL_RTC_INTERNAL_TAMPER4_EVENT_CB_ID Internal Tamper 4 Callback ID
-  *          @arg @ref HAL_RTC_INTERNAL_TAMPER5_EVENT_CB_ID Internal Tamper 5 Callback ID
-  *          @arg @ref HAL_RTC_INTERNAL_TAMPER6_EVENT_CB_ID Internal Tamper 6 Callback ID
-  *          @arg @ref HAL_RTC_INTERNAL_TAMPER7_EVENT_CB_ID Internal Tamper 7 Callback ID
-  *          @arg @ref HAL_RTC_MSPINIT_CB_ID Msp Init callback ID
-  *          @arg @ref HAL_RTC_MSPDEINIT_CB_ID Msp DeInit callback ID
-  * @retval HAL status
-  */
+ * @brief  Unregister an RTC Callback
+ *         RTC callback is redirected to the weak predefined callback
+ * @param  hrtc RTC handle
+ * @param  CallbackID ID of the callback to be unregistered
+ *         This parameter can be one of the following values:
+ *          @arg @ref HAL_RTC_ALARM_A_EVENT_CB_ID          Alarm A Event Callback ID
+ *          @arg @ref HAL_RTC_ALARM_B_EVENT_CB_ID          Alarm B Event Callback ID
+ *          @arg @ref HAL_RTC_TIMESTAMP_EVENT_CB_ID        TimeStamp Event Callback ID
+ *          @arg @ref HAL_RTC_WAKEUPTIMER_EVENT_CB_ID      WakeUp Timer Event Callback ID
+ *          @arg @ref HAL_RTC_TAMPER1_EVENT_CB_ID          Tamper 1 Callback ID
+ *          @arg @ref HAL_RTC_TAMPER2_EVENT_CB_ID          Tamper 2 Callback ID
+ *          @arg @ref HAL_RTC_TAMPER3_EVENT_CB_ID          Tamper 3 Callback ID
+ *          @arg @ref HAL_RTC_INTERNAL_TAMPER1_EVENT_CB_ID Internal Tamper 1 Callback ID
+ *          @arg @ref HAL_RTC_INTERNAL_TAMPER2_EVENT_CB_ID Internal Tamper 2 Callback ID
+ *          @arg @ref HAL_RTC_INTERNAL_TAMPER3_EVENT_CB_ID Internal Tamper 3 Callback ID
+ *          @arg @ref HAL_RTC_INTERNAL_TAMPER4_EVENT_CB_ID Internal Tamper 4 Callback ID
+ *          @arg @ref HAL_RTC_INTERNAL_TAMPER5_EVENT_CB_ID Internal Tamper 5 Callback ID
+ *          @arg @ref HAL_RTC_INTERNAL_TAMPER6_EVENT_CB_ID Internal Tamper 6 Callback ID
+ *          @arg @ref HAL_RTC_INTERNAL_TAMPER7_EVENT_CB_ID Internal Tamper 7 Callback ID
+ *          @arg @ref HAL_RTC_MSPINIT_CB_ID Msp Init callback ID
+ *          @arg @ref HAL_RTC_MSPDEINIT_CB_ID Msp DeInit callback ID
+ * @retval HAL status
+ */
 HAL_StatusTypeDef HAL_RTC_UnRegisterCallback(RTC_HandleTypeDef *hrtc, HAL_RTC_CallbackIDTypeDef CallbackID)
 {
   HAL_StatusTypeDef status = HAL_OK;
@@ -695,107 +694,107 @@ HAL_StatusTypeDef HAL_RTC_UnRegisterCallback(RTC_HandleTypeDef *hrtc, HAL_RTC_Ca
   {
     switch (CallbackID)
     {
-      case HAL_RTC_ALARM_A_EVENT_CB_ID :
-        hrtc->AlarmAEventCallback = HAL_RTC_AlarmAEventCallback;         /* Legacy weak AlarmAEventCallback    */
-        break;
+    case HAL_RTC_ALARM_A_EVENT_CB_ID:
+      hrtc->AlarmAEventCallback = HAL_RTC_AlarmAEventCallback; /* Legacy weak AlarmAEventCallback    */
+      break;
 
-      case HAL_RTC_ALARM_B_EVENT_CB_ID :
-        hrtc->AlarmBEventCallback = HAL_RTCEx_AlarmBEventCallback;          /* Legacy weak AlarmBEventCallback */
-        break;
+    case HAL_RTC_ALARM_B_EVENT_CB_ID:
+      hrtc->AlarmBEventCallback = HAL_RTCEx_AlarmBEventCallback; /* Legacy weak AlarmBEventCallback */
+      break;
 
-      case HAL_RTC_TIMESTAMP_EVENT_CB_ID :
-        hrtc->TimeStampEventCallback = HAL_RTCEx_TimeStampEventCallback;    /* Legacy weak TimeStampEventCallback    */
-        break;
+    case HAL_RTC_TIMESTAMP_EVENT_CB_ID:
+      hrtc->TimeStampEventCallback = HAL_RTCEx_TimeStampEventCallback; /* Legacy weak TimeStampEventCallback    */
+      break;
 
-      case HAL_RTC_WAKEUPTIMER_EVENT_CB_ID :
-        hrtc->WakeUpTimerEventCallback = HAL_RTCEx_WakeUpTimerEventCallback; /* Legacy weak WakeUpTimerEventCallback */
-        break;
+    case HAL_RTC_WAKEUPTIMER_EVENT_CB_ID:
+      hrtc->WakeUpTimerEventCallback = HAL_RTCEx_WakeUpTimerEventCallback; /* Legacy weak WakeUpTimerEventCallback */
+      break;
 
-      case HAL_RTC_TAMPER1_EVENT_CB_ID :
-        hrtc->Tamper1EventCallback = HAL_RTCEx_Tamper1EventCallback;         /* Legacy weak Tamper1EventCallback   */
-        break;
+    case HAL_RTC_TAMPER1_EVENT_CB_ID:
+      hrtc->Tamper1EventCallback = HAL_RTCEx_Tamper1EventCallback; /* Legacy weak Tamper1EventCallback   */
+      break;
 
-      case HAL_RTC_TAMPER2_EVENT_CB_ID :
-        hrtc->Tamper2EventCallback = HAL_RTCEx_Tamper2EventCallback;         /* Legacy weak Tamper2EventCallback         */
-        break;
+    case HAL_RTC_TAMPER2_EVENT_CB_ID:
+      hrtc->Tamper2EventCallback = HAL_RTCEx_Tamper2EventCallback; /* Legacy weak Tamper2EventCallback         */
+      break;
 
 #if (RTC_TAMP_NB == 3)
-      case HAL_RTC_TAMPER3_EVENT_CB_ID :
-        hrtc->Tamper3EventCallback = HAL_RTCEx_Tamper3EventCallback;         /* Legacy weak Tamper3EventCallback         */
-        break;
+    case HAL_RTC_TAMPER3_EVENT_CB_ID:
+      hrtc->Tamper3EventCallback = HAL_RTCEx_Tamper3EventCallback; /* Legacy weak Tamper3EventCallback         */
+      break;
 #endif /* RTC_TAMP_NB */
 #ifdef RTC_TAMP_INT_1_SUPPORT
-      case HAL_RTC_INTERNAL_TAMPER1_EVENT_CB_ID :
-        hrtc->InternalTamper1EventCallback = HAL_RTCEx_InternalTamper1EventCallback;      /* Legacy weak InternalTamper1EventCallback         */
-        break;
+    case HAL_RTC_INTERNAL_TAMPER1_EVENT_CB_ID:
+      hrtc->InternalTamper1EventCallback = HAL_RTCEx_InternalTamper1EventCallback; /* Legacy weak InternalTamper1EventCallback         */
+      break;
 #endif /* RTC_TAMP_INT_1_SUPPORT */
 
 #ifdef RTC_TAMP_INT_2_SUPPORT
-      case HAL_RTC_INTERNAL_TAMPER2_EVENT_CB_ID :
-        hrtc->InternalTamper2EventCallback = HAL_RTCEx_InternalTamper2EventCallback;      /* Legacy weak InternalTamper2EventCallback         */
-        break;
+    case HAL_RTC_INTERNAL_TAMPER2_EVENT_CB_ID:
+      hrtc->InternalTamper2EventCallback = HAL_RTCEx_InternalTamper2EventCallback; /* Legacy weak InternalTamper2EventCallback         */
+      break;
 
 #endif /* RTC_TAMP_INT_2_SUPPORT */
-      case HAL_RTC_INTERNAL_TAMPER3_EVENT_CB_ID :
-        hrtc->InternalTamper3EventCallback = HAL_RTCEx_InternalTamper3EventCallback;      /* Legacy weak InternalTamper3EventCallback         */
-        break;
+    case HAL_RTC_INTERNAL_TAMPER3_EVENT_CB_ID:
+      hrtc->InternalTamper3EventCallback = HAL_RTCEx_InternalTamper3EventCallback; /* Legacy weak InternalTamper3EventCallback         */
+      break;
 
-      case HAL_RTC_INTERNAL_TAMPER4_EVENT_CB_ID :
-        hrtc->InternalTamper4EventCallback = HAL_RTCEx_InternalTamper4EventCallback;      /* Legacy weak InternalTamper4EventCallback         */
-        break;
+    case HAL_RTC_INTERNAL_TAMPER4_EVENT_CB_ID:
+      hrtc->InternalTamper4EventCallback = HAL_RTCEx_InternalTamper4EventCallback; /* Legacy weak InternalTamper4EventCallback         */
+      break;
 
-      case HAL_RTC_INTERNAL_TAMPER5_EVENT_CB_ID :
-        hrtc->InternalTamper5EventCallback = HAL_RTCEx_InternalTamper5EventCallback;      /* Legacy weak InternalTamper5EventCallback         */
-        break;
+    case HAL_RTC_INTERNAL_TAMPER5_EVENT_CB_ID:
+      hrtc->InternalTamper5EventCallback = HAL_RTCEx_InternalTamper5EventCallback; /* Legacy weak InternalTamper5EventCallback         */
+      break;
 
 #ifdef RTC_TAMP_INT_6_SUPPORT
-      case HAL_RTC_INTERNAL_TAMPER6_EVENT_CB_ID :
-        hrtc->InternalTamper6EventCallback = HAL_RTCEx_InternalTamper6EventCallback;      /* Legacy weak InternalTamper6EventCallback         */
-        break;
+    case HAL_RTC_INTERNAL_TAMPER6_EVENT_CB_ID:
+      hrtc->InternalTamper6EventCallback = HAL_RTCEx_InternalTamper6EventCallback; /* Legacy weak InternalTamper6EventCallback         */
+      break;
 
 #endif /* RTC_TAMP_INT_6_SUPPORT */
 #ifdef RTC_TAMP_INT_7_SUPPORT
-      case HAL_RTC_INTERNAL_TAMPER7_EVENT_CB_ID :
-        hrtc->InternalTamper7EventCallback = HAL_RTCEx_InternalTamper7EventCallback;      /* Legacy weak InternalTamper7EventCallback         */
-        break;
+    case HAL_RTC_INTERNAL_TAMPER7_EVENT_CB_ID:
+      hrtc->InternalTamper7EventCallback = HAL_RTCEx_InternalTamper7EventCallback; /* Legacy weak InternalTamper7EventCallback         */
+      break;
 
 #endif /* RTC_TAMP_INT_7_SUPPORT */
-      case HAL_RTC_MSPINIT_CB_ID :
-        hrtc->MspInitCallback = HAL_RTC_MspInit;
-        break;
+    case HAL_RTC_MSPINIT_CB_ID:
+      hrtc->MspInitCallback = HAL_RTC_MspInit;
+      break;
 
-      case HAL_RTC_MSPDEINIT_CB_ID :
-        hrtc->MspDeInitCallback = HAL_RTC_MspDeInit;
-        break;
+    case HAL_RTC_MSPDEINIT_CB_ID:
+      hrtc->MspDeInitCallback = HAL_RTC_MspDeInit;
+      break;
 
-      default :
-        /* Return error status */
-        status =  HAL_ERROR;
-        break;
+    default:
+      /* Return error status */
+      status = HAL_ERROR;
+      break;
     }
   }
   else if (HAL_RTC_STATE_RESET == hrtc->State)
   {
     switch (CallbackID)
     {
-      case HAL_RTC_MSPINIT_CB_ID :
-        hrtc->MspInitCallback = HAL_RTC_MspInit;
-        break;
+    case HAL_RTC_MSPINIT_CB_ID:
+      hrtc->MspInitCallback = HAL_RTC_MspInit;
+      break;
 
-      case HAL_RTC_MSPDEINIT_CB_ID :
-        hrtc->MspDeInitCallback = HAL_RTC_MspDeInit;
-        break;
+    case HAL_RTC_MSPDEINIT_CB_ID:
+      hrtc->MspDeInitCallback = HAL_RTC_MspDeInit;
+      break;
 
-      default :
-        /* Return error status */
-        status =  HAL_ERROR;
-        break;
+    default:
+      /* Return error status */
+      status = HAL_ERROR;
+      break;
     }
   }
   else
   {
     /* Return error status */
-    status =  HAL_ERROR;
+    status = HAL_ERROR;
   }
 
   /* Release Lock */
@@ -806,10 +805,10 @@ HAL_StatusTypeDef HAL_RTC_UnRegisterCallback(RTC_HandleTypeDef *hrtc, HAL_RTC_Ca
 #endif /* USE_HAL_RTC_REGISTER_CALLBACKS */
 
 /**
-  * @brief  Initialize the RTC MSP.
-  * @param  hrtc RTC handle
-  * @retval None
-  */
+ * @brief  Initialize the RTC MSP.
+ * @param  hrtc RTC handle
+ * @retval None
+ */
 __weak void HAL_RTC_MspInit(RTC_HandleTypeDef *hrtc)
 {
   /* Prevent unused argument(s) compilation warning */
@@ -821,10 +820,10 @@ __weak void HAL_RTC_MspInit(RTC_HandleTypeDef *hrtc)
 }
 
 /**
-  * @brief  DeInitialize the RTC MSP.
-  * @param  hrtc RTC handle
-  * @retval None
-  */
+ * @brief  DeInitialize the RTC MSP.
+ * @param  hrtc RTC handle
+ * @retval None
+ */
 __weak void HAL_RTC_MspDeInit(RTC_HandleTypeDef *hrtc)
 {
   /* Prevent unused argument(s) compilation warning */
@@ -836,8 +835,8 @@ __weak void HAL_RTC_MspDeInit(RTC_HandleTypeDef *hrtc)
 }
 
 /**
-  * @}
-  */
+ * @}
+ */
 
 /** @addtogroup RTC_Exported_Functions_Group2
   *  @brief   RTC Time and Date functions
@@ -854,15 +853,15 @@ __weak void HAL_RTC_MspDeInit(RTC_HandleTypeDef *hrtc)
   */
 
 /**
-  * @brief  Set RTC current time.
-  * @param  hrtc RTC handle
-  * @param  sTime Pointer to Time structure
-  * @param  Format Specifies the format of the entered parameters.
-  *          This parameter can be one of the following values:
-  *            @arg RTC_FORMAT_BIN: Binary data format
-  *            @arg RTC_FORMAT_BCD: BCD data format
-  * @retval HAL status
-  */
+ * @brief  Set RTC current time.
+ * @param  hrtc RTC handle
+ * @param  sTime Pointer to Time structure
+ * @param  Format Specifies the format of the entered parameters.
+ *          This parameter can be one of the following values:
+ *            @arg RTC_FORMAT_BIN: Binary data format
+ *            @arg RTC_FORMAT_BCD: BCD data format
+ * @retval HAL status
+ */
 HAL_StatusTypeDef HAL_RTC_SetTime(RTC_HandleTypeDef *hrtc, RTC_TimeTypeDef *sTime, uint32_t Format)
 {
   uint32_t tmpreg;
@@ -900,9 +899,9 @@ HAL_StatusTypeDef HAL_RTC_SetTime(RTC_HandleTypeDef *hrtc, RTC_TimeTypeDef *sTim
       assert_param(IS_RTC_MINUTES(sTime->Minutes));
       assert_param(IS_RTC_SECONDS(sTime->Seconds));
 
-      tmpreg = (uint32_t)(((uint32_t)RTC_ByteToBcd2(sTime->Hours) << RTC_TR_HU_Pos) | \
-                          ((uint32_t)RTC_ByteToBcd2(sTime->Minutes) << RTC_TR_MNU_Pos) | \
-                          ((uint32_t)RTC_ByteToBcd2(sTime->Seconds) << RTC_TR_SU_Pos) | \
+      tmpreg = (uint32_t)(((uint32_t)RTC_ByteToBcd2(sTime->Hours) << RTC_TR_HU_Pos) |
+                          ((uint32_t)RTC_ByteToBcd2(sTime->Minutes) << RTC_TR_MNU_Pos) |
+                          ((uint32_t)RTC_ByteToBcd2(sTime->Seconds) << RTC_TR_SU_Pos) |
                           (((uint32_t)sTime->TimeFormat) << RTC_TR_PM_Pos));
     }
     else
@@ -919,9 +918,9 @@ HAL_StatusTypeDef HAL_RTC_SetTime(RTC_HandleTypeDef *hrtc, RTC_TimeTypeDef *sTim
       }
       assert_param(IS_RTC_MINUTES(RTC_Bcd2ToByte(sTime->Minutes)));
       assert_param(IS_RTC_SECONDS(RTC_Bcd2ToByte(sTime->Seconds)));
-      tmpreg = (((uint32_t)(sTime->Hours) << RTC_TR_HU_Pos) | \
-                ((uint32_t)(sTime->Minutes) << RTC_TR_MNU_Pos) | \
-                ((uint32_t)(sTime->Seconds) << RTC_TR_SU_Pos) | \
+      tmpreg = (((uint32_t)(sTime->Hours) << RTC_TR_HU_Pos) |
+                ((uint32_t)(sTime->Minutes) << RTC_TR_MNU_Pos) |
+                ((uint32_t)(sTime->Seconds) << RTC_TR_SU_Pos) |
                 ((uint32_t)(sTime->TimeFormat) << RTC_TR_PM_Pos));
     }
 
@@ -942,37 +941,37 @@ HAL_StatusTypeDef HAL_RTC_SetTime(RTC_HandleTypeDef *hrtc, RTC_TimeTypeDef *sTim
 
   if (status == HAL_OK)
   {
-     hrtc->State = HAL_RTC_STATE_READY;
+    hrtc->State = HAL_RTC_STATE_READY;
   }
-    __HAL_UNLOCK(hrtc);
+  __HAL_UNLOCK(hrtc);
 
   return status;
 }
 
 /**
-  * @brief  Get RTC current time.
-  * @note  You can use SubSeconds and SecondFraction (sTime structure fields returned) to convert SubSeconds
-  *        value in second fraction ratio with time unit following generic formula:
-  *        Second fraction ratio * time_unit= [(SecondFraction-SubSeconds)/(SecondFraction+1)] * time_unit
-  *        This conversion can be performed only if no shift operation is pending (ie. SHFP=0) when PREDIV_S >= SS
-  * @note  You must call HAL_RTC_GetDate() after HAL_RTC_GetTime() to unlock the values
-  *        in the higher-order calendar shadow registers to ensure consistency between the time and date values.
-  *        Reading RTC current time locks the values in calendar shadow registers until Current date is read
-  *        to ensure consistency between the time and date values.
-  * @param  hrtc RTC handle
-  * @param  sTime Pointer to Time structure with Hours, Minutes and Seconds fields returned
-  *                with input format (BIN or BCD), also SubSeconds field returning the
-  *                RTC_SSR register content and SecondFraction field the Synchronous pre-scaler
-  *                factor to be used for second fraction ratio computation.
-  * @param  Format Specifies the format of the entered parameters.
-  *          This parameter can be one of the following values:
-  *            @arg RTC_FORMAT_BIN: Binary data format
-  *            @arg RTC_FORMAT_BCD: BCD data format
-  * @retval HAL status
-  */
+ * @brief  Get RTC current time.
+ * @note  You can use SubSeconds and SecondFraction (sTime structure fields returned) to convert SubSeconds
+ *        value in second fraction ratio with time unit following generic formula:
+ *        Second fraction ratio * time_unit= [(SecondFraction-SubSeconds)/(SecondFraction+1)] * time_unit
+ *        This conversion can be performed only if no shift operation is pending (ie. SHFP=0) when PREDIV_S >= SS
+ * @note  You must call HAL_RTC_GetDate() after HAL_RTC_GetTime() to unlock the values
+ *        in the higher-order calendar shadow registers to ensure consistency between the time and date values.
+ *        Reading RTC current time locks the values in calendar shadow registers until Current date is read
+ *        to ensure consistency between the time and date values.
+ * @param  hrtc RTC handle
+ * @param  sTime Pointer to Time structure with Hours, Minutes and Seconds fields returned
+ *                with input format (BIN or BCD), also SubSeconds field returning the
+ *                RTC_SSR register content and SecondFraction field the Synchronous pre-scaler
+ *                factor to be used for second fraction ratio computation.
+ * @param  Format Specifies the format of the entered parameters.
+ *          This parameter can be one of the following values:
+ *            @arg RTC_FORMAT_BIN: Binary data format
+ *            @arg RTC_FORMAT_BCD: BCD data format
+ * @retval HAL status
+ */
 HAL_StatusTypeDef HAL_RTC_GetTime(RTC_HandleTypeDef const *hrtc, RTC_TimeTypeDef *sTime, uint32_t Format)
 {
-  uint32_t tmpreg;
+  uint32_t tmpreg, datetmpreg;
 
   /* Check the parameters */
   assert_param(IS_RTC_FORMAT(Format));
@@ -992,6 +991,10 @@ HAL_StatusTypeDef HAL_RTC_GetTime(RTC_HandleTypeDef const *hrtc, RTC_TimeTypeDef
   sTime->Seconds = (uint8_t)((tmpreg & (RTC_TR_ST | RTC_TR_SU)) >> RTC_TR_SU_Pos);
   sTime->TimeFormat = (uint8_t)((tmpreg & (RTC_TR_PM)) >> RTC_TR_PM_Pos);
 
+  /* Dummy DR read to unlock RTC */
+  datetmpreg = (uint32_t)(READ_REG(hrtc->Instance->DR) & RTC_DR_RESERVED_MASK);
+  (void)datetmpreg;
+
   /* Check the input parameters format */
   if (Format == RTC_FORMAT_BIN)
   {
@@ -1005,15 +1008,15 @@ HAL_StatusTypeDef HAL_RTC_GetTime(RTC_HandleTypeDef const *hrtc, RTC_TimeTypeDef
 }
 
 /**
-  * @brief  Set RTC current date.
-  * @param  hrtc RTC handle
-  * @param  sDate Pointer to date structure
-  * @param  Format specifies the format of the entered parameters.
-  *          This parameter can be one of the following values:
-  *            @arg RTC_FORMAT_BIN: Binary data format
-  *            @arg RTC_FORMAT_BCD: BCD data format
-  * @retval HAL status
-  */
+ * @brief  Set RTC current date.
+ * @param  hrtc RTC handle
+ * @param  sDate Pointer to date structure
+ * @param  Format specifies the format of the entered parameters.
+ *          This parameter can be one of the following values:
+ *            @arg RTC_FORMAT_BIN: Binary data format
+ *            @arg RTC_FORMAT_BCD: BCD data format
+ * @retval HAL status
+ */
 HAL_StatusTypeDef HAL_RTC_SetDate(RTC_HandleTypeDef *hrtc, RTC_DateTypeDef *sDate, uint32_t Format)
 {
   uint32_t datetmpreg;
@@ -1029,7 +1032,7 @@ HAL_StatusTypeDef HAL_RTC_SetDate(RTC_HandleTypeDef *hrtc, RTC_DateTypeDef *sDat
 
   if ((Format == RTC_FORMAT_BIN) && ((sDate->Month & 0x10U) == 0x10U))
   {
-    sDate->Month = (uint8_t)((sDate->Month & (uint8_t)~(0x10U)) + (uint8_t)0x0AU);
+    sDate->Month = (uint8_t)((sDate->Month & (uint8_t) ~(0x10U)) + (uint8_t)0x0AU);
   }
 
   assert_param(IS_RTC_WEEKDAY(sDate->WeekDay));
@@ -1040,9 +1043,9 @@ HAL_StatusTypeDef HAL_RTC_SetDate(RTC_HandleTypeDef *hrtc, RTC_DateTypeDef *sDat
     assert_param(IS_RTC_MONTH(sDate->Month));
     assert_param(IS_RTC_DATE(sDate->Date));
 
-    datetmpreg = (((uint32_t)RTC_ByteToBcd2(sDate->Year) << RTC_DR_YU_Pos) | \
-                  ((uint32_t)RTC_ByteToBcd2(sDate->Month) << RTC_DR_MU_Pos) | \
-                  ((uint32_t)RTC_ByteToBcd2(sDate->Date) << RTC_DR_DU_Pos) | \
+    datetmpreg = (((uint32_t)RTC_ByteToBcd2(sDate->Year) << RTC_DR_YU_Pos) |
+                  ((uint32_t)RTC_ByteToBcd2(sDate->Month) << RTC_DR_MU_Pos) |
+                  ((uint32_t)RTC_ByteToBcd2(sDate->Date) << RTC_DR_DU_Pos) |
                   ((uint32_t)sDate->WeekDay << RTC_DR_WDU_Pos));
   }
   else
@@ -1051,9 +1054,9 @@ HAL_StatusTypeDef HAL_RTC_SetDate(RTC_HandleTypeDef *hrtc, RTC_DateTypeDef *sDat
     assert_param(IS_RTC_MONTH(RTC_Bcd2ToByte(sDate->Month)));
     assert_param(IS_RTC_DATE(RTC_Bcd2ToByte(sDate->Date)));
 
-    datetmpreg = ((((uint32_t)sDate->Year) << RTC_DR_YU_Pos) | \
-                  (((uint32_t)sDate->Month) << RTC_DR_MU_Pos) | \
-                  (((uint32_t)sDate->Date) << RTC_DR_DU_Pos) | \
+    datetmpreg = ((((uint32_t)sDate->Year) << RTC_DR_YU_Pos) |
+                  (((uint32_t)sDate->Month) << RTC_DR_MU_Pos) |
+                  (((uint32_t)sDate->Date) << RTC_DR_DU_Pos) |
                   (((uint32_t)sDate->WeekDay) << RTC_DR_WDU_Pos));
   }
 
@@ -1070,14 +1073,14 @@ HAL_StatusTypeDef HAL_RTC_SetDate(RTC_HandleTypeDef *hrtc, RTC_DateTypeDef *sDat
     /* Exit Initialization mode */
     status = RTC_ExitInitMode(hrtc);
   }
-	
+
   /* Enable the write protection for RTC registers */
   __HAL_RTC_WRITEPROTECTION_ENABLE(hrtc);
- 
+
   if (status == HAL_OK)
   {
 
-    hrtc->State = HAL_RTC_STATE_READY ;
+    hrtc->State = HAL_RTC_STATE_READY;
   }
   /* Process Unlocked */
   __HAL_UNLOCK(hrtc);
@@ -1086,18 +1089,18 @@ HAL_StatusTypeDef HAL_RTC_SetDate(RTC_HandleTypeDef *hrtc, RTC_DateTypeDef *sDat
 }
 
 /**
-  * @brief  Get RTC current date.
-  * @note  You must call HAL_RTC_GetDate() after HAL_RTC_GetTime() to unlock the values
-  *        in the higher-order calendar shadow registers to ensure consistency between the time and date values.
-  *        Reading RTC current time locks the values in calendar shadow registers until Current date is read.
-  * @param  hrtc RTC handle
-  * @param  sDate Pointer to Date structure
-  * @param  Format Specifies the format of the entered parameters.
-  *          This parameter can be one of the following values:
-  *            @arg RTC_FORMAT_BIN:  Binary data format
-  *            @arg RTC_FORMAT_BCD:  BCD data format
-  * @retval HAL status
-  */
+ * @brief  Get RTC current date.
+ * @note  You must call HAL_RTC_GetDate() after HAL_RTC_GetTime() to unlock the values
+ *        in the higher-order calendar shadow registers to ensure consistency between the time and date values.
+ *        Reading RTC current time locks the values in calendar shadow registers until Current date is read.
+ * @param  hrtc RTC handle
+ * @param  sDate Pointer to Date structure
+ * @param  Format Specifies the format of the entered parameters.
+ *          This parameter can be one of the following values:
+ *            @arg RTC_FORMAT_BIN:  Binary data format
+ *            @arg RTC_FORMAT_BCD:  BCD data format
+ * @retval HAL status
+ */
 HAL_StatusTypeDef HAL_RTC_GetDate(RTC_HandleTypeDef const *hrtc, RTC_DateTypeDef *sDate, uint32_t Format)
 {
   uint32_t datetmpreg;
@@ -1126,8 +1129,8 @@ HAL_StatusTypeDef HAL_RTC_GetDate(RTC_HandleTypeDef const *hrtc, RTC_DateTypeDef
 }
 
 /**
-  * @}
-  */
+ * @}
+ */
 
 /** @addtogroup RTC_Exported_Functions_Group3
   *  @brief   RTC Alarm functions
@@ -1143,15 +1146,15 @@ HAL_StatusTypeDef HAL_RTC_GetDate(RTC_HandleTypeDef const *hrtc, RTC_DateTypeDef
   * @{
   */
 /**
-  * @brief  Set the specified RTC Alarm.
-  * @param  hrtc RTC handle
-  * @param  sAlarm Pointer to Alarm structure
-  * @param  Format Specifies the format of the entered parameters.
-  *          This parameter can be one of the following values:
-  *             @arg RTC_FORMAT_BIN: Binary data format
-  *             @arg RTC_FORMAT_BCD: BCD data format
-  * @retval HAL status
-  */
+ * @brief  Set the specified RTC Alarm.
+ * @param  hrtc RTC handle
+ * @param  sAlarm Pointer to Alarm structure
+ * @param  Format Specifies the format of the entered parameters.
+ *          This parameter can be one of the following values:
+ *             @arg RTC_FORMAT_BIN: Binary data format
+ *             @arg RTC_FORMAT_BCD: BCD data format
+ * @retval HAL status
+ */
 HAL_StatusTypeDef HAL_RTC_SetAlarm(RTC_HandleTypeDef *hrtc, RTC_AlarmTypeDef *sAlarm, uint32_t Format)
 {
   uint32_t tickstart;
@@ -1186,7 +1189,7 @@ HAL_StatusTypeDef HAL_RTC_SetAlarm(RTC_HandleTypeDef *hrtc, RTC_AlarmTypeDef *sA
     assert_param(IS_RTC_MINUTES(sAlarm->AlarmTime.Minutes));
     assert_param(IS_RTC_SECONDS(sAlarm->AlarmTime.Seconds));
 
-#ifdef  USE_FULL_ASSERT
+#ifdef USE_FULL_ASSERT
     if (sAlarm->AlarmDateWeekDaySel == RTC_ALARMDATEWEEKDAYSEL_DATE)
     {
       assert_param(IS_RTC_ALARM_DATE_WEEKDAY_DATE(sAlarm->AlarmDateWeekDay));
@@ -1196,12 +1199,12 @@ HAL_StatusTypeDef HAL_RTC_SetAlarm(RTC_HandleTypeDef *hrtc, RTC_AlarmTypeDef *sA
       assert_param(IS_RTC_ALARM_DATE_WEEKDAY_WEEKDAY(sAlarm->AlarmDateWeekDay));
     }
 #endif /* USE_FULL_ASSERT*/
-    tmpreg = (((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmTime.Hours) << RTC_ALRMAR_HU_Pos) | \
-              ((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmTime.Minutes) << RTC_ALRMAR_MNU_Pos) | \
-              ((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmTime.Seconds) << RTC_ALRMAR_SU_Pos) | \
-              ((uint32_t)(sAlarm->AlarmTime.TimeFormat) << RTC_ALRMAR_PM_Pos) | \
-              ((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmDateWeekDay) << RTC_ALRMAR_DU_Pos) | \
-              ((uint32_t)sAlarm->AlarmDateWeekDaySel) | \
+    tmpreg = (((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmTime.Hours) << RTC_ALRMAR_HU_Pos) |
+              ((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmTime.Minutes) << RTC_ALRMAR_MNU_Pos) |
+              ((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmTime.Seconds) << RTC_ALRMAR_SU_Pos) |
+              ((uint32_t)(sAlarm->AlarmTime.TimeFormat) << RTC_ALRMAR_PM_Pos) |
+              ((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmDateWeekDay) << RTC_ALRMAR_DU_Pos) |
+              ((uint32_t)sAlarm->AlarmDateWeekDaySel) |
               ((uint32_t)sAlarm->AlarmMask));
   }
   else /* Format BCD */
@@ -1220,7 +1223,7 @@ HAL_StatusTypeDef HAL_RTC_SetAlarm(RTC_HandleTypeDef *hrtc, RTC_AlarmTypeDef *sA
     assert_param(IS_RTC_MINUTES(RTC_Bcd2ToByte(sAlarm->AlarmTime.Minutes)));
     assert_param(IS_RTC_SECONDS(RTC_Bcd2ToByte(sAlarm->AlarmTime.Seconds)));
 
-#ifdef  USE_FULL_ASSERT
+#ifdef USE_FULL_ASSERT
     if (sAlarm->AlarmDateWeekDaySel == RTC_ALARMDATEWEEKDAYSEL_DATE)
     {
       assert_param(IS_RTC_ALARM_DATE_WEEKDAY_DATE(RTC_Bcd2ToByte(sAlarm->AlarmDateWeekDay)));
@@ -1231,12 +1234,12 @@ HAL_StatusTypeDef HAL_RTC_SetAlarm(RTC_HandleTypeDef *hrtc, RTC_AlarmTypeDef *sA
     }
 
 #endif /* USE_FULL_ASSERT */
-    tmpreg = (((uint32_t)(sAlarm->AlarmTime.Hours) << RTC_ALRMAR_HU_Pos) | \
-              ((uint32_t)(sAlarm->AlarmTime.Minutes) << RTC_ALRMAR_MNU_Pos) | \
-              ((uint32_t)(sAlarm->AlarmTime.Seconds) << RTC_ALRMAR_SU_Pos) | \
-              ((uint32_t)(sAlarm->AlarmTime.TimeFormat) << RTC_ALRMAR_PM_Pos) | \
-              ((uint32_t)(sAlarm->AlarmDateWeekDay) << RTC_ALRMAR_DU_Pos) | \
-              ((uint32_t)sAlarm->AlarmDateWeekDaySel) | \
+    tmpreg = (((uint32_t)(sAlarm->AlarmTime.Hours) << RTC_ALRMAR_HU_Pos) |
+              ((uint32_t)(sAlarm->AlarmTime.Minutes) << RTC_ALRMAR_MNU_Pos) |
+              ((uint32_t)(sAlarm->AlarmTime.Seconds) << RTC_ALRMAR_SU_Pos) |
+              ((uint32_t)(sAlarm->AlarmTime.TimeFormat) << RTC_ALRMAR_PM_Pos) |
+              ((uint32_t)(sAlarm->AlarmDateWeekDay) << RTC_ALRMAR_DU_Pos) |
+              ((uint32_t)sAlarm->AlarmDateWeekDaySel) |
               ((uint32_t)sAlarm->AlarmMask));
   }
 
@@ -1327,18 +1330,18 @@ HAL_StatusTypeDef HAL_RTC_SetAlarm(RTC_HandleTypeDef *hrtc, RTC_AlarmTypeDef *sA
 }
 
 /**
-  * @brief  Set the specified RTC Alarm with Interrupt.
-  * @note   The Alarm register can only be written when the corresponding Alarm
-  *         is disabled (Use the HAL_RTC_DeactivateAlarm()).
-  * @note   The HAL_RTC_SetTime() must be called before enabling the Alarm feature.
-  * @param  hrtc RTC handle
-  * @param  sAlarm Pointer to Alarm structure
-  * @param  Format Specifies the format of the entered parameters.
-  *          This parameter can be one of the following values:
-  *             @arg RTC_FORMAT_BIN: Binary data format
-  *             @arg RTC_FORMAT_BCD: BCD data format
-  * @retval HAL status
-  */
+ * @brief  Set the specified RTC Alarm with Interrupt.
+ * @note   The Alarm register can only be written when the corresponding Alarm
+ *         is disabled (Use the HAL_RTC_DeactivateAlarm()).
+ * @note   The HAL_RTC_SetTime() must be called before enabling the Alarm feature.
+ * @param  hrtc RTC handle
+ * @param  sAlarm Pointer to Alarm structure
+ * @param  Format Specifies the format of the entered parameters.
+ *          This parameter can be one of the following values:
+ *             @arg RTC_FORMAT_BIN: Binary data format
+ *             @arg RTC_FORMAT_BCD: BCD data format
+ * @retval HAL status
+ */
 HAL_StatusTypeDef HAL_RTC_SetAlarm_IT(RTC_HandleTypeDef *hrtc, RTC_AlarmTypeDef *sAlarm, uint32_t Format)
 {
   uint32_t tickstart;
@@ -1373,7 +1376,7 @@ HAL_StatusTypeDef HAL_RTC_SetAlarm_IT(RTC_HandleTypeDef *hrtc, RTC_AlarmTypeDef 
     assert_param(IS_RTC_MINUTES(sAlarm->AlarmTime.Minutes));
     assert_param(IS_RTC_SECONDS(sAlarm->AlarmTime.Seconds));
 
-#ifdef  USE_FULL_ASSERT
+#ifdef USE_FULL_ASSERT
     if (sAlarm->AlarmDateWeekDaySel == RTC_ALARMDATEWEEKDAYSEL_DATE)
     {
       assert_param(IS_RTC_ALARM_DATE_WEEKDAY_DATE(sAlarm->AlarmDateWeekDay));
@@ -1383,12 +1386,12 @@ HAL_StatusTypeDef HAL_RTC_SetAlarm_IT(RTC_HandleTypeDef *hrtc, RTC_AlarmTypeDef 
       assert_param(IS_RTC_ALARM_DATE_WEEKDAY_WEEKDAY(sAlarm->AlarmDateWeekDay));
     }
 #endif /* USE_FULL_ASSERT */
-    tmpreg = (((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmTime.Hours) << RTC_ALRMAR_HU_Pos) | \
-              ((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmTime.Minutes) << RTC_ALRMAR_MNU_Pos) | \
-              ((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmTime.Seconds) << RTC_ALRMAR_SU_Pos) | \
-              ((uint32_t)(sAlarm->AlarmTime.TimeFormat) << RTC_ALRMAR_PM_Pos) | \
-              ((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmDateWeekDay) << RTC_ALRMAR_DU_Pos) | \
-              ((uint32_t)sAlarm->AlarmDateWeekDaySel) | \
+    tmpreg = (((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmTime.Hours) << RTC_ALRMAR_HU_Pos) |
+              ((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmTime.Minutes) << RTC_ALRMAR_MNU_Pos) |
+              ((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmTime.Seconds) << RTC_ALRMAR_SU_Pos) |
+              ((uint32_t)(sAlarm->AlarmTime.TimeFormat) << RTC_ALRMAR_PM_Pos) |
+              ((uint32_t)RTC_ByteToBcd2(sAlarm->AlarmDateWeekDay) << RTC_ALRMAR_DU_Pos) |
+              ((uint32_t)sAlarm->AlarmDateWeekDaySel) |
               ((uint32_t)sAlarm->AlarmMask));
   }
   else /* Format BCD */
@@ -1407,7 +1410,7 @@ HAL_StatusTypeDef HAL_RTC_SetAlarm_IT(RTC_HandleTypeDef *hrtc, RTC_AlarmTypeDef 
     assert_param(IS_RTC_MINUTES(RTC_Bcd2ToByte(sAlarm->AlarmTime.Minutes)));
     assert_param(IS_RTC_SECONDS(RTC_Bcd2ToByte(sAlarm->AlarmTime.Seconds)));
 
-#ifdef  USE_FULL_ASSERT
+#ifdef USE_FULL_ASSERT
     if (sAlarm->AlarmDateWeekDaySel == RTC_ALARMDATEWEEKDAYSEL_DATE)
     {
       assert_param(IS_RTC_ALARM_DATE_WEEKDAY_DATE(RTC_Bcd2ToByte(sAlarm->AlarmDateWeekDay)));
@@ -1418,12 +1421,12 @@ HAL_StatusTypeDef HAL_RTC_SetAlarm_IT(RTC_HandleTypeDef *hrtc, RTC_AlarmTypeDef 
     }
 
 #endif /* USE_FULL_ASSERT */
-    tmpreg = (((uint32_t)(sAlarm->AlarmTime.Hours) << RTC_ALRMAR_HU_Pos) | \
-              ((uint32_t)(sAlarm->AlarmTime.Minutes) << RTC_ALRMAR_MNU_Pos) | \
-              ((uint32_t)(sAlarm->AlarmTime.Seconds) << RTC_ALRMAR_SU_Pos) | \
-              ((uint32_t)(sAlarm->AlarmTime.TimeFormat) << RTC_ALRMAR_PM_Pos) | \
-              ((uint32_t)(sAlarm->AlarmDateWeekDay) << RTC_ALRMAR_DU_Pos) | \
-              ((uint32_t)sAlarm->AlarmDateWeekDaySel) | \
+    tmpreg = (((uint32_t)(sAlarm->AlarmTime.Hours) << RTC_ALRMAR_HU_Pos) |
+              ((uint32_t)(sAlarm->AlarmTime.Minutes) << RTC_ALRMAR_MNU_Pos) |
+              ((uint32_t)(sAlarm->AlarmTime.Seconds) << RTC_ALRMAR_SU_Pos) |
+              ((uint32_t)(sAlarm->AlarmTime.TimeFormat) << RTC_ALRMAR_PM_Pos) |
+              ((uint32_t)(sAlarm->AlarmDateWeekDay) << RTC_ALRMAR_DU_Pos) |
+              ((uint32_t)sAlarm->AlarmDateWeekDaySel) |
               ((uint32_t)sAlarm->AlarmMask));
   }
 
@@ -1518,14 +1521,14 @@ HAL_StatusTypeDef HAL_RTC_SetAlarm_IT(RTC_HandleTypeDef *hrtc, RTC_AlarmTypeDef 
 }
 
 /**
-  * @brief  Deactivate the specified RTC Alarm.
-  * @param  hrtc RTC handle
-  * @param  Alarm Specifies the Alarm.
-  *          This parameter can be one of the following values:
-  *            @arg RTC_ALARM_A:  AlarmA
-  *            @arg RTC_ALARM_B:  AlarmB
-  * @retval HAL status
-  */
+ * @brief  Deactivate the specified RTC Alarm.
+ * @param  hrtc RTC handle
+ * @param  Alarm Specifies the Alarm.
+ *          This parameter can be one of the following values:
+ *            @arg RTC_ALARM_A:  AlarmA
+ *            @arg RTC_ALARM_B:  AlarmB
+ * @retval HAL status
+ */
 HAL_StatusTypeDef HAL_RTC_DeactivateAlarm(RTC_HandleTypeDef *hrtc, uint32_t Alarm)
 {
   uint32_t tickstart;
@@ -1553,7 +1556,7 @@ HAL_StatusTypeDef HAL_RTC_DeactivateAlarm(RTC_HandleTypeDef *hrtc, uint32_t Alar
     /* Wait till RTC ALRxWF flag is set and if Time out is reached exit */
     while (READ_BIT(hrtc->Instance->ICSR, RTC_ICSR_ALRAWF) == 0U)
     {
-      if ((HAL_GetTick()  - tickstart) > RTC_TIMEOUT_VALUE)
+      if ((HAL_GetTick() - tickstart) > RTC_TIMEOUT_VALUE)
       {
         /* Enable the write protection for RTC registers */
         __HAL_RTC_WRITEPROTECTION_ENABLE(hrtc);
@@ -1605,19 +1608,19 @@ HAL_StatusTypeDef HAL_RTC_DeactivateAlarm(RTC_HandleTypeDef *hrtc, uint32_t Alar
 }
 
 /**
-  * @brief  Get the RTC Alarm value and masks.
-  * @param  hrtc RTC handle
-  * @param  sAlarm Pointer to Date structure
-  * @param  Alarm Specifies the Alarm.
-  *          This parameter can be one of the following values:
-  *             @arg RTC_ALARM_A: AlarmA
-  *             @arg RTC_ALARM_B: AlarmB
-  * @param  Format Specifies the format of the entered parameters.
-  *          This parameter can be one of the following values:
-  *             @arg RTC_FORMAT_BIN: Binary data format
-  *             @arg RTC_FORMAT_BCD: BCD data format
-  * @retval HAL status
-  */
+ * @brief  Get the RTC Alarm value and masks.
+ * @param  hrtc RTC handle
+ * @param  sAlarm Pointer to Date structure
+ * @param  Alarm Specifies the Alarm.
+ *          This parameter can be one of the following values:
+ *             @arg RTC_ALARM_A: AlarmA
+ *             @arg RTC_ALARM_B: AlarmB
+ * @param  Format Specifies the format of the entered parameters.
+ *          This parameter can be one of the following values:
+ *             @arg RTC_FORMAT_BIN: Binary data format
+ *             @arg RTC_FORMAT_BCD: BCD data format
+ * @retval HAL status
+ */
 HAL_StatusTypeDef HAL_RTC_GetAlarm(RTC_HandleTypeDef const *hrtc, RTC_AlarmTypeDef *sAlarm, uint32_t Alarm, uint32_t Format)
 {
   uint32_t tmpreg, subsecondtmpreg;
@@ -1639,7 +1642,7 @@ HAL_StatusTypeDef HAL_RTC_GetAlarm(RTC_HandleTypeDef const *hrtc, RTC_AlarmTypeD
     sAlarm->AlarmTime.Minutes = (uint8_t)((tmpreg & (RTC_ALRMAR_MNT | RTC_ALRMAR_MNU)) >> RTC_ALRMAR_MNU_Pos);
     sAlarm->AlarmTime.Seconds = (uint8_t)((tmpreg & (RTC_ALRMAR_ST | RTC_ALRMAR_SU)) >> RTC_ALRMAR_SU_Pos);
     sAlarm->AlarmTime.TimeFormat = (uint8_t)((tmpreg & RTC_ALRMAR_PM) >> RTC_ALRMAR_PM_Pos);
-    sAlarm->AlarmTime.SubSeconds = (uint32_t) subsecondtmpreg;
+    sAlarm->AlarmTime.SubSeconds = (uint32_t)subsecondtmpreg;
     sAlarm->AlarmDateWeekDay = (uint8_t)((tmpreg & (RTC_ALRMAR_DT | RTC_ALRMAR_DU)) >> RTC_ALRMAR_DU_Pos);
     sAlarm->AlarmDateWeekDaySel = (uint32_t)(tmpreg & RTC_ALRMAR_WDSEL);
     sAlarm->AlarmMask = (uint32_t)(tmpreg & RTC_ALARMMASK_ALL);
@@ -1656,7 +1659,7 @@ HAL_StatusTypeDef HAL_RTC_GetAlarm(RTC_HandleTypeDef const *hrtc, RTC_AlarmTypeD
     sAlarm->AlarmTime.Minutes = (uint8_t)((tmpreg & (RTC_ALRMBR_MNT | RTC_ALRMBR_MNU)) >> RTC_ALRMBR_MNU_Pos);
     sAlarm->AlarmTime.Seconds = (uint8_t)((tmpreg & (RTC_ALRMBR_ST | RTC_ALRMBR_SU)) >> RTC_ALRMBR_SU_Pos);
     sAlarm->AlarmTime.TimeFormat = (uint8_t)((tmpreg & RTC_ALRMBR_PM) >> RTC_ALRMBR_PM_Pos);
-    sAlarm->AlarmTime.SubSeconds = (uint32_t) subsecondtmpreg;
+    sAlarm->AlarmTime.SubSeconds = (uint32_t)subsecondtmpreg;
     sAlarm->AlarmDateWeekDay = (uint8_t)((tmpreg & (RTC_ALRMBR_DT | RTC_ALRMBR_DU)) >> RTC_ALRMBR_DU_Pos);
     sAlarm->AlarmDateWeekDaySel = (uint32_t)(tmpreg & RTC_ALRMBR_WDSEL);
     sAlarm->AlarmMask = (uint32_t)(tmpreg & RTC_ALARMMASK_ALL);
@@ -1674,10 +1677,10 @@ HAL_StatusTypeDef HAL_RTC_GetAlarm(RTC_HandleTypeDef const *hrtc, RTC_AlarmTypeD
 }
 
 /**
-  * @brief  Handle Alarm interrupt request.
-  * @param  hrtc RTC handle
-  * @retval None
-  */
+ * @brief  Handle Alarm interrupt request.
+ * @param  hrtc RTC handle
+ * @retval None
+ */
 void HAL_RTC_AlarmIRQHandler(RTC_HandleTypeDef *hrtc)
 {
   /* Get interrupt status */
@@ -1716,10 +1719,10 @@ void HAL_RTC_AlarmIRQHandler(RTC_HandleTypeDef *hrtc)
 }
 
 /**
-  * @brief  Alarm A callback.
-  * @param  hrtc RTC handle
-  * @retval None
-  */
+ * @brief  Alarm A callback.
+ * @param  hrtc RTC handle
+ * @retval None
+ */
 __weak void HAL_RTC_AlarmAEventCallback(RTC_HandleTypeDef *hrtc)
 {
   /* Prevent unused argument(s) compilation warning */
@@ -1731,11 +1734,11 @@ __weak void HAL_RTC_AlarmAEventCallback(RTC_HandleTypeDef *hrtc)
 }
 
 /**
-  * @brief  Handle AlarmA Polling request.
-  * @param  hrtc RTC handle
-  * @param  Timeout Timeout duration
-  * @retval HAL status
-  */
+ * @brief  Handle AlarmA Polling request.
+ * @param  hrtc RTC handle
+ * @param  Timeout Timeout duration
+ * @retval HAL status
+ */
 HAL_StatusTypeDef HAL_RTC_PollForAlarmAEvent(RTC_HandleTypeDef *hrtc, uint32_t Timeout)
 {
 
@@ -1767,8 +1770,8 @@ HAL_StatusTypeDef HAL_RTC_PollForAlarmAEvent(RTC_HandleTypeDef *hrtc, uint32_t T
 }
 
 /**
-  * @}
-  */
+ * @}
+ */
 
 /** @addtogroup RTC_Exported_Functions_Group4
   *  @brief   Peripheral Control functions
@@ -1786,19 +1789,19 @@ HAL_StatusTypeDef HAL_RTC_PollForAlarmAEvent(RTC_HandleTypeDef *hrtc, uint32_t T
   */
 
 /**
-  * @brief  Wait until the RTC Time and Date registers (RTC_TR and RTC_DR) are
-  *         synchronized with RTC APB clock.
-  * @note   The RTC Resynchronization mode is write protected, use the
-  *         __HAL_RTC_WRITEPROTECTION_DISABLE() before calling this function.
-  * @note   To read the calendar through the shadow registers after Calendar
-  *         initialization, calendar update or after wakeup from low power modes
-  *         the software must first clear the RSF flag.
-  *         The software must then wait until it is set again before reading
-  *         the calendar, which means that the calendar registers have been
-  *         correctly copied into the RTC_TR and RTC_DR shadow registers.
-  * @param  hrtc RTC handle
-  * @retval HAL status
-  */
+ * @brief  Wait until the RTC Time and Date registers (RTC_TR and RTC_DR) are
+ *         synchronized with RTC APB clock.
+ * @note   The RTC Resynchronization mode is write protected, use the
+ *         __HAL_RTC_WRITEPROTECTION_DISABLE() before calling this function.
+ * @note   To read the calendar through the shadow registers after Calendar
+ *         initialization, calendar update or after wakeup from low power modes
+ *         the software must first clear the RSF flag.
+ *         The software must then wait until it is set again before reading
+ *         the calendar, which means that the calendar registers have been
+ *         correctly copied into the RTC_TR and RTC_DR shadow registers.
+ * @param  hrtc RTC handle
+ * @retval HAL status
+ */
 HAL_StatusTypeDef HAL_RTC_WaitForSynchro(RTC_HandleTypeDef *hrtc)
 {
   uint32_t tickstart;
@@ -1821,8 +1824,8 @@ HAL_StatusTypeDef HAL_RTC_WaitForSynchro(RTC_HandleTypeDef *hrtc)
 }
 
 /**
-  * @}
-  */
+ * @}
+ */
 
 /** @addtogroup RTC_Exported_Functions_Group5
   *  @brief   Peripheral State functions
@@ -1839,10 +1842,10 @@ HAL_StatusTypeDef HAL_RTC_WaitForSynchro(RTC_HandleTypeDef *hrtc)
   * @{
   */
 /**
-  * @brief  Return the RTC handle state.
-  * @param  hrtc RTC handle
-  * @retval HAL state
-  */
+ * @brief  Return the RTC handle state.
+ * @param  hrtc RTC handle
+ * @retval HAL state
+ */
 HAL_RTCStateTypeDef HAL_RTC_GetState(RTC_HandleTypeDef const *hrtc)
 {
   /* Return RTC handle state */
@@ -1850,22 +1853,22 @@ HAL_RTCStateTypeDef HAL_RTC_GetState(RTC_HandleTypeDef const *hrtc)
 }
 
 /**
-  * @}
-  */
+ * @}
+ */
 /**
-  * @}
-  */
+ * @}
+ */
 
 /** @addtogroup RTC_Private_Functions
-  * @{
-  */
+ * @{
+ */
 /**
-  * @brief  Enter the RTC Initialization mode.
-  * @note   The RTC Initialization mode is write protected, use the
-  *         __HAL_RTC_WRITEPROTECTION_DISABLE() before calling this function.
-  * @param  hrtc RTC handle
-  * @retval HAL status
-  */
+ * @brief  Enter the RTC Initialization mode.
+ * @note   The RTC Initialization mode is write protected, use the
+ *         __HAL_RTC_WRITEPROTECTION_DISABLE() before calling this function.
+ * @param  hrtc RTC handle
+ * @retval HAL status
+ */
 HAL_StatusTypeDef RTC_EnterInitMode(RTC_HandleTypeDef *hrtc)
 {
   uint32_t tickstart;
@@ -1881,7 +1884,7 @@ HAL_StatusTypeDef RTC_EnterInitMode(RTC_HandleTypeDef *hrtc)
     /* Wait till RTC is in INIT state and if Time out is reached exit */
     while ((READ_BIT(hrtc->Instance->ICSR, RTC_ICSR_INITF) == 0U) && (status != HAL_TIMEOUT))
     {
-      if ((HAL_GetTick()  - tickstart) > RTC_TIMEOUT_VALUE)
+      if ((HAL_GetTick() - tickstart) > RTC_TIMEOUT_VALUE)
       {
         status = HAL_TIMEOUT;
         hrtc->State = HAL_RTC_STATE_TIMEOUT;
@@ -1892,12 +1895,11 @@ HAL_StatusTypeDef RTC_EnterInitMode(RTC_HandleTypeDef *hrtc)
   return status;
 }
 
-
 /**
-  * @brief  Exit the RTC Initialization mode.
-  * @param  hrtc RTC handle
-  * @retval HAL status
-  */
+ * @brief  Exit the RTC Initialization mode.
+ * @param  hrtc RTC handle
+ * @retval HAL status
+ */
 HAL_StatusTypeDef RTC_ExitInitMode(RTC_HandleTypeDef *hrtc)
 {
   HAL_StatusTypeDef status = HAL_OK;
@@ -1930,13 +1932,11 @@ HAL_StatusTypeDef RTC_ExitInitMode(RTC_HandleTypeDef *hrtc)
   return status;
 }
 
-
-
 /**
-  * @brief  Convert a 2 digit decimal to BCD format.
-  * @param  Value Byte to be converted
-  * @retval Converted byte
-  */
+ * @brief  Convert a 2 digit decimal to BCD format.
+ * @param  Value Byte to be converted
+ * @retval Converted byte
+ */
 uint8_t RTC_ByteToBcd2(uint8_t Value)
 {
   uint32_t bcdhigh = 0U;
@@ -1952,10 +1952,10 @@ uint8_t RTC_ByteToBcd2(uint8_t Value)
 }
 
 /**
-  * @brief  Convert from 2 digit BCD to Binary.
-  * @param  Value BCD value to be converted
-  * @retval Converted word
-  */
+ * @brief  Convert from 2 digit BCD to Binary.
+ * @param  Value BCD value to be converted
+ * @retval Converted word
+ */
 uint8_t RTC_Bcd2ToByte(uint8_t Value)
 {
   uint32_t tmp;
@@ -1964,11 +1964,11 @@ uint8_t RTC_Bcd2ToByte(uint8_t Value)
 }
 
 /**
-  * @brief  Daylight Saving Time, Add one hour to the calendar in one single operation
-  *         without going through the initialization procedure.
-  * @param  hrtc RTC handle
-  * @retval None
-  */
+ * @brief  Daylight Saving Time, Add one hour to the calendar in one single operation
+ *         without going through the initialization procedure.
+ * @param  hrtc RTC handle
+ * @retval None
+ */
 void HAL_RTC_DST_Add1Hour(RTC_HandleTypeDef *hrtc)
 {
   __HAL_RTC_WRITEPROTECTION_DISABLE(hrtc);
@@ -1977,11 +1977,11 @@ void HAL_RTC_DST_Add1Hour(RTC_HandleTypeDef *hrtc)
 }
 
 /**
-  * @brief  Daylight Saving Time, Subtract one hour from the calendar in one
-  *         single operation without going through the initialization procedure.
-  * @param  hrtc RTC handle
-  * @retval None
-  */
+ * @brief  Daylight Saving Time, Subtract one hour from the calendar in one
+ *         single operation without going through the initialization procedure.
+ * @param  hrtc RTC handle
+ * @retval None
+ */
 void HAL_RTC_DST_Sub1Hour(RTC_HandleTypeDef *hrtc)
 {
   __HAL_RTC_WRITEPROTECTION_DISABLE(hrtc);
@@ -1990,11 +1990,11 @@ void HAL_RTC_DST_Sub1Hour(RTC_HandleTypeDef *hrtc)
 }
 
 /**
-  * @brief  Daylight Saving Time, Set the store operation bit.
-  * @note   It can be used by the software in order to memorize the DST status.
-  * @param  hrtc RTC handle
-  * @retval None
-  */
+ * @brief  Daylight Saving Time, Set the store operation bit.
+ * @note   It can be used by the software in order to memorize the DST status.
+ * @param  hrtc RTC handle
+ * @retval None
+ */
 void HAL_RTC_DST_SetStoreOperation(RTC_HandleTypeDef *hrtc)
 {
   __HAL_RTC_WRITEPROTECTION_DISABLE(hrtc);
@@ -2003,10 +2003,10 @@ void HAL_RTC_DST_SetStoreOperation(RTC_HandleTypeDef *hrtc)
 }
 
 /**
-  * @brief  Daylight Saving Time, Clear the store operation bit.
-  * @param  hrtc RTC handle
-  * @retval None
-  */
+ * @brief  Daylight Saving Time, Clear the store operation bit.
+ * @param  hrtc RTC handle
+ * @retval None
+ */
 void HAL_RTC_DST_ClearStoreOperation(RTC_HandleTypeDef *hrtc)
 {
   __HAL_RTC_WRITEPROTECTION_DISABLE(hrtc);
@@ -2015,24 +2015,24 @@ void HAL_RTC_DST_ClearStoreOperation(RTC_HandleTypeDef *hrtc)
 }
 
 /**
-  * @brief  Daylight Saving Time, Read the store operation bit.
-  * @param  hrtc RTC handle
-  * @retval operation see RTC_StoreOperation_Definitions
-  */
+ * @brief  Daylight Saving Time, Read the store operation bit.
+ * @param  hrtc RTC handle
+ * @retval operation see RTC_StoreOperation_Definitions
+ */
 uint32_t HAL_RTC_DST_ReadStoreOperation(RTC_HandleTypeDef const *hrtc)
 {
   return READ_BIT(hrtc->Instance->CR, RTC_CR_BKP);
 }
 
 /**
-  * @}
-  */
+ * @}
+ */
 
 #endif /* HAL_RTC_MODULE_ENABLED */
 /**
-  * @}
-  */
+ * @}
+ */
 
 /**
-  * @}
-  */
+ * @}
+ */

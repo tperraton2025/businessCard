@@ -2,6 +2,8 @@
 C_SOURCES += \
 lib/files/rodata_files.c \
 lib/core/sBuf.c \
+lib/core/sTime.c \
+lib/core/core_assert.c \
 
 # C includes
 C_INCLUDES +=  \
@@ -14,9 +16,9 @@ C_INCLUDES +=  \
 -Ilib/core \
 -Ilib
 
-include lib/STM32G4xx_HAL_Driver/Makefile
 include lib/gui/Makefile
 include lib/Fonts/Makefile
 include lib/hal/Makefile 
+include lib/hd/Makefile 
 
  

@@ -1,10 +1,11 @@
 #include <main.h>
-#include <taskHelpers.h>
+#include <helper.h> 
+
 
 #include <taskGui.h>
 #include <stdio.h>
 #include <taskI2s.h>
-#include <taskMp3Conv.h>
+#include <taskMp3.h>
 #include <taskSys.h>
 
 #define MINIMP3_ONLY_MP3
@@ -12,7 +13,7 @@
 #define MINIMP3_NO_SIMD
 #define MINIMP3_IMPLEMENTATION
 
-#include <gutil.h>
+#include <core_util.h>
 
 #include <minimp3.h>
 #include <rodata_files.h>
@@ -138,5 +139,5 @@ void vRunPostStackHighWaterMark(void)
                       pcTaskGetName(NULL),
                       uxTaskGetStackHighWaterMark(NULL));
     assert(len < sizeof(pcWaterMarkLog));
-    vLog(pcWaterMarkLog, eLOG_LEVEL_INFO, xTaskGetTickCount());
+    vLog(pcWaterMarkLog, eLOG_LEVEL_INFO, 0);
 }
