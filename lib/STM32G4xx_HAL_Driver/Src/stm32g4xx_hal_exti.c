@@ -38,7 +38,7 @@
         (++) Both of them
 
     (+) When set in interrupt mode, configurable Exti lines have two different
-        interrupt pending registers which allow to distinsGui.h which transition
+        interrupt pending registers which allow to distinguish which transition
         occurs:
         (++) Rising edge pending interrupt
         (++) Falling

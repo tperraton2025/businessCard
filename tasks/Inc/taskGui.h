@@ -4,9 +4,5 @@
 void guiTaskInit(void);
 void guiTaskDestroy(void);
 
-void vLog(const char *const str,
-             unsigned int severity,
-             unsigned int timestamp);
-
 
 #endif

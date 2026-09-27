@@ -2,6 +2,8 @@
 C_SOURCES += \
 lib/STM32G4xx_HAL_Driver/Src/stm32g4xx_hal_tim.c \
 lib/STM32G4xx_HAL_Driver/Src/stm32g4xx_hal_tim_ex.c \
+lib/STM32G4xx_HAL_Driver/Src/stm32g4xx_hal_rtc.c \
+lib/STM32G4xx_HAL_Driver/Src/stm32g4xx_hal_rtc_ex.c \
 lib/STM32G4xx_HAL_Driver/Src/stm32g4xx_hal_pcd.c \
 lib/STM32G4xx_HAL_Driver/Src/stm32g4xx_hal_pcd_ex.c \
 lib/STM32G4xx_HAL_Driver/Src/stm32g4xx_ll_usb.c \

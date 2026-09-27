@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <runtime.h>
 #include <taskGui.h>
 #include <taskHelpers.h>
 #include <taskSpi.h>
@@ -93,15 +94,25 @@ static void startguiTask(void const *argument)
     // gd_GIF *gif = NULL;
 
     // psTerm logTerm =
-    iGuiTermOpen(); 
+    iGuiTermOpen();
 
     for (;;)
     {
         struct sLogMsg *msg = NULL;
         xQueueReceive(guiRunner->msgQueue, &msg, HAL_MAX_DELAY);
-        // iGuiSwitchTerminal(actTerm);
-        iGuiPrintf(pccLogGet(msg));
-        vLogFree(msg);
+
+        iGuiTick();
+        // iGuiSwitchItem(actTerm);
+        runtime_init();
+        runtime_start();
+        if (msg)
+        {
+            iGuiPrintf(pccLogGet(msg));
+            vLogFree(msg);
+        }
+        
+        runtime_stop();
+        runtime_eval();
 
         // if (!gif)
         // {

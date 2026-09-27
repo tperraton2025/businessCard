@@ -1,14 +1,15 @@
 #include <gPort.h>
 #include <runtime.h>
 #include <sArea.h>
-#include <sEditor.h>
 #include <sGui.h>
+#include <sItem.h>
 #include <sRgb.h>
 #include <sTerm.h>
 
 #include <sBuf.h>
 #include <sPoint.h>
 #include <sString.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -16,18 +17,27 @@
 #include <fonts.h>
 #include <gutil.h>
 
-typedef struct sWindow
+typedef struct
 {
-    short sBorderThickness;
-    sArea focus; /*text area to print*/
-} sWindow;
+    short sLine;
+    short sColn;
+} sCursor;
 
 typedef struct sTerm
 {
-    sGuiItem item;
-    sWindow window;
-    sTxtEd editor;
+    sItem sItem;
 
+    short sThick;
+    sArea sAreaTxt;
+    sArea focus;
+
+    const sFont *sFontUsed;
+    sCursor sCursor;
+    const sRgb *cpsRgbFrnt;
+    const sRgb *cpsRgbText;
+    const sRgb *cpsRgbBack;
+
+    psString sString;
     psRingBuf strings;
 } sTerm;
 
@@ -45,15 +55,22 @@ static sAnsiColor ansiColors[] = {{.color = &blk, .str = ANSI_TMOD_BLACK},
                                   {.color = &yel, .str = ANSI_TMOD_YELLOW},
                                   {.color = &cya, .str = ANSI_TMOD_CYAN}};
 
-psTerm psTermGetActive(void);
-
 /** private GUI api */
-int iGuiItemMove(void *, short, short);
-int iGuiItemResize(void *, sPoint);
 
-static unsigned int iParseChar(psTerm term, const char *chr);
+static unsigned int iTerminalParseString(psTerm psTerm, const char *chr);
+static unsigned int iTerminalParseAnsiTextMode(psTerm psTerm, const char *chr);
+static unsigned int iTerminalParseAnsi(psTerm psTerm, const char *chr);
 
-static int iTerminalPrompt(psTerm term,
+static int iTerminalResetCursor(psTerm psTerm);
+static int iTerminalWipeText(psTerm psTerm);
+static int iTerminalMoveCursor(psTerm psTerm, short line, short coln);
+static int iTerminalDrawString(psTerm psTerm, struct sString *psString);
+static void vTerminalPomptLastLines(psTerm psTerm);
+
+sArea iAreaTerminalGetStringArea(psTerm psTerm);
+sArea sAreaTerminalGetTextArea(psTerm psTerm);
+
+static int iTerminalPrompt(psTerm psTerm,
                            const struct sString *const psStr)
 {
     int ret = 0;
@@ -67,47 +84,40 @@ static int iTerminalPrompt(psTerm term,
 
     for (; usCharOffset < len;)
     {
-        usCharOffset += iParseChar(term, &sStringData(psStr)[usCharOffset]);
+        usCharOffset += iTerminalParseString(psTerm, &sStringData(psStr)[usCharOffset]);
     }
     return ret;
 }
 
 /** private functions */
 
-static int iTerminalResetCursor(psTerm term)
+static int iTerminalResetCursor(psTerm psTerm)
 {
-    term->editor.sPointCursor.sY = 1;
-    term->editor.sPointCursor.sX = 1;
+    psTerm->sCursor.sLine = 1;
+    psTerm->sCursor.sColn = 1;
 
     return 0;
 }
 
-static int iTerminalWipeText(psTerm term)
+static int iTerminalWipeText(psTerm psTerm)
 {
-    runtime_init();
-    runtime_start();
-
     int ret = 0;
 
-    sArea wipeArea = term->item.area;
-    iAreaShrink(&wipeArea, term->window.sBorderThickness);
+    sArea sAreaWipe = sAreaTerminalGetTextArea(psTerm);
 
-    ret = iGuiFillArea(&wipeArea, term->editor.sRgbBackColor); /* filling */
-    iTerminalResetCursor(term);
-
-    runtime_stop();
-    runtime_eval();
+    ret = iItemFillArea(&psTerm->sItem, &sAreaWipe, psTerm->cpsRgbBack); /* filling */
+    iTerminalResetCursor(psTerm);
 
     return ret;
 }
 
-static void vTerminalPomptLastLines(psTerm term)
+static void vTerminalPomptLastLines(psTerm psTerm)
 {
 
-    iTerminalResetCursor(term);
+    iTerminalResetCursor(psTerm);
 
-    unsigned int strcnt = iRingBufItemsCount(term->strings);
-    unsigned int maxLns = term->window.focus.end.sY;
+    unsigned int strcnt = iRingBufItemsCount(psTerm->strings);
+    unsigned int maxLns = psTerm->focus.end.sY;
     unsigned int frstLine = (strcnt > maxLns ? strcnt - maxLns : 0);
 
     if (strcnt)
@@ -117,72 +127,82 @@ static void vTerminalPomptLastLines(psTerm term)
              ii < strcnt;
              ii++)
         {
-            str = (psString)pvRingBufPeek(term->strings, ii);
+            str = (psString)pvRingBufPeek(psTerm->strings, ii);
             if (!str)
             {
                 break;
             }
-            iTerminalPrompt(term, str);
+            iTerminalPrompt(psTerm, str);
         }
     }
 }
 
-static int iTerminalSetStringAreaFromPos(psTerm term)
+sArea iTerminalGetStringArea(psTerm psTerm)
 {
-    int ret = 0;
+    sArea sAreaForChr = {0};
+    sArea *sAreaFocus = &psTerm->focus;
+    const sFont *sFontUsed = psTerm->sFontUsed;
+    sCursor *psCursor = &psTerm->sCursor;
 
-    sArea *sAreaFocus = &term->window.focus;
-    sPoint *cPointPos = &term->editor.sPointCursor;
-    const sFont *sFontUsed = term->editor.sFontUsed;
+    short sXStart = psTerm->sItem.sPos.sX;
+    short sYStart = psTerm->sItem.sPos.sY;
 
-    short sXStart = term->item.pos.sX;
-    short sYStart = term->item.pos.sY;
-
-    sXStart += (cPointPos->sX - sAreaFocus->start.sX) * sFontUsed->usWidth;
-    sYStart += (cPointPos->sY - sAreaFocus->start.sY) * sFontUsed->usHeight;
+    sXStart += (psCursor->sColn - sAreaFocus->start.sX) * sFontUsed->usWidth;
+    sYStart += (psCursor->sLine - sAreaFocus->start.sY) * sFontUsed->usHeight;
 
     if ((sXStart < (short)0) ||
         (sYStart < (short)0))
     {
-        ret = -1;
+        assert(0);
+        return sAreaForChr;
     }
 
-    if (!ret)
-    {
-        ret = iAreaSet(&term->editor.sAreaChr,
-                       sPointNew(sXStart,
-                                 sYStart),
-                       sPointNew(sFontUsed->usWidth,
-                                 sFontUsed->usHeight));
-    }
-    return ret;
+    sAreaForChr.start.sX = sXStart;
+    sAreaForChr.start.sY = sYStart;
+    sAreaForChr.end.sY = sYStart + sFontUsed->usHeight;
+    sAreaForChr.end.sX = sXStart + sFontUsed->usWidth * uiStringLen(psTerm->sString);
+
+    return sAreaForChr;
 }
 
-static int iTerminalInFocus(psTerm term)
+sArea sAreaTerminalGetTextArea(psTerm psTerm)
 {
-    sPoint *cPos = &term->editor.sPointCursor;
-    sArea *wFoc = &term->window.focus;
+    sArea sAreaForText = {0};
 
-    return (cPos->sX <= wFoc->end.sX &&
-            cPos->sX >= wFoc->start.sX &&
-            cPos->sY >= wFoc->start.sY &&
-            cPos->sY <= wFoc->end.sY);
+    short sXStart = psTerm->sItem.sPos.sX;
+    short sYStart = psTerm->sItem.sPos.sY;
+
+    if ((sXStart < (short)0) ||
+        (sYStart < (short)0))
+    {
+        assert(0);
+        return sAreaForText;
+    }
+
+    sAreaForText.start.sX = sXStart;
+    sAreaForText.start.sY = sYStart;
+    sAreaForText.end.sX = sXStart + sAreaWidth(&psTerm->sItem.sArea);
+    sAreaForText.end.sY = sYStart + sAreaHeight(&psTerm->sItem.sArea);
+
+    iAreaShrink(&sAreaForText, psTerm->sThick);
+
+    return sAreaForText;
 }
 
-static int iTerminalMoveCursor(psTerm term, short line, short coln)
+static int iTerminalMoveCursor(psTerm psTerm, short line, short coln)
 {
     if ((line < (short)0) || (coln < (short)0))
     {
         return -1;
     }
 
-    term->editor.sPointCursor.sY = line;
-    term->editor.sPointCursor.sX = coln;
+    psTerm->sCursor.sLine = line;
+    psTerm->sCursor.sColn = coln;
 
     return 0;
 }
 
-static unsigned int iTerminalParseAnsiTextMode(psTerm term, const char *chr)
+static unsigned int iTerminalParseAnsiTextMode(psTerm psTerm, const char *chr)
 {
     for (unsigned int ii = 0;
          ii < sizeof(ansiColors) / sizeof(ansiColors[0]);
@@ -191,34 +211,34 @@ static unsigned int iTerminalParseAnsiTextMode(psTerm term, const char *chr)
         unsigned int len = strlen(ansiColors[ii].str);
         if (!strncmp(ansiColors[ii].str, chr, len))
         {
-            term->editor.sRgbTextColor = ansiColors[ii].color;
+            psTerm->cpsRgbFrnt = ansiColors[ii].color;
             return len;
         }
     }
     return 0;
 }
 
-static unsigned int iTerminalParseAnsi(psTerm term, const char *chr)
+static unsigned int iTerminalParseAnsi(psTerm psTerm, const char *chr)
 {
     unsigned int mode;
     unsigned int color;
     if (2 == sscanf(chr, ANSI_TMOD_FMT, &mode, &color))
     {
-        return iTerminalParseAnsiTextMode(term, chr);
+        return iTerminalParseAnsiTextMode(psTerm, chr);
     }
 
     if (1 == sscanf(chr, ERASE_FMT, &mode))
     {
-        iTerminalWipeText(term);
+        iTerminalWipeText(psTerm);
         void *string = NULL;
 
         do
         {
-            string = pvRingBufPopFirst(term->strings);
+            string = pvRingBufPopFirst(psTerm->strings);
             if (string)
             {
                 sStringFree(string);
-                string = pvRingBufPopFirst(term->strings);
+                string = pvRingBufPopFirst(psTerm->strings);
             }
         } while (string);
 
@@ -228,134 +248,135 @@ static unsigned int iTerminalParseAnsi(psTerm term, const char *chr)
     return 1;
 }
 
-static unsigned int iParseChar(psTerm term, const char *chr)
+int iTerminalDrawString(psTerm psTerm, struct sString *psString)
+{
+    sArea sAreaChar = iTerminalGetStringArea(psTerm);
+
+    iRenderSetFColor(psTerm->sItem.psRender, psTerm->cpsRgbFrnt);
+    iRenderSetBColor(psTerm->sItem.psRender, psTerm->cpsRgbBack);
+
+    return iItemDrawString(&psTerm->sItem, &sAreaChar, psString);
+}
+
+unsigned int iTerminalFlush(psTerm psTerm)
+{
+    iTerminalDrawString(psTerm, psTerm->sString);
+    iTerminalMoveCursor(psTerm,
+                        psTerm->sCursor.sLine,
+                        psTerm->sCursor.sColn + uiStringLen(psTerm->sString));
+    iStringClear(psTerm->sString);
+    return 0;
+}
+
+unsigned int iTerminalParseString(psTerm psTerm, const char *chr)
 {
     switch (*chr)
     {
     case '\n':
     {
-        assert(!iTerminalMoveCursor(term, term->editor.sPointCursor.sY + 1, 1));
+        assert(!iTerminalFlush(psTerm));
+        assert(!iTerminalMoveCursor(psTerm, psTerm->sCursor.sLine + 1, 1));
         return 1;
     }
     case '\r':
     {
-        assert(!iTerminalMoveCursor(term, term->editor.sPointCursor.sY, 1));
+        assert(!iTerminalMoveCursor(psTerm, psTerm->sCursor.sLine, 1));
         return 1;
     }
     case '\e':
     {
-        return iTerminalParseAnsi(term, chr);
-    }
-    case '\t':
-    {
-        iTerminalPrompt(term, psTabStr);
-        return 1;
+        assert(!iTerminalFlush(psTerm));
+        return iTerminalParseAnsi(psTerm, chr);
     }
     default:
-    { 
-        if (iTerminalInFocus(term))
+    {
+        if (iStringAppendChar(psTerm->sString, *chr))
         {
-            assert(!iTerminalSetStringAreaFromPos(term));
-            assert(!iGuiDrawChar(&term->editor.sAreaChr,
-                                 *chr,
-                                 term->editor.sFontUsed,
-                                 term->editor.sRgbTextColor,
-                                 term->editor.sRgbBackColor));
+            iTerminalFlush(psTerm);
+            iStringAppendChar(psTerm->sString, *chr);
         }
-        iTerminalMoveCursor(term, term->editor.sPointCursor.sY, term->editor.sPointCursor.sX + 1);
         return 1;
     }
     }
-}
-
-void *psTermNew(const sArea *area)
-{
-    psTerm term = malloc(sizeof(sTerm));
-    memset(term, 0, sizeof(sTerm));
-
-    term->item.type = eGUI_ITEM_TERM;
-    term->item.area = *area;
-
-    term->editor.sRgbFrntColor = &wte;
-    term->editor.sRgbTextColor = &wte;
-    term->editor.sRgbBackColor = &blk;
-    term->editor.sFontUsed = font8_h;
-    term->editor.uiCharCnt = 1U;
-
-    short sWidth = sAreaWidth(&term->item.area);
-    short sHeight = sAreaHeight(&term->item.area);
-
-    term->window.sBorderThickness = 1;
-    term->window.focus.end.sX = (sWidth / term->editor.sFontUsed->usWidth) - 1;
-    term->window.focus.end.sY = (sHeight / term->editor.sFontUsed->usHeight) - 1;
-
-    iTerminalResetCursor(term);
-    iTerminalSetStringAreaFromPos(term);
-
-    term->strings = psRingBufNew(term->window.focus.end.sY);
-    assert(term->strings);
-
-    return (void *)term;
-}
-
-void freeTerminal(void *pvItm)
-{
-    psTerm term = (psTerm)pvItm;
-    vRingBufFree(term->strings);
-    free(term);
 }
 
 int iTerminalPrintf(void *pvItm, const char *const str)
 {
-    runtime_init();
-    runtime_start();
-    psTerm term = (psTerm)pvItm;
-    assert(eGUI_ITEM_TERM == term->item.type);
+    psTerm psTerm = (psTerminal)pvItm;
+    assert(eGUI_ITEM_TERM == psTerm->sItem.type);
 
-    if (!iRingBufSpaceLeft(term->strings))
+    if (!iRingBufSpaceLeft(psTerm->strings))
     {
-        sStringFree(pvRingBufPopFirst(term->strings));
-        iTerminalWipeText(term);
+        sStringFree(pvRingBufPopFirst(psTerm->strings));
+        iTerminalWipeText(psTerm);
     }
 
-    iRingBufPushFront(term->strings, psStringNew(str));
+    iRingBufPushFront(psTerm->strings, psStringNew(str, 0));
 
-    vTerminalPomptLastLines(term);
-    runtime_stop();
-    runtime_eval();
+    vTerminalPomptLastLines(psTerm);
     return 0;
 }
 
-int iTermDraw(void *pvItm)
+int iTerminalDraw(void *pvItm)
 {
-    psTerm term = (psTerm)pvItm;
-    assert(eGUI_ITEM_TERM == term->item.type);
+    psTerm psTerm = (psTerminal)pvItm;
 
-    iGuiDrawRectangle(&term->item.area,
-                      term->editor.sRgbFrntColor,
-                      term->editor.sRgbBackColor,
-                      term->window.sBorderThickness);
+    assert(eGUI_ITEM_TERM == psTerm->sItem.type);
 
-    short sWidth = sAreaWidth(&term->item.area);
-    short sHeight = sAreaHeight(&term->item.area);
+    iLcdSetArea(psTerm->sItem.psLcd, &psTerm->sItem.sArea);
 
-    term->window.focus.end.sX = (sWidth / term->editor.sFontUsed->usWidth) - 1;
-    term->window.focus.end.sY = (sHeight / term->editor.sFontUsed->usHeight) - 1;
+    iItemDrawWindow(&psTerm->sItem,
+                    psTerm->sThick,
+                    psTerm->cpsRgbFrnt,
+                    psTerm->cpsRgbBack);
 
-    vTerminalPomptLastLines(term);
+    short sWidth = sAreaWidth(&psTerm->sItem.sArea);
+    short sHeight = sAreaHeight(&psTerm->sItem.sArea);
+
+    psTerm->focus.end.sX = (sWidth / psTerm->sFontUsed->usWidth) - 1;
+    psTerm->focus.end.sY = (sHeight / psTerm->sFontUsed->usHeight) - 1;
+
+    vTerminalPomptLastLines(psTerm);
     return 0;
 }
 
-int iTermWipe(void *pvItm)
+void *psTermNew(struct sItem *psItem)
 {
-    psTerm term = (psTerm)pvItm;
-    assert(eGUI_ITEM_TERM == term->item.type);
-    int ret = 0;
-    ret = iGuiFillArea(&term->item.area, term->editor.sRgbTextColor); /* filling */
-    return ret;
+    psTerm psTerm = malloc(sizeof(sTerm));
+    memset(psTerm, 0, sizeof(sTerm));
+
+    memcpy(&psTerm->sItem, psItem, sizeof(struct sItem));
+
+    psTerm->sItem.type = eGUI_ITEM_TERM;
+
+    short sWidth = sAreaWidth(&psTerm->sItem.sArea);
+    short sHeight = sAreaHeight(&psTerm->sItem.sArea);
+
+    psTerm->sThick = 1;
+    psTerm->sFontUsed = psFontGetDefault();
+    psTerm->cpsRgbBack = &blk;
+    psTerm->cpsRgbFrnt = &wte;
+
+    psTerm->focus.end.sX = (sWidth / psTerm->sFontUsed->usWidth) - 1;
+    psTerm->focus.end.sY = (sHeight / psTerm->sFontUsed->usHeight) - 1;
+
+    iTerminalResetCursor(psTerm);
+
+    psTerm->strings = psRingBufNew(psTerm->focus.end.sY);
+
+    psTerm->sString = psStringNew(NULL, 25);
+    assert(psTerm->strings);
+
+    psTerm->sAreaTxt = psTerm->sItem.sArea;
+
+    iAreaShrink(&psTerm->sAreaTxt, psTerm->sThick);
+
+    return (void *)psTerm;
 }
 
-sArea sAreaGetFromItem(void *pvItm)
+void vTerminaFree(void *pvItm)
 {
-    return ((sGuiItem *)pvItm)->area;
+    psTerm psTerm = (psTerminal)pvItm;
+    vRingBufFree(psTerm->strings);
+    free(psTerm);
 }

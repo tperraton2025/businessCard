@@ -1,7 +1,6 @@
 #include <gPort.h>
 #include <sRgb.h>
-#include <stddef.h>
-#include <stdint.h>
+#include <stddef.h> 
 
 int rgbColorShift(sRgb *const value, sRgb *const offSet)
 {
@@ -40,7 +39,7 @@ const sRgb cya = {.red = 0x00, .grn = 0xff, .blu = 0xff};
 static unsigned int uiEncode18bits(cpsRgb color,
                                    unsigned char *pcBuf,
                                    unsigned int uiPixOff)
-{ 
+{
 
     pcBuf[uiPixOff] = (color->red & BIT_MASK(6U)) << 2;
     pcBuf[uiPixOff + 1] = (color->grn & BIT_MASK(6U)) << 2;
@@ -51,7 +50,7 @@ static unsigned int uiEncode18bits(cpsRgb color,
 static unsigned int uiDecode18bits(psRgb color,
                                    unsigned char *pcBuf,
                                    unsigned int uiPixOff)
-{ 
+{
 
     color->red = pcBuf[uiPixOff] >> 2;
     color->grn = pcBuf[uiPixOff + 1] >> 2;
@@ -62,7 +61,7 @@ static unsigned int uiDecode18bits(psRgb color,
 static unsigned int uiEncode16bits(cpsRgb color,
                                    unsigned char *pcBuf,
                                    unsigned int uiPixOff)
-{ 
+{
     unsigned char red = (color->red >> 3) & BIT_MASK(5U);
     unsigned char grn = (color->grn >> 2) & BIT_MASK(6U);
     unsigned char blu = (color->blu >> 3) & BIT_MASK(5U);
@@ -75,7 +74,7 @@ static unsigned int uiEncode16bits(cpsRgb color,
 static unsigned int uiDecode16bits(psRgb color,
                                    unsigned char *pcBuf,
                                    unsigned int uiPixOff)
-{ 
+{
 
     color->red = (pcBuf[uiPixOff] >> 3) & BIT_MASK(4U);
 
@@ -129,24 +128,9 @@ static unsigned int uiDecode12bits(psRgb color,
     return 1U;
 }
 
-unsigned int uiPixelSizeInBytes(eGuiEnum fmt)
-{
-    switch (fmt)
-    {
-    case eRGB_12_BITS_444:
-        return 12;
-    case eRGB_16_BITS_565:
-        return 16;
-    case eRGB_18_BITS_666:
-        return 24;
-    default:
-        return 0U;
-    }
-}
-
 unsigned int uiAreaSizeInBytes(const short cols,
-                                 const short rows,
-                                 eGuiEnum fmt)
+                               const short rows,
+                               eGuiEnum fmt)
 {
     switch (fmt)
     {
@@ -170,9 +154,18 @@ unsigned int uiAreaSizeInBytes(const short cols,
     }
 }
 
-static const sRgbFrm rgb_18bits_formatter = {.format = eRGB_18_BITS_666, .encode = uiEncode18bits, .decode = uiDecode18bits};
-static const sRgbFrm rgb_16bits_formatter = {.format = eRGB_16_BITS_565, .encode = uiEncode16bits, .decode = uiDecode16bits};
-static const sRgbFrm rgb_12bits_formatter = {.format = eRGB_12_BITS_444, .encode = uiEncode12bits, .decode = uiDecode12bits};
+static const sRgbFrm rgb_18bits_formatter = {.format = eRGB_18_BITS_666,
+                                             .encode = uiEncode18bits,
+                                             .decode = uiDecode18bits,
+                                             .uiBppx = 3};
+static const sRgbFrm rgb_16bits_formatter = {.format = eRGB_16_BITS_565,
+                                             .encode = uiEncode16bits,
+                                             .decode = uiDecode16bits,
+                                             .uiBppx = 2};
+static const sRgbFrm rgb_12bits_formatter = {.format = eRGB_12_BITS_444,
+                                             .encode = uiEncode12bits,
+                                             .decode = uiDecode12bits,
+                                             .uiBppx = 1};
 
 psRgbFrm rgb_18bits_formatter_h = &rgb_18bits_formatter;
 psRgbFrm rgb_16bits_formatter_h = &rgb_16bits_formatter;

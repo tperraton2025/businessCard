@@ -93,7 +93,7 @@ Value 	Color */
 #define SAVECUR2 "\e[s"    /**  save cursor position (SCO) */
 #define RESTCUR2 "\e[u"    /**  restores the cursor to the last saved position (SCO) */
 
-#define ERASE_FMT "\e[%1uJ"            /** 	erase in display (same as ESC[0J) */
+#define ERASE_FMT "\e[%uJ"            /** 	erase in display (same as ESC[0J) */
 #define ERASE_DISPLAY "\e[2J"         /** 	erase in display (same as ESC[0J) */
 #define ERASE_ALL_FROM_CURSOR "\e[0J" /** 	erase from cursor until end of screen */
 #define ERASE_BACK "\e[1J"            /** 	erase from cursor to beginning of screen */

@@ -41,7 +41,7 @@ void systemTaskLoop(void)
     for (;;)
     {
         unsigned short GPIO_Pin = 0;
-        unsigned int ret = xQueueReceive(SysRunner.touchQueueHandle, &GPIO_Pin, 10000);
+        unsigned int ret = xQueueReceive(SysRunner.touchQueueHandle, &GPIO_Pin, 1000);
 
         if (ret == pdPASS)
         {

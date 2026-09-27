@@ -6,21 +6,14 @@
 
 #include <ansi.h>
 #include <fonts.h>
+#include <stdint.h> 
+#include <sLcd.h>
+#include <sRender.h>
 #include <sArea.h>
 
-
-
-typedef struct sGuiItem
-{
-    eGuiEnum type;
-    sArea area;
-    sPoint pos;
-} sGuiItem;
- 
-
 typedef struct sGui *psGui;
-typedef struct sTerm *psTerm;
-
+typedef struct sTerm *psTerminal;
+typedef struct sItem *psItem;
 
 typedef int (*drvInit)(void *, void *);
 
@@ -34,24 +27,16 @@ int iGuiInit(void *,
              const unsigned int);
 
 int iGuiPrintf(const char *const);
-int iGuiFillArea(const sArea *, cpsRgb);
-
-int iGuiDrawChar(const sArea *frm,
-                 const char chr,
-                 const font_h font,
-                 cpsRgb fColor,
-                 cpsRgb bColor);
-int iGuiDrawRectangle(const sArea *,
-                      const sRgb *,
-                      const sRgb *,
-                      unsigned int);
-int iGuiFill(cpsRgb);
- 
 
 /** Terminal    */
 
 void *iGuiTermOpen(void);
-int iGuiSwitchTerminal(psTerm);
-int iGuiItemsSplit(void);
 
+int iItemsSplit(void);
+int iGuiSwitchItem(void *pvItem);
+
+int iGuiFill(cpsRgb cpsRgb);
+int iGuiTick(void);
+
+int iGuiClearScreen(void);
 #endif

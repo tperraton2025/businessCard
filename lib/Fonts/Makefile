@@ -1,5 +1,6 @@
 # C sources
 C_SOURCES += \
+lib/Fonts/fonts.c \
 lib/Fonts/font8.c \
 lib/Fonts/font10.c \
 lib/Fonts/font12.c \

@@ -1773,7 +1773,6 @@ sFont Font16 = {
 	FONT_H,
 	.usSize = sizeof(Font16_Table),
 	.get = getfontCharTable};
-
-font_h font16_h = &Font16;
+ 
 
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

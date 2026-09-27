@@ -2152,6 +2152,4 @@ sFont Font20 = {
 	.usSize = sizeof(Font20_Table),
 	.get = getfontCharTable};
 
-font_h font20_h = &Font20;
-
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

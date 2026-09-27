@@ -3,7 +3,8 @@
 
 typedef struct sBuf
 {
-    unsigned short usSize;
+    unsigned int uiSize;
+    unsigned int uiLoad;
     unsigned char *pucData;
 } sBuf;
 
@@ -18,7 +19,7 @@ struct sBuf *psBufNew(unsigned int size)
         if (ret->pucData)
         {
             memset(ret->pucData, 0, size * sizeof(void *));
-            ret->usSize = size;
+            ret->uiSize = size;
         }
         else
         {
@@ -37,9 +38,14 @@ void vBufFree(struct sBuf *buf)
     free(buf);
 }
 
-unsigned short usBufSize(struct sBuf *buf)
+unsigned int* uiBufSize(struct sBuf *buf)
 {
-    return buf->usSize;
+    return &buf->uiSize;
+}
+
+unsigned int* uiBufLoad(struct sBuf *buf)
+{
+    return &buf->uiLoad;
 }
 
 unsigned char *pucBufData(struct sBuf *buf)

@@ -8,12 +8,13 @@ class sGui{
 +iGuiOpenTextBox() 
 
 -sRingBuf items
--sLcd   sLcd
+-sLcd   *psLcd
+-sRender *psRender
 }
 
-sGui *-- sRingBuf
-sGui *-- item
-sGui *-- sLcd
+sGui --* sGuiItem
+sGui --* sLcd
+sGui --* sRender
 
 class sLcd{
 +iLcdInit()
@@ -22,6 +23,8 @@ class sLcd{
 +iLcdEditPixel()
 +iLcdScroll() 
 +iLcdUpload()  
++iLcdGetArea(psLcd, sArea**)
++iLcdGetFullArea(psLcd, sArea**)
 
 -eGuiEnum ucBufUse
 -u32 bytesTotl
@@ -29,21 +32,57 @@ class sLcd{
 -sRgbfFrm* psRgbFrm
 }
 
-sLcd *-- eGuiEnum
-sLcd o-- sRgbfFrm
+sLcd --* eGuiEnum
+sLcd --o sRgbfFrm
  
-class item{
-eGuiEnum type
-sArea area
-sPoint pos
+class sGuiItem{
+-eGuiEnum eItem
+-sArea area
+-sPoint pos
+-sLcd   psLcd
+-sRender psRender
 }
 
-item o-- eGuiEnum
-item o-- sArea
-item o-- sPoint
+sGuiItem --* eGuiEnum
+sGuiItem --* sArea
+sGuiItem --* sPoint
+sGuiItem --> sLcd
+sGuiItem --> sRender
+
+class sRender{
+
++i32 iRenderFillArea()
++i32 iRenderChar()
++i32 iRenderRectangle()
++i32 iRenderEnlageFont()
++i32 iRenderShrinkFont()
++i32 iRenderSwapColor()
++i32 iRenderGetPixBuff()
++i32 iRenderEditPixel()
++i32 iRenderFillBuffer()
+
+-sGuiItem sGuiItem
+-sPoint sPointCursor
+-sRefresh sRefresh
+-sFont *sFontUsed
+-sRgb *sRgbFrntColor
+-sRgb *sRgbTextColor
+-sRgb *sRgbBackColor
+-u8 ucCurBuf
+-u8 ucBufCnt
+-eGuiEnum ucBufUse
+-psRingBuf psRingBuf
+-sPoint pixBuffsDim
+-psRgbFrm psRgbFrm 
+} 
+
+sRender --o sGuiItem
+sRender --* sPoint
+sRender --* sArea
+sRender --o sFont
+sRender --* sRingBuf
 
 class sRgbfFrm{
-eGuiEnum type
 +encode()
 +decode()
 }
@@ -108,7 +147,7 @@ class sArea{
 }
 
 sArea o-- sPoint
-
+ 
 enum eGuiEnum
 
 @enduml

@@ -1,21 +1,22 @@
 #ifndef S_POINT_H
 #define S_POINT_H
+#include <stdint.h> 
 
 typedef struct
 {
     short sX;
     short sY;
-} sPoint;
+} sPos;
 
-sPoint sPointNew(short x, short y);
+sPos sPointNew(short x, short y);
 
-int iPointAdjustX(sPoint *point, short pix);
-int iPointAdjustY(sPoint *point, short pix);
+int iPointAdjustX(sPos *point, short pix);
+int iPointAdjustY(sPos *point, short pix);
 
-int iPointCheckSumX(sPoint *point, short pix);
-int iPointCheckSumY(sPoint *point, short pix);
+int iPointCheckSumX(sPos *point, short pix);
+int iPointCheckSumY(sPos *point, short pix);
 
-int iPointSetX(sPoint *point, short pix);
-int iPointSetY(sPoint *point, short pix);
+int iPointSetX(sPos *point, short pix);
+int iPointSetY(sPos *point, short pix);
 
 #endif

@@ -5,16 +5,16 @@
 int iAreaExpand(sArea *frm,
                 short pix)
 {
-    if (iPointCheckSumX(&frm->start, pix) ||
+    if (iPointCheckSumX(&frm->start, -pix) ||
         iPointCheckSumX(&frm->end, pix) ||
-        iPointCheckSumY(&frm->start, pix) ||
+        iPointCheckSumY(&frm->start, -pix) ||
         iPointCheckSumY(&frm->end, pix))
     {
         return -1;
     }
-    iPointAdjustX(&frm->start, pix);
+    iPointAdjustX(&frm->start, -pix);
     iPointAdjustX(&frm->end, pix);
-    iPointAdjustY(&frm->start, pix);
+    iPointAdjustY(&frm->start, -pix);
     iPointAdjustY(&frm->end, pix);
     return 0;
 }
@@ -37,12 +37,12 @@ int iAreaMove(sArea *frm,
 }
 
 int iAreaResize(sArea *frm,
-                sPoint size)
+                sPos size)
 {
     return iAreaSet(frm, sPointNew(frm->start.sX, frm->start.sY), size);
 }
 
-int iAreaSet(sArea *frm, sPoint point, sPoint size)
+int iAreaSet(sArea *frm, sPos point, sPos size)
 {
     if (iPointCheckSumX(&point, size.sX) ||
         iPointCheckSumX(&point, 0) ||
@@ -74,7 +74,7 @@ int iAreaShrink(sArea *frm, short pix)
     return 0;
 }
 
-int isPointInsideArea(const sArea *const area, const sPoint *const point)
+int isPointInsideArea(const sArea *const area, const sPos *const point)
 {
     return (point->sX >= area->start.sX) &&
            (point->sX <= area->end.sX) &&
@@ -94,6 +94,12 @@ int iAreasEqual(const sArea *const _a, const sArea *const _b)
            (_a->end.sX == _b->end.sX) &&
            (_a->start.sY == _b->start.sY) &&
            (_a->end.sY == _b->end.sY);
+}
+
+int iAreasSanityCheck(const sArea *const psArea)
+{
+    return (psArea->start.sX > psArea->end.sX) && 
+           (psArea->start.sY > psArea->end.sY);
 }
 
 void vAreasSwapXY(sArea *const _a)

@@ -12,8 +12,9 @@ extern "C"
 
     void vBufFree(struct sBuf *buf);
 
+    unsigned int *uiBufSize(struct sBuf *buf);
+    unsigned int *uiBufLoad(struct sBuf *buf);
     unsigned char *pucBufData(struct sBuf *buf);
-    unsigned short usBufSize(struct sBuf *buf);
 
 #ifdef __cplusplus
 } /* extern "C" */

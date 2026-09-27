@@ -3,7 +3,10 @@ C_SOURCES += \
 lib/gui/st7789p3/st7789p3.c \
 lib/gui/src/sGui.c \
 lib/gui/src/hardware/sLcd.c \
+lib/gui/src/hardware/sRender.c \
 lib/gui/src/items/sTerm.c \
+lib/gui/src/items/sItem.c \
+lib/gui/src/items/sClock.c \
 lib/gui/src/data/sArea.c \
 lib/gui/src/data/sPoint.c \
 lib/gui/src/data/sRgb.c \

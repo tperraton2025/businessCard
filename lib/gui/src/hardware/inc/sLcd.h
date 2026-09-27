@@ -5,62 +5,24 @@
 #include <sBuf.h>
 #include <sGui.h>
 #include <sLcdm.h>
-#include <sRgb.h>
-#include <stddef.h>
-#include <stdint.h>
+#include <stddef.h> 
 
-typedef struct
-{
-    struct sBuf *buf;
-    unsigned int payload;
-    eGuiEnum status;
-} sPixBuf;
-
-typedef struct sLcd
-{
-    void *driver;
-
-    struct sLcdm funcs;
-    struct
-    {
-        sArea area;
-        unsigned int bytesTotl;
-        unsigned int bytesDone;
-    } refresh;
-
-    psRgbFrm psRgbFrm;
-
-    unsigned char ucCurBuf;
-    unsigned char ucBufCnt;
-    eGuiEnum ucBufUse;
-
-    psRingBuf pixBuffs;
-    sPoint pixBuffsDim;
-    sPixBuf *psPixBufCur;
-
-} sLcd;
 
 typedef struct sLcd *psLcd;
+typedef int (*drvInit)(void *, void *);
 
 /** Lcd management */
-int iLcdInit(void *,
-                   drvInit,
-                   psRgbFrm,
-                   const unsigned int);
+psLcd psLcdNew(drvInit init, void *driver, psRgbFrm frmt);
 
-int iLcdScroll(void *, short);
-int iLcdSetArea(void *, const sArea *const);
-int iLcdResetArea(void *);
-unsigned int uiRemainingBytes(void *pslcd);
-sArea sAreaLcdGetFull(void *);
-sArea sAreaLcdGetActiveArea(void *);
+int iLcdScroll(psLcd, short);
+int iLcdSetArea(psLcd, const sArea *const);
+int iLcdResetArea(psLcd);
 
-/** Pixel buffers */
-int iLcdGetPixBuff(psLcd);
-int iLcdEditPixel(psLcd, cpsRgb);
-int iLcdUpload(psLcd pslcd , const eGuiEnum);  
-int iLcdFillBuffer(psLcd pslcd, const sRgb *);
+int iLcdGetArea(psLcd, sArea *);
+int iLcdGetFullArea(psLcd, sArea *);
 
-sPixBuf *sPixBufNew(unsigned int);
+unsigned int uiRemainingBytes(psLcd);
+
+int iLcdUpload(psLcd, psBuf, const eGuiEnum);
 
 #endif

@@ -3,25 +3,24 @@
 
 #include <sPoint.h>
 #include <enum.h>
+#include <stdint.h> 
  
 typedef struct
 {
-    sPoint start;
-    sPoint end;
+    sPos start;
+    sPos end;
 } sArea;
 
-sArea sAreaNew(short xS, short xE, short yS, short yE);
-
-int iAreaSet(sArea *frm, sPoint pos, sPoint size);
+int iAreaSet(sArea *frm, sPos pos, sPos size);
 int iAreaExpand(sArea *frm, short pix);
 
 int iAreaSplit(sArea *const _old, sArea *_new, eGuiEnum side);
-int iAreaResize(sArea *frm, sPoint size);
+int iAreaResize(sArea *frm, sPos size);
 int iAreaMove(sArea *frm, short mX, short mY);
 int iAreaShrink(sArea *frm, short pix);
 
 int iAreaInsideArea(const sArea *const container, const sArea *const contained);
-int iPointInsideArea(const sArea *const area, const sPoint *const point);
+int iPointInsideArea(const sArea *const area, const sPos *const point);
 
 void vAreasSwapXY(sArea *const _a);
 short sAreaWidth(const sArea *const area);

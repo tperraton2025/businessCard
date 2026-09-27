@@ -10,10 +10,9 @@
 #include <runtime.h>
 #include <tim.h>
 
-#include <taskSpi.h>
+#include <taskSpi.h> 
 
-#include <stddef.h>
-#include <stdint.h>
+#include <stddef.h> 
 
 #define SPI_DC_PORT SPI1_DISP_DC_GPIO_Port
 #define SPI_DC_PIN SPI1_DISP_DC_Pin

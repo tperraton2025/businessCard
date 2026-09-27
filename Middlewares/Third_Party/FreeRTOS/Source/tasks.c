@@ -35,10 +35,10 @@ task.h is included from an application file. */
 #define MPU_WRAPPERS_INCLUDED_FROM_API_FILE
 
 /* FreeRTOS includes. */
-#include <FreeRTOS.h>
-#include <task.h>
-#include <timers.h>
-#include <stack_macros.h>
+#include "FreeRTOS.h"
+#include "task.h"
+#include "timers.h"
+#include "stack_macros.h"
 
 /* Lint e9021, e961 and e750 are suppressed as a MISRA exception justified
 because the MPU ports require MPU_WRAPPERS_INCLUDED_FROM_API_FILE to be defined
@@ -5290,13 +5290,13 @@ especially where access to file scope functions and data is needed (for example
 when performing module tests). */
 
 #ifdef FREERTOS_MODULE_TEST
-	#include <tasks_test_access_functions.h>
+	#include "tasks_test_access_functions.h"
 #endif
 
 
 #if( configINCLUDE_FREERTOS_TASK_C_ADDITIONS_H == 1 )
 
-	#include <freertos_tasks_c_additions.h>
+	#include "freertos_tasks_c_additions.h"
 
 	#ifdef FREERTOS_TASKS_C_ADDITIONS_INIT
 		static void freertos_tasks_c_additions_init( void )

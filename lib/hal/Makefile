@@ -6,6 +6,7 @@ lib/hal/Src/app_freertos.c \
 lib/hal/Src/dma.c \
 lib/hal/Src/i2c.c \
 lib/hal/Src/i2s.c \
+lib/hal/Src/rtc.c \
 lib/hal/Src/logger.c \
 lib/hal/Src/quadspi.c \
 lib/hal/Src/spi.c \

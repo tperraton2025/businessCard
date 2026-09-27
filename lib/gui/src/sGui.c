@@ -3,9 +3,11 @@
 #include <sGui.h>
 
 #include <gPort.h>
-#include <sLcd.h>
+#include <sClock.h>
+#include <sItem.h>
 #include <sString.h>
 #include <sTerm.h>
+#include <stdint.h>
 
 #include <gutil.h>
 #include <stdio.h>
@@ -15,13 +17,13 @@ char pcGuiMessageBuffer[128] = "";
 
 typedef struct sGui
 {
-    sLcd lcd;
+    sItem sItem;
 
     void *items[MAX_ITEMS];
     unsigned short top;
 
-    const sRgb *fColor;
-    const sRgb *bColor;
+    const sRgb *sRgbF;
+    const sRgb *sRgbB;
 
 } sGui;
 
@@ -29,34 +31,35 @@ static sGui gui;
 
 typedef int (*pfiItemFunc)(void *);
 
-int iGuiClearScreen(void);
 void vTerminalFree(psTerm psTbx);
-sArea sAreaGetFromItem(psTerm term);
+int vGuiItemDraw(void *item);
 
-static pfiItemFunc apfiItemDraw[eGUI_ITEM_LAST] = {NULL,
+static pfiItemFunc apfiItemDraw[eGUI_ITEM_LAST] = {iTerminalDraw,
                                                    NULL,
-                                                   iTermDraw};
+                                                   NULL,
+                                                   NULL,
+                                                   iClockDraw};
 
 static pfiItemFunc apfiItemWipe[eGUI_ITEM_LAST] = {NULL,
                                                    NULL,
-                                                   iTermWipe};
+                                                   NULL};
 
-static eGuiEnum eGuiGetItemType(void *item)
+eGuiEnum eGuiEnumGet(void *pvItem)
 {
-    assert(eGUI_ITEM_FIRST <= *(eGuiEnum *)item);
-    assert(eGUI_ITEM_LAST > *(eGuiEnum *)item);
-    return *(eGuiEnum *)item;
+    assert(eGUI_ITEM_FIRST <= *(eGuiEnum *)pvItem);
+    assert(eGUI_ITEM_LAST > *(eGuiEnum *)pvItem);
+    return *(eGuiEnum *)pvItem;
 }
 
-psTerm psTermGetActive(void)
+void *psItemGetFirst(eGuiEnum eGuiEnum)
 {
     for (unsigned int ii = gui.top;
          ii >= 0;
          ii--)
     {
-        if (eGUI_ITEM_TERM == eGuiGetItemType(gui.items[ii]))
+        if (eGuiEnum == eGuiEnumGet(gui.items[ii]))
         {
-            return (psTerm)gui.items[ii];
+            return gui.items[ii];
         }
         /* code */
     }
@@ -64,13 +67,13 @@ psTerm psTermGetActive(void)
     return NULL;
 }
 
-static psTerm psTermPush(sArea *area)
+static psTerm psItemPush(void *pvItem)
 {
     for (unsigned int ii = 0; ii < MAX_ITEMS; ii++)
     {
         if (!gui.items[ii])
         {
-            gui.items[ii] = (void *)psTermNew(area);
+            gui.items[ii] = pvItem;
             gui.top = ii;
             return gui.items[ii];
         }
@@ -111,18 +114,18 @@ static void vGuiItemForeach(int (*func)(void *))
     }
 }
 
-int iGuiSwitchTerminal(psTerm term)
+int iGuiSwitchItem(void *pvItem)
 {
-    if (psTermGetActive() != term)
+    if (gui.items[gui.top] != pvItem)
     {
         for (unsigned int ii = 0; ii <= gui.top; ii++)
         {
-            if (gui.items[ii] == term)
+            if (gui.items[ii] == pvItem)
             {
                 gui.items[ii] = gui.items[gui.top];
-                gui.items[gui.top] = term;
-                assert(psTermGetActive() == term);
-                iTermDraw(term);
+                gui.items[gui.top] = pvItem;
+
+                vGuiItemForeach(vGuiItemDraw);
                 return 0;
             }
         }
@@ -132,7 +135,7 @@ int iGuiSwitchTerminal(psTerm term)
 
 int iGuiPrintf(const char *const str)
 {
-    psTerm term = psTermGetActive();
+    psTerm term = psItemGetFirst(eGUI_ITEM_TERM);
     if (term)
     {
         return iTerminalPrintf(term, str);
@@ -140,69 +143,23 @@ int iGuiPrintf(const char *const str)
     return -1;
 }
 
-int iGuiItemMove(void *pvItm, short sMvX, short sMvY)
-{
-    sGuiItem *item = (sGuiItem *)pvItm;
-    sArea *psArea = &item->area;
-
-    iAreaMove(psArea, sMvX, sMvY);
-    item->pos = sPointNew(psArea->start.sX, psArea->start.sY);
-    return 0;
-}
-
-int iGuiItemResize(void *pvItm, sPoint size)
-{
-    sGuiItem *item = (sGuiItem *)pvItm;
-    sArea *sAreaItm = &item->area;
-
-    assert(!iAreaResize(sAreaItm, size));
-    assert(!iAreaResize(sAreaItm, size));
-
-    item->pos.sX = sAreaItm->start.sX;
-    item->pos.sY = sAreaItm->start.sY;
-    return 0;
-}
-
-int iGuiItemsSplit(void)
-{
-    if (gui.top > 0)
-    {
-        unsigned int spaceing = sAreaLcdGetActiveArea(&gui.lcd).end.sX / (gui.top + 1);
-
-        for (unsigned int ii = 0; ii <= gui.top; ii++)
-        {
-            sArea termArea = sAreaGetFromItem(gui.items[ii]);
-
-            iGuiItemResize(gui.items[ii],
-                           sPointNew(termArea.end.sX / (short)(gui.top + 1),
-                                     termArea.end.sY));
-            iGuiItemMove(gui.items[ii], ii * spaceing, 0);
-        }
-    }
-
-    iGuiClearScreen();
-    vGuiItemForeach(iTermDraw);
-
-    return 0;
-}
-
 void *iGuiTermOpen(void)
 {
     psTerm term = NULL;
 
-    sArea termArea = sAreaLcdGetFull(&gui.lcd);
+    iLcdGetFullArea(gui.sItem.psLcd, &gui.sItem.sArea);
 
-    term = (psTerm)psTermPush(&termArea);
+    term = (psTerm)psItemPush(psTermNew(&gui.sItem));
 
     if (term)
     {
         if (gui.top > 0)
         {
-            iGuiItemsSplit();
+            iItemsSplit();
         }
         else
         {
-            iTermDraw(term);
+            iTerminalDraw(term);
         }
     }
     return (void *)term;
@@ -210,13 +167,41 @@ void *iGuiTermOpen(void)
 
 int vGuiItemDraw(void *item)
 {
-    return apfiItemDraw[(*(eGuiEnum *)item)](item);
+    if (apfiItemDraw[((*(eGuiEnum *)item))])
+    {
+        return apfiItemDraw[(*(eGuiEnum *)item)](item);
+    }
+    return -1;
 }
 
 int vGuiItemWipe(void *item)
 {
     apfiItemWipe[(*(eGuiEnum *)item)](item);
     vItemPop(item);
+    vGuiItemForeach(vGuiItemDraw);
+
+    return 0;
+}
+
+int iItemsSplit(void)
+{
+    if (gui.top > 0)
+    {
+        sArea dispArea;
+        iLcdGetFullArea(gui.sItem.psLcd, &dispArea);
+
+        unsigned int spaceing = dispArea.end.sX / (gui.top + 1);
+
+        for (unsigned int ii = 0; ii <= gui.top; ii++)
+        {
+            iItemResize(gui.items[ii],
+                        sPointNew(sAreaWidth(&dispArea) / (short)(gui.top + 1),
+                                  dispArea.end.sY));
+            iItemMove(gui.items[ii], ii * spaceing, 0);
+        }
+    }
+
+    iGuiClearScreen();
     vGuiItemForeach(vGuiItemDraw);
 
     return 0;
@@ -240,154 +225,65 @@ int iGuiInit(void *driver,
     }
 
     memset(&gui, 0, sizeof(sGui));
-    memset(&gui.lcd, 0, sizeof(struct sLcd));
     memset(&gui.items, 0, MAX_ITEMS * sizeof(void *));
 
-    gui.lcd.driver = driver;
-    gui.fColor = fColor;
-    gui.bColor = bColor;
+    gui.sItem.psLcd = psLcdNew(init, driver, formatter);
+    gui.sItem.psGui = &gui;
+
+    gui.sRgbF = fColor;
+    gui.sRgbB = bColor;
     gui.top = 0U;
 
-    iLcdInit(&gui.lcd,
-                   init,
-                   formatter,
-                   maxBufSize);
+    iLcdResetArea(gui.sItem.psLcd);
 
-    iLcdResetArea(&gui.lcd);
+    sArea sAreaFullDisp;
+    iLcdGetFullArea(gui.sItem.psLcd, &sAreaFullDisp);
 
-    iGuiFill(&blk);
+    iItemSetWindow(&gui.sItem, &sAreaFullDisp);
+
+    gui.sItem.psRender = psRenderNew(&sAreaFullDisp, formatter, maxBufSize);
+
+    iGuiClearScreen();
+
+    psItemPush(psClkNew(&gui.sItem));
+
     return 0;
 }
 
-int iGuiFill(cpsRgb fColor)
+int iGuiFill(cpsRgb cpsRgb)
 {
-    assert(fColor);
-    sArea area = sAreaLcdGetFull(&gui.lcd);
-    assert(!iGuiFillArea(&area, fColor));
-    return 0;
-}
-
-int iGuiFillArea(const sArea *area, cpsRgb fColor)
-{
-    assert(area);
-    assert(fColor);
-
-    runtime_init();
-    runtime_start();
-
-#if (GUI_TRANSMIT_ASYNC == GUI_TRANSMIT_MODE)
-    ulTaskNotifyTake(pdTRUE, 0);
-#endif
-
-    iLcdGetPixBuff(&gui.lcd);
-
-    iLcdSetArea(&gui.lcd, area);
-
-    iLcdFillBuffer(&gui.lcd, fColor);
-
-    iLcdUpload(&gui.lcd, eLCD_RAMW_MODE_STRT);
-
-    while (uiRemainingBytes(&gui.lcd))
-    {
-        iLcdUpload(&gui.lcd, eLCD_RAMW_MODE_CONT);
-    }
-
-    runtime_stop();
-    runtime_eval();
-    return 0;
-}
-
-int iGuiEditChar(const sArea *frm,
-                 const unsigned char *lookup,
-                 const font_h font,
-                 cpsRgb fColor,
-                 cpsRgb bColor)
-{
-    int ret = 0;
-
-    if (lookup)
-    {
-        const sRgb *color = NULL;
-
-        for (unsigned int line = 0; line < font->usHeight; line++)
-        {
-            for (unsigned int coln = 0; coln < font->usWidth; coln++)
-            {
-                color = (lookup[line] << coln) & 0x80 ? fColor : bColor;
-                iLcdEditPixel(&gui.lcd, color);
-            }
-        }
-    }
-    return ret;
-}
-
-int iGuiDrawChar(const sArea *frm,
-                 const char chr,
-                 const font_h font,
-                 cpsRgb fColor,
-                 cpsRgb bColor)
-{
-    int ret = 0;
-    const unsigned char *lookup = font->get(chr);
-    if (lookup)
-    {
-        iLcdGetPixBuff(&gui.lcd);
-
-        assert(!iLcdSetArea(&gui.lcd, frm));
-
-        iGuiEditChar(frm, lookup, font, fColor, bColor);
-
-        assert(!iLcdUpload(&gui.lcd, eLCD_RAMW_MODE_STRT));
-    }
-    return ret;
-}
-
-int iGuiDrawRectangle(const sArea *area,
-                      const sRgb *fColor,
-                      const sRgb *bColor,
-                      unsigned int thickness)
-{
-    sArea line = *area;
-
-    if (bColor)
-    {
-        assert(!iGuiFillArea(&line, bColor)); /* filling */
-    }
-
-    iPointSetY(&line.end, area->start.sY + thickness);
-    assert(!iGuiFillArea(&line, fColor)); /* top line */
-
-    iPointSetY(&line.start, area->end.sY - thickness);
-    iPointSetY(&line.end, area->end.sY);
-    assert(!iGuiFillArea(&line, fColor)); /* bottom line */
-
-    line = *area;
-    iPointSetX(&line.end, area->start.sX + thickness);
-    assert(!iGuiFillArea(&line, fColor)); /* left line */
-
-    iPointSetX(&line.start, area->end.sX - thickness);
-    iPointSetX(&line.end, area->end.sX);
-    assert(!iGuiFillArea(&line, fColor)); /* right line */
-
+    assert(cpsRgb);
     return 0;
 }
 
 int iGuiClearScreen(void)
 {
-    assert(!iGuiFill(gui.bColor));
+    sArea sAreaFullDisp;
+    iLcdGetFullArea(gui.sItem.psLcd, &sAreaFullDisp);
+    assert(!iItemFillArea(&gui.sItem, &sAreaFullDisp, gui.sRgbB)); 
     return 0;
 }
 
-int iGuiDrawImge(void *item)
+int iItemDrawImge(void *item)
 {
     (void)item;
     return 0;
 }
 
-int iGuiDrawClck(void *item)
+int iItemDrawClck(void *item)
 {
     (void)item;
     return 0;
+}
+
+int iGuiTick(void)
+{
+    psClk clock = (psClk)psItemGetFirst(eGUI_ITEM_CLCK);
+    if (clock)
+    {
+        iClockTick(clock);
+    }
+    return -1;
 }
 
 /**
@@ -407,9 +303,12 @@ void assert_failed(uint8_t *file, uint32_t line)
 
 void guiAssert(int expr, char *file, unsigned int line)
 {
-    /*     iGuiClearScreen();
-        sprintf(pcGuiMessageBuffer, "assert failed %s:%.3lu", file, line);
-        iGuiPrintf(pcGuiMessageBuffer); */
+    /*
+    iGuiClearScreen();
+    sprintf(pcGuiMessageBuffer, "assert failed %s:%.3u", file, line);
+    iGuiPrintf(pcGuiMessageBuffer);
+    */
+
     if (!expr)
     {
         assert_failed((uint8_t *)file, line);

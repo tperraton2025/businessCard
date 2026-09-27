@@ -1394,5 +1394,4 @@ sFont Font12 = {
 	.usSize = sizeof(Font12_Table),
 	.get = get12fontCharTable};
 
-font_h font12_h = &Font12;
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

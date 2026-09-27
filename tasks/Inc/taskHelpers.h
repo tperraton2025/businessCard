@@ -21,18 +21,19 @@ void guiAssert(int expr, char *file, unsigned int line);
 
 typedef enum
 {
-    eTASK_
-} eTaskMesg;
-
-typedef enum
-{
-    eLOG_LEVEL_CMD,
+    eLOG_LEVEL_START,
+    eLOG_LEVEL_CMD = eLOG_LEVEL_START,
     eLOG_LEVEL_DEBUG,
     eLOG_LEVEL_INFO,
     eLOG_LEVEL_ERROR,
     eLOG_LEVEL_FATAL,
-    eLOG_LEVEL_MAX
-} eLogLevel;
+    eLOG_LEVEL_STOP,
+
+    eTASK_MSG_START,
+    eTASK_MSG_LOG,
+    eTASK_MSG_TICK,
+    eTASK_MSG_STOP
+} eTaskEnum;
 
 typedef struct sTaskMsg *psTaskMsg;
 
@@ -47,6 +48,8 @@ void vLogFree(struct sLogMsg *log);
 void vLog(const char *const str,
           unsigned int severity,
           unsigned int timestamp);
+void vLogTimeMs(unsigned int uiMs,
+                unsigned int severity);
 const char *pccLogGet(void *ptr);
 
 typedef struct sRun *psRun;

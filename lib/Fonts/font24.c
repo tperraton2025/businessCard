@@ -2512,9 +2512,10 @@ const unsigned char Font24_Table [] =
 };
 
 sFont Font24 = {
-  Font24_Table,
-  17, /* Width */
-  24, /* Height */
+	17, /* Width */
+	24, /* Height */
+	sizeof(Font24_Table),
+	Font24_Table,
 };
 
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

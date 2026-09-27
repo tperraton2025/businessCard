@@ -2,8 +2,7 @@
 #define RGB_FORMATS_H
 
 #include <enum.h>
-#include <stddef.h>
-#include <stdint.h>
+#include <stddef.h> 
 
 typedef struct
 {
@@ -35,6 +34,7 @@ typedef struct
     unsigned int (*decode)(psRgb,
                            unsigned char *,
                            unsigned int off);
+    unsigned int uiBppx;
 } sRgbFrm;
 
 typedef const sRgbFrm *psRgbFrm;
@@ -44,8 +44,7 @@ extern psRgbFrm rgb_16bits_formatter_h;
 extern psRgbFrm rgb_12bits_formatter_h;
 
 unsigned int uiAreaSizeInBytes(const short cols,
-                                 const short rows,
-                                 eGuiEnum fmt);
-unsigned int uiPixelSizeInBytes(eGuiEnum fmt);
+                               const short rows,
+                               eGuiEnum fmt); 
 
 #endif // RGB_FORMATS_H

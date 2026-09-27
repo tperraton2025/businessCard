@@ -57,15 +57,13 @@ extern "C"
     const unsigned char *(*get)(const char chr);
   } sFont;
 
-  typedef const sFont *font_h;
+  typedef const sFont *psFont;
 
 #include <sRgb.h>
  
-  extern font_h font24_h;
-  extern font_h font20_h;
-  extern font_h font16_h;
-  extern font_h font12_h;
-  extern font_h font8_h;
+const psFont psFontGetDefault(void);
+const psFont psFontEnlarge(void);
+const psFont psFontShrink(void);
 
 #ifdef __cplusplus
 }

@@ -1,16 +1,16 @@
 #include <ansi.h>
+#include <sString.h>
 #include <stdio.h>
 #include <string.h>
 #include <taskHelpers.h>
-#include <sString.h>
 
 struct sTaskMsg
 {
-    eTaskMesg id;
+    eTaskEnum id;
     void *data;
 };
 
-// TODO 
+// TODO
 unsigned int uiLogPost(struct sLogMsg *log);
 
 int iTaskMsgQueue(osMessageQId *psQue,
@@ -22,17 +22,17 @@ int iTaskMsgQueue(osMessageQId *psQue,
     return (NULL == *psQue);
 }
 
-static eLogLevel eLogLevelMin = eLOG_LEVEL_INFO;
+static eTaskEnum eTaskEnumMin = eLOG_LEVEL_INFO;
 
 typedef struct sLogMsg
 {
     char *msg;
-    eLogLevel lvl;
+    eTaskEnum lvl;
 } sLogMsg;
 
 const char demoTitle[] = "Terminal\n";
 
-const char *pccLogHeader[eLOG_LEVEL_MAX] = {
+const char *pccLogHeader[eLOG_LEVEL_STOP] = {
     "",
     "[" ANSI_TMOD_YELLOW "DBG" ANSI_TMOD_WHITE "]",
     "[" ANSI_TMOD_GREEN "OK" ANSI_TMOD_WHITE "]",
@@ -77,7 +77,7 @@ sLogMsg *vLogNew(const char *const str,
                  unsigned int severity,
                  unsigned int timestamp)
 {
-    assert(str && (eLOG_LEVEL_MAX > severity));
+    assert(str && (eLOG_LEVEL_STOP > severity));
 
     sLogMsg *ret = pvPortMalloc(sizeof(sLogMsg));
     assert(ret);
@@ -118,10 +118,23 @@ void vLog(const char *const str,
           unsigned int severity,
           unsigned int timestamp)
 {
-    if (eLogLevelMin > severity)
+    if (eTaskEnumMin > severity)
         return;
 
     sLogMsg *msg = vLogNew(str, severity, timestamp);
+    uiLogPost(msg);
+}
+
+void vLogTimeMs(unsigned int uiMs,
+                unsigned int severity)
+{
+    if (eTaskEnumMin > severity)
+        return;
+
+    char pcTimeMs[32] = "";
+    sprintf(pcTimeMs, "duration: %u", uiMs);
+
+    sLogMsg *msg = vLogNew(pcTimeMs, severity, 0);
     uiLogPost(msg);
 }
 

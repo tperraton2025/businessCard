@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include <gPort.h>
+#include <gutil.h>
 #include <sRgb.h>
 
 #define MAX_STRING_LEN (1024U - 1U)
@@ -15,9 +16,13 @@ typedef struct sString
     unsigned int bufSize;
 } sString;
 
-psString psStringNew(const char *const str)
+psString psStringNew(const char *const str, unsigned int uiLen)
 {
-    unsigned int strLen = strnlen(str, MAX_STRING_LEN);
+
+    unsigned int strLen = uiLen ? uiLen : strnlen(str, MAX_STRING_LEN);
+
+    if (!strLen)
+        return NULL;
 
     psString nStr = malloc(sizeof(sString));
 
@@ -27,7 +32,7 @@ psString psStringNew(const char *const str)
         if (nStr->str)
         {
             strcpy(nStr->str, str);
-            nStr->len = strLen;
+            nStr->len = str ? strLen : 0;
             nStr->bufSize = strLen + 1U;
             return nStr;
         }
@@ -39,7 +44,7 @@ fail:
     return NULL;
 }
 
-void sStringFree(struct sString * str)
+void sStringFree(struct sString *str)
 {
     if (str->str)
     {
@@ -67,5 +72,37 @@ const char *sStringData(const struct sString *const str)
     return str->str;
 }
 
-const sString tab = {.str = "    ", .len = sizeof("    "), .bufSize = sizeof("    ") + 1};
-const struct sString* const psTabStr = &tab;
+int iStringAppendChar(struct sString *str, const char chr)
+{
+    if (str->bufSize <= str->len + 1)
+    {
+        return -1;
+    }
+
+    str->str[str->len++] = chr;
+    str->str[str->len] = '\0';
+
+    return 0;
+}
+
+int iStringClear(struct sString *str)
+{
+    str->str[0] = '\0';
+    str->len = 0;
+
+    return 0;
+}
+
+int iStringAppend(struct sString *psString, const char *const str)
+{
+    if (str && psString)
+    {
+        strncpy(psString->str + psString->len,
+                str,
+                psString->bufSize - psString->len);
+
+        psString->len = strnlen(psString->str, psString->bufSize);
+        return 0;
+    }
+    return -1;
+}

@@ -1012,13 +1012,13 @@ const unsigned char Font10_Table[] =
 		0b00000000, //
 		0b00000000, //
 
-		// @828 'e' (8 pixels wide)		
+		// @828 'e' (8 pixels wide)
 		0b00000000, //
 		0b00000000, //
 		0b00000000, //
 		0b01010100, //   ###
 		0b01000100, //  #   #
-		0b11010011,	//  #	#
+		0b11010011, //  #	#
 		0b01111100, //  #####
 		0b01000000, //  #
 		0b01000000, //  #
@@ -1388,11 +1388,10 @@ static const unsigned char *get10fontCharTable(const char chr)
 	return &Font10_Table[lookupOffSet * FONT_H];
 }
 
-sFont Font10 = {
+const sFont Font10 = {
 	FONT_W,
 	FONT_H,
 	.usSize = sizeof(Font10_Table),
 	.get = get10fontCharTable};
 
-font_h font10_h = &Font10;
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
