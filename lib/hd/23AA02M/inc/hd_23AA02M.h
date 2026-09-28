@@ -36,6 +36,6 @@ int qspiExtRamCmdWrite(unsigned int, void *, unsigned int);
 
 int HD_ExtRamData(unsigned int, void *, unsigned int);
 int qspiExtRamLoad(unsigned int, void *, unsigned int);
-void HD_ExtRamTxCpltCallBack(void);
+void HD_QSPI_TxCpltCallBack(void);
 
 #endif

@@ -33,28 +33,23 @@ typedef enum
     eTASK_MSG_STOP
 } eTaskEnum;
 
+typedef struct sRun *psRun;
 typedef struct sTaskMsg *psTaskMsg;
 
-int iTaskMsgQueue(osMessageQId *,
-                  unsigned int,
-                  unsigned int);
+int iTaskMsgQueue(osMessageQId *, unsigned int, unsigned int);
 
 void vLogInit(void);
-struct sLogMsg *vLogNew(const char *const,
-                        unsigned int,
-                        unsigned int);
+
+struct sLogMsg *vLogNew(const char *const, unsigned int, unsigned int);
+
 void vLogFree(struct sLogMsg *);
-void vLog(const char *const,
-          unsigned int,
-          unsigned int);
-void vLogTimeMs(unsigned int,
-                unsigned int);
+void vLogTimeMs(unsigned int, unsigned int);
+void vLog(const char *const, unsigned int, unsigned int);
 const char *pccLogGetStr(void *);
 
-typedef struct sRun *psRun;
-struct sRun *psRunNew(const osThreadDef_t *,
-                      unsigned int);
+struct sRun *psRunNew(const osThreadDef_t *, unsigned int);
 void vRunFree(struct sRun *);
 void *pvRunAttr(struct sRun *);
+osThreadId psThreadFromRunner(psRun);
 
 #endif

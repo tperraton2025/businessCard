@@ -6,25 +6,13 @@
 
 #include <ansi.h>
 #include <lis3mdl.h>
+#include <i2c.h>
 #include <stm32g4xx_hal_i2c.h>
 
 #include <stdio.h>
-#include <string.h>
+#include <string.h> 
 
-extern I2C_HandleTypeDef hi2c1;
 
-void imuLoop(void const *argument);
-void runImuFree(psRun run);
-int imuTaskId(psRun run);
-int imuOutput(void *run);
-void imuLoop(void const *argument);
-
-const osThreadDef_t psThreadDefImu = {.name = "taskImu",
-                                      .pthread = imuLoop,
-                                      .tpriority = osPriorityRealtime,
-                                      .instances = 0,
-                                      .stacksize = 192};
-static psRun runner;
 
 typedef struct sAttrImu
 {
@@ -37,6 +25,17 @@ typedef struct sAttrImu
     short accZimu;
     unsigned char data[2];
 } sAttrImu;
+
+int imuTaskId(psRun run);
+void imuLoop(void const *argument);
+
+const osThreadDef_t psThreadDefImu = {.name = "taskImu",
+                                      .pthread = imuLoop,
+                                      .tpriority = osPriorityRealtime,
+                                      .instances = 0,
+                                      .stacksize = 192};
+static psRun runner;
+
 
 void runImuInit(void)
 {
@@ -92,7 +91,7 @@ int imuOutput(void *run)
 
     assert(sizeof(imuOutpuStr) > sprintf(imuOutpuStr, IMU_OUT_X_STR_FMT, atr->accXimu));
 
-    vLog(imuOutpuStr, eLOG_LEVEL_INFO, 0);
+    //vLog(imuOutpuStr, eLOG_LEVEL_INFO, 0);
 
 
     return HAL_OK;

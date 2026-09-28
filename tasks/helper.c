@@ -1,9 +1,9 @@
 #include <ansi.h>
+#include <helper.h>
 #include <main.h>
 #include <sString.h>
 #include <stdio.h>
 #include <string.h>
-#include <helper.h>
 
 struct sTaskMsg
 {
@@ -44,6 +44,11 @@ void vRunFree(struct sRun *run)
 void *pvRunAttr(struct sRun *run)
 {
     return (run)->attr;
+}
+
+osThreadId psThreadFromRunner(psRun psRun)
+{
+    return psRun->id;
 }
 
 void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)

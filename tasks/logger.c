@@ -142,3 +142,10 @@ void vLogInit(void)
     const sTime sTime = {.Hours = 1};
     MX_RTC_SetTime(&sTime);
 }
+
+// #define HEAP_BYTE_STR_DEF "heap 1234567"
+// #define HEAP_BYTE_STR_FMT "heap %6u"
+// static char heapByteStr[] = HEAP_BYTE_STR_DEF;
+
+// assert(sizeof(heapByteStr) > sprintf(heapByteStr, HEAP_BYTE_STR_FMT, xPortGetFreeHeapSize()));
+// vLog(heapByteStr, eLOG_LEVEL_INFO, 0);

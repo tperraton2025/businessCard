@@ -30,11 +30,7 @@ HAL_StatusTypeDef systemTaskInit(void)
     SysRunner.pcmRequest = sPcmRequest();
 
     return SysRunner.pcmRequest ? HAL_OK : HAL_ERROR;
-}
-
-#define HEAP_BYTE_STR_DEF "heap 1234567"
-#define HEAP_BYTE_STR_FMT "heap %6u"
-static char heapByteStr[] = HEAP_BYTE_STR_DEF;
+} 
 
 void systemTaskLoop(void)
 {
@@ -55,12 +51,7 @@ void systemTaskLoop(void)
             }
             vLog(gpioNameGet((unsigned int *)GPIOC, GPIO_Pin), eLOG_LEVEL_DEBUG, 0);
             i2sSendPcmPacket(SysRunner.pcmRequest, (short *)systemSoundClick, ARRAY_DIM(systemSoundClick));
-        }
-        else
-        {
-            assert(sizeof(heapByteStr) > sprintf(heapByteStr, HEAP_BYTE_STR_FMT, xPortGetFreeHeapSize()));
-            vLog(heapByteStr, eLOG_LEVEL_INFO, 0);
-        }
+        } 
 
     }
 }

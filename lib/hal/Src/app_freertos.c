@@ -18,13 +18,12 @@
 /* USER CODE END Header */
 
 /* Includes ------------------------------------------------------------------*/
-#include <main.h>
 #include <helper.h>
+#include <main.h>
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
-#include <hd_23AA02M.h>
 #include <quadspi.h>
 #include <tasks.h>
 #include <tim.h>
@@ -53,7 +52,7 @@
 /* USER CODE BEGIN Variables */
 
 /* USER CODE END Variables */
-extern osThreadId i2sTaskHandle; 
+extern osThreadId i2sTaskHandle;
 osThreadId mp3TaskHandle;
 osThreadId extRamTaskHandle;
 
@@ -125,8 +124,9 @@ void MX_FREERTOS_Init(void)
   osThreadDef(i2sTask, startI2sTask, osPriorityRealtime, 0, 128U);
   i2sTaskHandle = osThreadCreate(osThread(i2sTask), NULL);
 
-  /* definition and creation of imuTask */ 
+  /* definition and creation of imuTask */
   runImuInit();
+  initTaskFlash();
 
   /* definition and creation of mp3Task */
   osThreadDef(mp3Task, startMp3Task, osPriorityNormal, 0, 5120U);
@@ -162,40 +162,30 @@ void startI2sTask(void const *argument)
   i2sTaskPcmLoop();
   /* USER CODE END startI2sTask */
 }
- 
-/* USER CODE BEGIN Header_startMp3Task */
+
 /**
  * @brief Function implementing the mp3Task thread.
  * @param argument: Not used
  * @retval None
  */
-/* USER CODE END Header_startMp3Task */
 void startMp3Task(void const *argument)
 {
-  /* USER CODE BEGIN startMp3Task */
   mp3TaskRunner_h runner = mp3TaskInit();
-  /* Infinite loop */
   for (;;)
   {
     mp3TaskDecode(runner, torgue, torgue + sizeof(torgue));
   }
-  /* USER CODE END startMp3Task */
 }
 
-/* USER CODE BEGIN Header_startSystCtl */
 /**
  * @brief Function implementing the extRamTask thread.
  * @param argument: Not used
  * @retval None
  */
-/* USER CODE END Header_startSystCtl */
 void startSystCtl(void const *argument)
 {
-  /* USER CODE BEGIN startSystCtl */
   systemTaskInit();
-  // /* Infinite loop */
   systemTaskLoop();
-  /* USER CODE END startSystCtl */
 }
 
 /* Private application code --------------------------------------------------*/
@@ -225,6 +215,5 @@ void *pvPortRealloc(void *ptr, size_t xWantedSize)
   vPortFree(ptr);
   return ret;
 }
-
 
 /* USER CODE END Application */

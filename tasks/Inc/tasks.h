@@ -6,6 +6,7 @@
 #include <taskImu.h>
 #include <taskMp3.h>
 #include <taskSpi.h>
+#include <taskFlash.h>
 #include <taskSys.h>
 
 typedef enum

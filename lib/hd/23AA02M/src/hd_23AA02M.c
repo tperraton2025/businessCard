@@ -46,8 +46,8 @@ void HAL_QSPI_TxCpltCallback(QSPI_HandleTypeDef *hqspi)
 {
     if (&hqspi1 == hqspi)
     {
-        HD_ExtRamTxCpltCallBack();
+        HD_QSPI_TxCpltCallBack();
     }
 }
 
-__attribute__((weak)) void HD_ExtRamTxCpltCallBack(void) {}
+__attribute__((weak)) void HD_QSPI_TxCpltCallBack(void) {}
