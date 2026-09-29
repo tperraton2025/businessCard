@@ -54,11 +54,10 @@ extern "C"
                         unsigned int uiNbData);
 
     int MX_QSPI_Receive(unsigned char *pucData);
+    int MX_QSPI_Transmit(unsigned char *pucData);
 
     int MX_QSPI_Receive_DMA(unsigned int address,
                             unsigned char *pucData);
-
-    int MX_QSPI_Transmit(unsigned char *pucData);
     int MX_QSPI_Transmit_DMA(unsigned int address,
                              unsigned char *pucData);
 

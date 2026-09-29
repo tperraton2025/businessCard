@@ -11,7 +11,7 @@
 #include <taskSpi.h>
 #include <taskSys.h>
 
-#include <gpio.h>
+#include <core_assert.h> 
 #include <stm32g4xx_hal_spi.h>
 #include <tim.h>
 

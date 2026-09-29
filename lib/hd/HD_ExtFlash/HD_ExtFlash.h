@@ -1,5 +1,5 @@
-#ifndef HD_FLASH_H
-#define HD_FLASH_H
+#ifndef HD_EXT_FLASH_H
+#define HD_EXT_FLASH_H
 
 #include <stdint.h>
 #include <stddef.h>

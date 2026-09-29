@@ -1,7 +1,7 @@
 #ifndef BY25Q16AW_H
 #define BY25Q16AW_H
 
-#include <hd_Flash.h>
+#include <HD_ExtFlash.h>
 #include <quadspi.h>
 
 #include <stddef.h>
@@ -67,6 +67,9 @@ typedef enum
     BY25_FLAG_MAX
 } HAL_BY25xx_FLAG;
 
-
+/**
+ * TODO: a better hal for qspi (adress size not handled)
+ * TODO: functions to write status (QE namely) 
+ */
 
 #endif

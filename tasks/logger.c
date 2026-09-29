@@ -4,6 +4,7 @@
 #include <sTime.h>
 #include <stdio.h>
 #include <string.h>
+#include <core_assert.h>
 
 #include <rtc.h>
 

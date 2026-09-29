@@ -3,6 +3,7 @@
 #include <projport.h>
 #include <stdio.h>
 #include <string.h>
+#include <core_assert.h>
 
 #define MIN(A, B) ((A) < (B) ? (A) : (B))
 #define MAX(A, B) ((A) > (B) ? (A) : (B))

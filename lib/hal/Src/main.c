@@ -92,7 +92,7 @@ int main(void)
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
-  MX_USB_Device_Init(); 
+  MX_USB_Device_Init();
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */

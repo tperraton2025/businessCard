@@ -32,9 +32,9 @@ extern "C" {
 
 /* USER CODE END Includes */
 
-extern TIM_HandleTypeDef htim2;
+extern TIM_HandleTypeDef htim_MicroSecond;
 
-extern TIM_HandleTypeDef htim3;
+extern TIM_HandleTypeDef htim_pwm;
 
 /* USER CODE BEGIN Private defines */
 

@@ -1,5 +1,6 @@
 #include <main.h>
-#include <hd_BY25Qxx.h>
+#include "BY25Q16AW.h"
+#include <HD_ExtFlash.h>
 
 #include <core_util.h>
 #include <stdint.h>

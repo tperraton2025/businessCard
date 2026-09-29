@@ -1,6 +1,7 @@
 #include <gPort.h>
 #include <sRgb.h>
 #include <stddef.h> 
+#include <core_assert.h>
 
 int rgbColorShift(sRgb *const value, sRgb *const offSet)
 {

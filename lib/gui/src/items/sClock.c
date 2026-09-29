@@ -2,6 +2,7 @@
 #include <rtc.h>
 #include <runtime.h>
 #include <sArea.h>
+#include <core_assert.h>
 #include <sClock.h>
 #include <sGui.h>
 #include <sItem.h>

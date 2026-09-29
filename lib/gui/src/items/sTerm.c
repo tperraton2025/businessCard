@@ -1,5 +1,6 @@
 #include <gPort.h>
 #include <runtime.h>
+#include <core_assert.h>
 #include <sArea.h>
 #include <sGui.h>
 #include <sItem.h>

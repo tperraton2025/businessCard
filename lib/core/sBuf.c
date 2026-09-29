@@ -1,4 +1,5 @@
 #include <gPort.h>
+#include <core_assert.h>
 #include <string.h>
 
 typedef struct sBuf

@@ -7,6 +7,7 @@
 #include <sRgb.h>
 
 #include <core_util.h>
+#include <core_assert.h>
 #include <stddef.h>
 #include <string.h>
 

@@ -1,5 +1,6 @@
 #include <main.h>
 #include <helper.h>
+#include <core_assert.h>
 
 #include <taskSpi.h>
 #include <taskSys.h>

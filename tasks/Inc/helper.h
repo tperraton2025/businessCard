@@ -48,7 +48,7 @@ void vLog(const char *const, unsigned int, unsigned int);
 const char *pccLogGetStr(void *);
 
 struct sRun *psRunNew(const osThreadDef_t *, unsigned int);
-void vRunFree(struct sRun *);
+void vRunnerFree(struct sRun *);
 void *pvRunAttr(struct sRun *);
 osThreadId psThreadFromRunner(psRun);
 

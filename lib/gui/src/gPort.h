@@ -20,8 +20,8 @@
 #define SPI_CS_PIN SPI1_DISP_CS_Pin
 
 #define write_pin(_port, _pin, _state) HAL_GPIO_WritePin(_port, _pin, (GPIO_PinState)_state)
-#define start_pwm() HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1)
-#define stop_pwm() HAL_TIM_PWM_Stop(&htim3, TIM_CHANNEL_1)
+#define start_pwm() HAL_TIM_PWM_Start(&htim_pwm, TIM_CHANNEL_1)
+#define stop_pwm() HAL_TIM_PWM_Stop(&htim_pwm, TIM_CHANNEL_1)
 #define set_pwm(_pulse) MX_TIM3_PulseWidth(_pulse)
 
 #define spi_data() write_pin(SPI_DC_PORT, SPI1_DISP_DC_Pin, GPIO_PIN_SET)

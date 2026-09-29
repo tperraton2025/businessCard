@@ -34,7 +34,6 @@ extern "C"
   /* USER CODE BEGIN Includes */
   /* USER CODE END Includes */
 
-  void coreAssert(int expr, char *file, unsigned int line);
   
   /* Exported types ------------------------------------------------------------*/
   /* USER CODE BEGIN ET */
@@ -48,7 +47,6 @@ extern "C"
   
   /* Exported macro ------------------------------------------------------------*/
   /* USER CODE BEGIN EM */
-  #define assert(expr) coreAssert((int)(expr), __FILE__, __LINE__)
   /* USER CODE END EM */
 
   /* Exported functions prototypes ---------------------------------------------*/

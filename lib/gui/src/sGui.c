@@ -1,4 +1,5 @@
 #define MAX_ITEMS (8U)
+#include <core_assert.h>
 
 #include <sGui.h>
 

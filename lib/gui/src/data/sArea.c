@@ -1,4 +1,5 @@
 #include <gPort.h>
+#include <core_assert.h>
 #include <sArea.h>
 #include <sPoint.h>
 

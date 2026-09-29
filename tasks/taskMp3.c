@@ -7,6 +7,7 @@
 #include <taskI2s.h>
 #include <taskMp3.h>
 #include <taskSys.h>
+#include <core_assert.h>
 
 #define MINIMP3_ONLY_MP3
 #define MINIMP3_NO_STDIO

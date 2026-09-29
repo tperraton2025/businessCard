@@ -5,6 +5,7 @@
 #include <sRender.h>
 #include <sString.h>
 #include <string.h>
+#include <core_assert.h>
 
 typedef struct
 {

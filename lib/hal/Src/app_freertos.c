@@ -24,11 +24,9 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
-#include <quadspi.h>
-#include <tasks.h>
-#include <tim.h>
-#include <usb_device.h>
-
+#include <tasks.h> 
+#include <string.h>
+#include <core_assert.h>
 #include <rodata_files.h>
 
 /* USER CODE END Includes */
@@ -125,7 +123,7 @@ void MX_FREERTOS_Init(void)
   i2sTaskHandle = osThreadCreate(osThread(i2sTask), NULL);
 
   /* definition and creation of imuTask */
-  runImuInit();
+  initTask_Imu();
   initTaskFlash();
 
   /* definition and creation of mp3Task */

@@ -4,6 +4,7 @@
 #include <sString.h>
 #include <stdio.h>
 #include <string.h>
+#include <core_assert.h>
 
 struct sTaskMsg
 {
@@ -35,7 +36,7 @@ struct sRun *psRunNew(const osThreadDef_t *thdef,
     return ret;
 }
 
-void vRunFree(struct sRun *run)
+void vRunnerFree(struct sRun *run)
 {
     free(run->attr);
     free(run);

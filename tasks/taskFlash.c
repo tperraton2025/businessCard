@@ -6,7 +6,7 @@
 #include <quadspi.h>
 #include <taskFlash.h>
 
-#include <hd_Flash.h>
+#include <HD_ExtFlash.h>
 #include <stm32g4xx_hal_qspi.h>
 
 extern I2C_HandleTypeDef hi2c1;
@@ -47,7 +47,7 @@ void initTaskFlash(void)
 void taskFlashFree(psRun run)
 {
     MX_QSPI_MspDeInit();
-    vRunFree(run);
+    vRunnerFree(run);
 }
 
 int taskFlashIdentifyChip()

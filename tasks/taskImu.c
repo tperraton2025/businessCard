@@ -8,6 +8,7 @@
 #include <lis3mdl.h>
 #include <i2c.h>
 #include <stm32g4xx_hal_i2c.h>
+#include <core_assert.h>
 
 #include <stdio.h>
 #include <string.h> 
@@ -37,7 +38,7 @@ const osThreadDef_t psThreadDefImu = {.name = "taskImu",
 static psRun runner;
 
 
-void runImuInit(void)
+void initTask_Imu(void)
 {
     HAL_I2C_Init(&hi2c1);
 
@@ -58,7 +59,7 @@ void runImuInit(void)
 void runImuFree(psRun run)
 {
     HAL_I2C_DeInit(&hi2c1);
-    vRunFree(run);
+    vRunnerFree(run);
 }
 
 int imuTaskId(psRun run)
