@@ -76,6 +76,8 @@
 #define USBD_LPM_ENABLED     1U
 /*---------- -----------*/
 #define USBD_SELF_POWERED     0U
+/*---------- -----------*/
+#define MSC_MEDIA_PACKET     256U
 
 /****************************************/
 /* #define for FS and HS identification */
