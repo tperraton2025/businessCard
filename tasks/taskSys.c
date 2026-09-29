@@ -1,6 +1,6 @@
+#include <helper.h>
 #include <main.h>
 #include <rodata_files.h>
-#include <helper.h>
 
 #include <gpio.h>
 
@@ -12,11 +12,9 @@
 #include <core_util.h>
 #include <stdio.h>
 
-typedef unsigned short uint16_t;
-
 typedef struct systemRunner
 {
-    osMessageQId touchQueueHandle; 
+    osMessageQId touchQueueHandle;
     sPcmReq_h pcmRequest;
 } systemRunner_t;
 
@@ -25,19 +23,19 @@ systemRunner_t SysRunner;
 
 HAL_StatusTypeDef systemTaskInit(void)
 {
-    osMessageQDef(touchQueue, 8, short);
+    osMessageQDef(touchQueue, 8, uint16_t);
     SysRunner.touchQueueHandle = osMessageCreate(osMessageQ(touchQueue), NULL);
     SysRunner.pcmRequest = sPcmRequest();
 
     return SysRunner.pcmRequest ? HAL_OK : HAL_ERROR;
-} 
+}
 
 void systemTaskLoop(void)
 {
     for (;;)
     {
-        unsigned short GPIO_Pin = 0;
-        unsigned int ret = xQueueReceive(SysRunner.touchQueueHandle, &GPIO_Pin, 1000);
+        uint16_t GPIO_Pin = 0;
+        uint32_t ret = xQueueReceive(SysRunner.touchQueueHandle, &GPIO_Pin, 1000);
 
         if (ret == pdPASS)
         {
@@ -49,14 +47,13 @@ void systemTaskLoop(void)
             {
                 i2sSendCmd(GPIO_Pin == TOUCH_UP_Pin ? SYS_CMD_VOL_UP : SYS_CMD_VOL_DOWN);
             }
-            vLog(gpioNameGet((unsigned int *)GPIOC, GPIO_Pin), eLOG_LEVEL_DEBUG, 0);
-            i2sSendPcmPacket(SysRunner.pcmRequest, (short *)systemSoundClick, ARRAY_DIM(systemSoundClick));
-        } 
-
+            vLog(gpioNameGet(GPIOC, GPIO_Pin), eLOG_LEVEL_DEBUG, 0);
+            i2sSendPcmPacket(SysRunner.pcmRequest, (int16_t *)systemSoundClick, ARRAY_DIM(systemSoundClick));
+        }
     }
 }
 
-void HAL_GPIO_EXTI_Callback(unsigned short GPIO_Pin)
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
     BaseType_t pxHigherPriorityTaskWoken = 0;
 
@@ -77,4 +74,3 @@ void HAL_GPIO_EXTI_Callback(unsigned short GPIO_Pin)
         portYIELD_FROM_ISR(&pxHigherPriorityTaskWoken);
     }
 }
-

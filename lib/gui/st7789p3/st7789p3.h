@@ -24,8 +24,8 @@
 #endif
 
 #ifdef ST7789VW_240x240
-#define ST7789_HEIGHT ((unsigned short)(120U)) // max columns / MV = 0 in MADCTL
-#define ST7789_WIDTH ((unsigned short)(120U))  // max rows / MV = 0 in MADCTL
+#define ST7789_HEIGHT ((uint16_t)(120U)) // max columns / MV = 0 in MADCTL
+#define ST7789_WIDTH ((uint16_t)(120U))  // max rows / MV = 0 in MADCTL
 
 #define ST7789_XS (((60U)))                       // min rows
 #define ST7789_XE (((ST7789_XS + ST7789_WIDTH)))  // max rows

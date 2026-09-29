@@ -19,7 +19,7 @@
 typedef struct sClk *psClk;
 
 void *psClkNew(struct sItem *psItem);
-int iClockTick(struct sClk *psClk);
-int iClockDraw(void *pvItm);
+int32_t iClockTick(struct sClk *psClk);
+int32_t iClockDraw(void *pvItm);
 
 #endif 

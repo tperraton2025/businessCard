@@ -21,24 +21,21 @@
  */
 
 /* Includes */
-#include <sys/stat.h>
-#include <stdlib.h>
 #include <errno.h>
-#include <stdio.h>
 #include <signal.h>
-#include <time.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/stat.h>
 #include <sys/time.h>
 #include <sys/times.h>
-
+#include <time.h>
 
 /* Variables */
 extern int __io_putchar(int ch) __attribute__((weak));
 extern int __io_getchar(void) __attribute__((weak));
 
-
-char *__env[1] = { 0 };
+char *__env[1] = {0};
 char **environ = __env;
-
 
 /* Functions */
 void initialise_monitor_handles()
@@ -58,13 +55,15 @@ int _kill(int pid, int sig)
   return -1;
 }
 
-void _exit (int status)
+void _exit(int status)
 {
   _kill(status, -1);
-  while (1) {}    /* Make sure we hang here */
+  while (1)
+  {
+  } /* Make sure we hang here */
 }
 
-__attribute__((weak)) int _read(int file, char *ptr, int len)
+__attribute__((weak)) int _read(int file, int8_t *ptr, int len)
 {
   (void)file;
   int DataIdx;
@@ -77,7 +76,7 @@ __attribute__((weak)) int _read(int file, char *ptr, int len)
   return len;
 }
 
-__attribute__((weak)) int _write(int file, char *ptr, int len)
+__attribute__((weak)) int _write(int file, int8_t *ptr, int len)
 {
   (void)file;
   int DataIdx;
@@ -94,7 +93,6 @@ int _close(int file)
   (void)file;
   return -1;
 }
-
 
 int _fstat(int file, struct stat *st)
 {
@@ -145,14 +143,14 @@ clock_t _times(struct tms *buf)
   return -1;
 }
 
-int _stat(const char *file, struct stat *st)
+int _stat(const int8_t *file, struct stat *st)
 {
   (void)file;
   st->st_mode = S_IFCHR;
   return 0;
 }
 
-int _link(char *old, char *new)
+int _link(char *old, int8_t *new)
 {
   (void)old;
   (void)new;
@@ -166,7 +164,7 @@ int _fork(void)
   return -1;
 }
 
-int _execve(char *name, char **argv, char **env)
+int _execve(char *name, int8_t **argv, int8_t **env)
 {
   (void)name;
   (void)argv;
@@ -187,32 +185,32 @@ int _execve(char *name, char **argv, char **env)
  */
 static int starm_putc(char c, FILE *file)
 {
-	(void) file;
+  (void)file;
   __io_putchar(c);
-	return c;
+  return c;
 }
 
 /**
  * @brief Picolibc helper function to input a character from a FILE stream.
  *        This redirects the input from the low-level __io_getchar function.
  * @param file FILE stream pointer (ignored).
- * @retval int The character read, cast to an unsigned char then int.
+ * @retval int The character read, cast to an uint8_t then int.
  */
 static int starm_getc(FILE *file)
 {
-	unsigned char c;
-	(void) file;
+  uint8_t c;
+  (void)file;
   c = __io_getchar();
-	return c;
+  return c;
 }
 
 // Define and initialize the standard I/O streams for Picolibc.
 // FDEV_SETUP_STREAM connects the starm_putc and starm_getc helper functions to a FILE structure.
 // _FDEV_SETUP_RW indicates the stream is for reading and writing.
 static FILE __stdio = FDEV_SETUP_STREAM(starm_putc,
-					starm_getc,
-					NULL,
-					_FDEV_SETUP_RW);
+                                        starm_getc,
+                                        NULL,
+                                        _FDEV_SETUP_RW);
 
 // Assign the standard stream pointers (stdin, stdout, stderr) to the initialized stream.
 // Picolibc uses these pointers for standard I/O operations (printf, scanf, etc.).

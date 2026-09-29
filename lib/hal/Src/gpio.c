@@ -19,7 +19,10 @@
 /* USER CODE END Header */
 
 /* Includes ------------------------------------------------------------------*/
-#include "gpio.h"
+#include <main.h>
+
+#include <stdint.h>
+#include <gpio.h>
 
 /* USER CODE BEGIN 0 */
 
@@ -33,7 +36,7 @@
 typedef struct sGpioDef
 {
   void *PORT;
-  short PIN;
+  uint16_t PIN;
   const char *pccName;
 } sGpioDef;
 
@@ -134,16 +137,16 @@ void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 2 */
-const char *gpioNameGet(unsigned int *port, short pin)
+const char *gpioNameGet(GPIO_TypeDef *port, uint16_t pin)
 {
-  for (unsigned int index = 0; index < sizeof(sGpioDefs) / sizeof(sGpioDefs[0]); index++)
+  for (uint32_t index = 0; index < sizeof(sGpioDefs) / sizeof(sGpioDefs[0]); index++)
   {
     if (sGpioDefs[index].PORT == port && sGpioDefs[index].PIN == pin)
     {
       return sGpioDefs[index].pccName;
     }
   }
-  assert_failed((uint8_t*)__FILE__, __LINE__);
+  assert_failed((uint8_t *)__FILE__, __LINE__);
   return NULL;
 }
 /* USER CODE END 2 */

@@ -1,8 +1,8 @@
+#include <core_assert.h>
 #include <gPort.h>
 #include <rtc.h>
 #include <runtime.h>
 #include <sArea.h>
-#include <core_assert.h>
 #include <sClock.h>
 #include <sGui.h>
 #include <sItem.h>
@@ -15,8 +15,8 @@
 #include <string.h>
 
 #include <ansi.h>
-#include <fonts.h>
 #include <core_util.h>
+#include <fonts.h>
 
 typedef struct sClk
 {
@@ -29,20 +29,16 @@ typedef struct sClk
     const sRgb *cpsRgbFrnt;
     const sRgb *cpsRgbBack;
 
-    char cSec;
-    char cMin;
-    char cHrs;
-
     psString sString;
 } sClk;
 
-int iClockDrawString(struct sClk *psClk, struct sString *psString);
-int iClockDraw(void *pvItm);
+int32_t iClockDrawString(struct sClk *psClk, struct sString *psString);
+int32_t iClockDraw(void *pvItm);
 
-unsigned int iClockFlush(struct sClk *psClk);
+uint32_t iClockFlush(struct sClk *psClk);
 sArea iClockGetStringArea(struct sClk *psClk);
 
-int iClockTick(struct sClk *psClk)
+int32_t iClockTick(struct sClk *psClk)
 {
     if (!psClk)
         return -1;
@@ -73,7 +69,7 @@ sArea iClockGetStringArea(struct sClk *psClk)
     if ((sXStart < (short)0) ||
         (sYStart < (short)0))
     {
-        assert(0);
+        assert(0U);
         return sAreaForChr;
     }
 
@@ -113,7 +109,7 @@ sArea iClockGetWindowArea(struct sClk *psClk)
     return sAreaForChr;
 }
 
-int iClockDrawString(struct sClk *psClk, struct sString *psString)
+int32_t iClockDrawString(struct sClk *psClk, struct sString *psString)
 {
     iRenderSetFColor(psClk->sItem.psRender, psClk->cpsRgbFrnt);
     iRenderSetBColor(psClk->sItem.psRender, psClk->cpsRgbBack);
@@ -121,7 +117,7 @@ int iClockDrawString(struct sClk *psClk, struct sString *psString)
     return iItemDrawString(&psClk->sItem, &psClk->sAreaString, psString);
 }
 
-int iClockDraw(void *pvItm)
+int32_t iClockDraw(void *pvItm)
 {
     struct sClk *psClk = (sClk *)pvItm;
 

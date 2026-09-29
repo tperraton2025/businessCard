@@ -1,8 +1,8 @@
 #ifndef RUN_TIME_H
 #define RUN_TIME_H
 
-unsigned int MX_TimMicroSec_Start(TIM_HandleTypeDef *tim_baseHandle);
-unsigned int sStopWatchStop(TIM_HandleTypeDef *tim_baseHandle);
+uint32_t MX_TimMicroSec_Start(TIM_HandleTypeDef *tim_baseHandle);
+uint32_t sStopWatchStop(TIM_HandleTypeDef *tim_baseHandle);
 
 #define STOP_WATCH (1)
 
@@ -10,9 +10,9 @@ unsigned int sStopWatchStop(TIM_HandleTypeDef *tim_baseHandle);
 
 typedef struct sRunTime
 {
-    unsigned int start;
-    unsigned int stop;
-    unsigned int total;
+    uint32_t start;
+    uint32_t stop;
+    uint32_t total;
 } sRunTime;
 
 #define runtime_init() sRunTime runtime = {0}

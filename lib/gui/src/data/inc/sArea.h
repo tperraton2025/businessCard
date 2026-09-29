@@ -11,16 +11,16 @@ typedef struct
     sPos end;
 } sArea;
 
-int iAreaSet(sArea *frm, sPos pos, sPos size);
-int iAreaExpand(sArea *frm, short pix);
+int32_t iAreaSet(sArea *frm, sPos pos, sPos size);
+int32_t iAreaExpand(sArea *frm, short pix);
 
-int iAreaSplit(sArea *const _old, sArea *_new, eGuiEnum side);
-int iAreaResize(sArea *frm, sPos size);
-int iAreaMove(sArea *frm, short mX, short mY);
-int iAreaShrink(sArea *frm, short pix);
+int32_t iAreaSplit(sArea *const _old, sArea *_new, eGuiEnum side);
+int32_t iAreaResize(sArea *frm, sPos size);
+int32_t iAreaMove(sArea *frm, short mX, short mY);
+int32_t iAreaShrink(sArea *frm, short pix);
 
-int iAreaInsideArea(const sArea *const container, const sArea *const contained);
-int iPointInsideArea(const sArea *const area, const sPos *const point);
+int32_t iAreaInsideArea(const sArea *const container, const sArea *const contained);
+int32_t iPointInsideArea(const sArea *const area, const sPos *const point);
 
 void vAreasSwapXY(sArea *const _a);
 short sAreaWidth(const sArea *const area);

@@ -75,7 +75,7 @@ extern "C"
 #define SCHAR_MAX 127
     /* maximum value for an object of type signed char */
 #define UCHAR_MAX 255
-    /* maximum value for an object of type unsigned char */
+    /* maximum value for an object of type uint8_t */
 #define SHRT_MIN  (-0x8000)
     /* minimum value for an object of type short int */
 #define SHRT_MAX  0x7fff

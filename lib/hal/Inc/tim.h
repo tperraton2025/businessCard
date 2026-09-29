@@ -46,7 +46,7 @@ void MX_TIM3_Init(void);
 void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
 
 /* USER CODE BEGIN Prototypes */
-unsigned int HAL_TIM_BaseReadCounter(TIM_HandleTypeDef *tim_baseHandle);
+uint32_t HAL_TIM_BaseReadCounter(TIM_HandleTypeDef *tim_baseHandle);
 int MX_TIM3_PulseWidth(uint32_t pulse);
 /* USER CODE END Prototypes */
 

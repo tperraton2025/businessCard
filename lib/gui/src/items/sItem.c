@@ -2,11 +2,11 @@
 #include <core_assert.h>
 #include <sItem.h>
 
-int iItemDrawString(sItem *psItem,
+int32_t iItemDrawString(sItem *psItem,
                     sArea *sArea,
                     struct sString *psString)
 {
-    int ret = 0;
+    int32_t ret = 0;
 
     struct sBuf *pvBuffer = NULL;
 
@@ -38,9 +38,9 @@ int iItemDrawString(sItem *psItem,
     return ret;
 }
 
-int iItemFillArea(sItem *psItem, const sArea *area, cpsRgb cpsRgb)
+int32_t iItemFillArea(sItem *psItem, const sArea *area, cpsRgb cpsRgb)
 {
-    int ret = 0;
+    int32_t ret = 0;
     struct sBuf *pvBuffer = NULL;
 
     if (!psItem || !area || !cpsRgb)
@@ -77,7 +77,7 @@ int iItemFillArea(sItem *psItem, const sArea *area, cpsRgb cpsRgb)
     return ret;
 }
 
-int iItemDrawWindow(psItem psItem,
+int32_t iItemDrawWindow(psItem psItem,
                     short sThick,
                     const sRgb *sRgbF,
                     const sRgb *sRgbB)
@@ -108,7 +108,7 @@ int iItemDrawWindow(psItem psItem,
     return 0;
 }
 
-int iItemMove(sItem *pvItm, short sMvX, short sMvY)
+int32_t iItemMove(sItem *pvItm, short sMvX, short sMvY)
 {
     sArea *psArea = &pvItm->sArea;
 
@@ -117,7 +117,7 @@ int iItemMove(sItem *pvItm, short sMvX, short sMvY)
     return 0;
 }
 
-int iItemSetWindow(sItem *pvItm, sArea *psArea)
+int32_t iItemSetWindow(sItem *pvItm, sArea *psArea)
 {
     if(psArea)
     {
@@ -131,13 +131,13 @@ int iItemSetWindow(sItem *pvItm, sArea *psArea)
     return -1;
 }
 
-int iItemGetWindow(sItem *pvItm, sArea *psArea)
+int32_t iItemGetWindow(sItem *pvItm, sArea *psArea)
 {
     *psArea = pvItm->sArea;
     return 0;
 }
 
-int iItemResize(sItem *pvItm, sPos size)
+int32_t iItemResize(sItem *pvItm, sPos size)
 {
     sArea *sAreaItm = &pvItm->sArea;
 

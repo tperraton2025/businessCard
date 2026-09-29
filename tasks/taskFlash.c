@@ -142,7 +142,7 @@ int taskFlashTest()
         memset(auc_flash_read, 0, sizeof(auc_flash_read));
         return 0;
     }
-    vLog("try again :(", eLOG_LEVEL_INFO, 0);
+    vLog("try again :(", eLOG_LEVEL_ERROR, 0);
     return -1;
 }
 
@@ -162,7 +162,7 @@ void taskFlashLoop(void const *argument)
         if (!taskFlashIdentifyChip())
         {
             taskFlashEnableWrite();
-            
+
             taskFlashWrite();
 
             taskFlashDisableWrite();
@@ -173,9 +173,6 @@ void taskFlashLoop(void const *argument)
         }
 
         osDelay(5000);
-
-        // delete:
-        //   flashTaskRunDest(flash);
     }
 }
 

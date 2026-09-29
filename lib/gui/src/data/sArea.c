@@ -3,7 +3,7 @@
 #include <sArea.h>
 #include <sPoint.h>
 
-int iAreaExpand(sArea *frm,
+int32_t iAreaExpand(sArea *frm,
                 short pix)
 {
     if (iPointCheckSumX(&frm->start, -pix) ||
@@ -20,7 +20,7 @@ int iAreaExpand(sArea *frm,
     return 0;
 }
 
-int iAreaMove(sArea *frm,
+int32_t iAreaMove(sArea *frm,
               short mX, short mY)
 {
     if (iPointCheckSumX(&frm->start, mX) ||
@@ -37,13 +37,13 @@ int iAreaMove(sArea *frm,
     return 0;
 }
 
-int iAreaResize(sArea *frm,
+int32_t iAreaResize(sArea *frm,
                 sPos size)
 {
     return iAreaSet(frm, sPointNew(frm->start.sX, frm->start.sY), size);
 }
 
-int iAreaSet(sArea *frm, sPos point, sPos size)
+int32_t iAreaSet(sArea *frm, sPos point, sPos size)
 {
     if (iPointCheckSumX(&point, size.sX) ||
         iPointCheckSumX(&point, 0) ||
@@ -59,7 +59,7 @@ int iAreaSet(sArea *frm, sPos point, sPos size)
     return 0;
 }
 
-int iAreaShrink(sArea *frm, short pix)
+int32_t iAreaShrink(sArea *frm, short pix)
 {
     if (iPointCheckSumX(&frm->start, pix) ||
         iPointCheckSumX(&frm->end, -pix) ||
@@ -75,7 +75,7 @@ int iAreaShrink(sArea *frm, short pix)
     return 0;
 }
 
-int isPointInsideArea(const sArea *const area, const sPos *const point)
+int32_t isPointInsideArea(const sArea *const area, const sPos *const point)
 {
     return (point->sX >= area->start.sX) &&
            (point->sX <= area->end.sX) &&
@@ -83,13 +83,13 @@ int isPointInsideArea(const sArea *const area, const sPos *const point)
            (point->sY <= area->end.sY);
 }
 
-int iAreaInsideArea(const sArea *const container, const sArea *const contained)
+int32_t iAreaInsideArea(const sArea *const container, const sArea *const contained)
 {
     return isPointInsideArea(container, &contained->end) &&
            isPointInsideArea(container, &contained->start);
 }
 
-int iAreasEqual(const sArea *const _a, const sArea *const _b)
+int32_t iAreasEqual(const sArea *const _a, const sArea *const _b)
 {
     return (_a->start.sX == _b->start.sX) &&
            (_a->end.sX == _b->end.sX) &&
@@ -97,7 +97,7 @@ int iAreasEqual(const sArea *const _a, const sArea *const _b)
            (_a->end.sY == _b->end.sY);
 }
 
-int iAreasSanityCheck(const sArea *const psArea)
+int32_t iAreasSanityCheck(const sArea *const psArea)
 {
     return (psArea->start.sX > psArea->end.sX) && 
            (psArea->start.sY > psArea->end.sY);
@@ -114,7 +114,7 @@ void vAreasSwapXY(sArea *const _a)
     _a->end.sY = copy;
 }
 
-int iAreaSplit(sArea *const _old, sArea *_new, eGuiEnum split)
+int32_t iAreaSplit(sArea *const _old, sArea *_new, eGuiEnum split)
 {
     *_new = *_old;
 

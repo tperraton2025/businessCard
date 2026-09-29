@@ -6,15 +6,17 @@ extern "C"
 {
 #endif /* __cplusplus */
 
+#include <stdint.h>
+
     typedef struct sBuf *psBuf;
 
-    struct sBuf *psBufNew(unsigned int size);
+    struct sBuf *psBufNew(uint32_t size);
 
     void vBufFree(struct sBuf *buf);
 
-    unsigned int *uiBufSize(struct sBuf *buf);
-    unsigned int *uiBufLoad(struct sBuf *buf);
-    unsigned char *pucBufData(struct sBuf *buf);
+    uint32_t *uiBufSize(struct sBuf *buf);
+    uint32_t *uiBufLoad(struct sBuf *buf);
+    uint8_t *pucBufData(struct sBuf *buf);
 
 #ifdef __cplusplus
 } /* extern "C" */
@@ -32,7 +34,7 @@ extern "C"
 
     typedef struct sRingBuf *psRingBuf;
 
-    psRingBuf psRingBufNew(unsigned int len);
+    psRingBuf psRingBufNew(uint32_t len);
 
     void vRingBufFree(struct sRingBuf *psRBuf);
 
@@ -43,7 +45,7 @@ extern "C"
 
     void *pvRingBufPopFirst(struct sRingBuf *psRBuf);
     void *pvRingBufPopLast(struct sRingBuf *psRBuf);
-    void *pvRingBufPeek(struct sRingBuf *psRBuf, unsigned int offset);
+    void *pvRingBufPeek(struct sRingBuf *psRBuf, uint32_t offset);
 
 #ifdef __cplusplus
 } /* extern "C" */

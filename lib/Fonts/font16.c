@@ -45,7 +45,7 @@
 #define FONT_W (11) /* Width */
 #define FONT_H (16) /* Height */
 
-const unsigned char Font16_Table[] =
+const uint8_t Font16_Table[] =
 	{
 		// @0 ' ' (11 pixels wide)
 		0x00, 0x00, //
@@ -1758,7 +1758,7 @@ const unsigned char Font16_Table[] =
 		0x00, 0x00, //
 };
 
-static const unsigned char *getfontCharTable(const char chr)
+static const uint8_t *getfontCharTable(const int8_t chr)
 {
 	const unsigned short lookupOffSet = (chr - ' ');
 	if (lookupOffSet > ('~' - ' '))

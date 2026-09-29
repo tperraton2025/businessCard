@@ -1,38 +1,40 @@
 
-#ifndef S_TIME_H
-#define S_TIME_H
+#ifndef STRUCT_TIME_H
+#define STRUCT_TIME_H
+
+#include <stdint.h>
 
 #define TIME_STAM_DEF " 00:00:00.000000 "
-#define TIME_STAM_FMT " %.2u:%.2u:%.2u.%.6u "
+#define TIME_STAM_FMT " %.2u:%.2u:%.2u.%.6lu "
 
 #define DATE_STAM_DEF " 0000/00/00 "
 #define DATE_STAM_FMT " %.4u/%.2u/%2.2u "
 
 typedef struct sTime
 {
-    unsigned char Hours;
-    unsigned char Minutes;
-    unsigned char Seconds;
-    unsigned char TimeFormat;
-    unsigned int SubSeconds;
-    unsigned int SecondFraction;
-    unsigned int DayLightSaving;
+    uint8_t Hours;
+    uint8_t Minutes;
+    uint8_t Seconds;
+    uint8_t TimeFormat;
+    uint32_t SubSeconds;
+    uint32_t SecondFraction;
+    uint32_t DayLightSaving;
 
-    unsigned int StoreOperation;
+    uint32_t StoreOperation;
 } sTime;
 
 typedef struct sDate
 {
-    unsigned char WeekDay;
-    unsigned char Month;
-    unsigned char Date;
-    unsigned char Year;
+    uint8_t WeekDay;
+    uint8_t Month;
+    uint8_t Date;
+    uint8_t Year;
 } sDate;
 
-unsigned int uiTimeStampLen(void);
-unsigned int uiDateStampLen(void);
+uint32_t uiTimeStampLen(void);
+uint32_t uiDateStampLen(void);
 
-unsigned int uiTimeStamp(sTime *, char *);
-unsigned int uiDateStamp(sDate *, char *);
+uint32_t uiTimeStamp(sTime *, char *);
+uint32_t uiDateStamp(sDate *, char *);
 
 #endif

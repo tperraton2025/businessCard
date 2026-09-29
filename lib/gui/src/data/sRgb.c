@@ -3,9 +3,9 @@
 #include <stddef.h> 
 #include <core_assert.h>
 
-int rgbColorShift(sRgb *const value, sRgb *const offSet)
+int32_t rgbColorShift(sRgb *const value, sRgb *const offSet)
 {
-    int ret = 0;
+    int32_t ret = 0;
     if ((value->blu + offSet->blu >= 255) ||
         (value->red + offSet->red >= 255) ||
         (value->grn + offSet->grn >= 255))
@@ -37,9 +37,9 @@ const sRgb cya = {.red = 0x00, .grn = 0xff, .blu = 0xff};
 
 #define BIT_MASK(high) ((1U << (high)) - 1)
 
-static unsigned int uiEncode18bits(cpsRgb color,
-                                   unsigned char *pcBuf,
-                                   unsigned int uiPixOff)
+static uint32_t uiEncode18bits(cpsRgb color,
+                                   uint8_t *pcBuf,
+                                   uint32_t uiPixOff)
 {
 
     pcBuf[uiPixOff] = (color->red & BIT_MASK(6U)) << 2;
@@ -48,9 +48,9 @@ static unsigned int uiEncode18bits(cpsRgb color,
     return 3U;
 }
 
-static unsigned int uiDecode18bits(psRgb color,
-                                   unsigned char *pcBuf,
-                                   unsigned int uiPixOff)
+static uint32_t uiDecode18bits(psRgb color,
+                                   uint8_t *pcBuf,
+                                   uint32_t uiPixOff)
 {
 
     color->red = pcBuf[uiPixOff] >> 2;
@@ -59,22 +59,22 @@ static unsigned int uiDecode18bits(psRgb color,
     return 3U;
 }
 
-static unsigned int uiEncode16bits(cpsRgb color,
-                                   unsigned char *pcBuf,
-                                   unsigned int uiPixOff)
+static uint32_t uiEncode16bits(cpsRgb color,
+                                   uint8_t *pcBuf,
+                                   uint32_t uiPixOff)
 {
-    unsigned char red = (color->red >> 3) & BIT_MASK(5U);
-    unsigned char grn = (color->grn >> 2) & BIT_MASK(6U);
-    unsigned char blu = (color->blu >> 3) & BIT_MASK(5U);
+    uint8_t red = (color->red >> 3) & BIT_MASK(5U);
+    uint8_t grn = (color->grn >> 2) & BIT_MASK(6U);
+    uint8_t blu = (color->blu >> 3) & BIT_MASK(5U);
 
     pcBuf[uiPixOff] = (red << 3) | ((grn >> 3) & BIT_MASK(3U));
     pcBuf[uiPixOff + 1] = (grn << 5) | blu;
     return 2U;
 }
 
-static unsigned int uiDecode16bits(psRgb color,
-                                   unsigned char *pcBuf,
-                                   unsigned int uiPixOff)
+static uint32_t uiDecode16bits(psRgb color,
+                                   uint8_t *pcBuf,
+                                   uint32_t uiPixOff)
 {
 
     color->red = (pcBuf[uiPixOff] >> 3) & BIT_MASK(4U);
@@ -87,15 +87,15 @@ static unsigned int uiDecode16bits(psRgb color,
     return 2U;
 }
 
-static unsigned int uiEncode12bits(cpsRgb color,
-                                   unsigned char *pcBuf,
-                                   unsigned int uiPixOff)
+static uint32_t uiEncode12bits(cpsRgb color,
+                                   uint8_t *pcBuf,
+                                   uint32_t uiPixOff)
 {
-    unsigned char red = (color->red >> 4) & BIT_MASK(4);
-    unsigned char grn = (color->grn >> 4) & BIT_MASK(4);
-    unsigned char blu = (color->blu >> 4) & BIT_MASK(4);
+    uint8_t red = (color->red >> 4) & BIT_MASK(4);
+    uint8_t grn = (color->grn >> 4) & BIT_MASK(4);
+    uint8_t blu = (color->blu >> 4) & BIT_MASK(4);
 
-    unsigned int uiByteOff = (12 * uiPixOff) >> 3;
+    uint32_t uiByteOff = (12 * uiPixOff) >> 3;
 
     if (uiPixOff & 1U)
     {
@@ -116,11 +116,11 @@ static unsigned int uiEncode12bits(cpsRgb color,
     }
 }
 
-static unsigned int uiDecode12bits(psRgb color,
-                                   unsigned char *pcBuf,
-                                   unsigned int uiPixOff)
+static uint32_t uiDecode12bits(psRgb color,
+                                   uint8_t *pcBuf,
+                                   uint32_t uiPixOff)
 {
-    unsigned int uiByteOff = (12 * uiPixOff) >> 3;
+    uint32_t uiByteOff = (12 * uiPixOff) >> 3;
 
     color->red = (pcBuf[uiByteOff] >> 4) & BIT_MASK(4);
     color->grn = pcBuf[uiByteOff] & BIT_MASK(4);
@@ -129,7 +129,7 @@ static unsigned int uiDecode12bits(psRgb color,
     return 1U;
 }
 
-unsigned int uiAreaSizeInBytes(const short cols,
+uint32_t uiAreaSizeInBytes(const short cols,
                                const short rows,
                                eGuiEnum fmt)
 {

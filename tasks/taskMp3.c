@@ -1,13 +1,12 @@
+#include <helper.h>
 #include <main.h>
-#include <helper.h> 
 
-
-#include <taskGui.h>
+#include <core_assert.h>
 #include <stdio.h>
+#include <taskGui.h>
 #include <taskI2s.h>
 #include <taskMp3.h>
 #include <taskSys.h>
-#include <core_assert.h>
 
 #define MINIMP3_ONLY_MP3
 #define MINIMP3_NO_STDIO
@@ -40,28 +39,31 @@ mp3TaskRunner_h mp3TaskInit(void)
     mp3TaskRunner_h mp3Runner = NULL;
 
     mp3Runner = pvPortMalloc(sizeof(mp3TaskRunner_t));
-    GOTO_IF(!mp3Runner, fail);
-    memset(mp3Runner, 0, sizeof(mp3TaskRunner_t));
 
-    mp3dec_init(&mp3Runner->mp3d);
-    mp3Runner->pcmRequest = sPcmRequest();
-    GOTO_IF(!mp3Runner->pcmRequest, fail);
-
-    osMessageQDef_t mqdef = {.queue_sz = 4, .item_sz = sizeof(unsigned short)};
-    mp3Runner->sysCmdQueue = osMessageCreate(&mqdef, NULL);
-
-    GOTO_IF(!mp3Runner->sysCmdQueue, fail);
-
-    mp3RunnerHandle = mp3Runner;
-
-    while (SYS_CMD_PAUSE_REPLAY != mp3Runner->sysCmd)
+    if (mp3Runner)
     {
-        xQueueReceive(mp3Runner->sysCmdQueue, &mp3Runner->sysCmd, (TickType_t)HAL_MAX_DELAY);
+        memset(mp3Runner, 0, sizeof(mp3TaskRunner_t));
+
+        mp3dec_init(&mp3Runner->mp3d);
+        mp3Runner->pcmRequest = sPcmRequest();
+        GOTO_IF(!mp3Runner->pcmRequest, fail);
+
+        osMessageQDef_t mqdef = {.queue_sz = 4, .item_sz = sizeof(unsigned short)};
+        
+        mp3Runner->sysCmdQueue = osMessageCreate(&mqdef, NULL);
+
+        GOTO_IF(!mp3Runner->sysCmdQueue, fail);
+
+        mp3RunnerHandle = mp3Runner;
+
+        while (SYS_CMD_PAUSE_REPLAY != mp3Runner->sysCmd)
+        {
+            xQueueReceive(mp3Runner->sysCmdQueue, &mp3Runner->sysCmd, (TickType_t)HAL_MAX_DELAY);
+        }
+
+        vLog("MP3 play", eLOG_LEVEL_INFO, xTaskGetTickCount());
+        mp3Runner->sysCmd = SYS_CMD_NONE;
     }
-
-    vLog("MP3 play", eLOG_LEVEL_INFO, xTaskGetTickCount());
-    mp3Runner->sysCmd = SYS_CMD_NONE;
-
     return mp3Runner;
 
 fail:

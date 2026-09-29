@@ -2,7 +2,7 @@
 #include <sPoint.h>
 #include <stddef.h>
 
-int iPointCheckSumX(sPos *psPoint, short pix)
+int32_t iPointCheckSumX(sPos *psPoint, short pix)
 {
     if (psPoint->sX + pix < (short)0)
     {
@@ -11,7 +11,7 @@ int iPointCheckSumX(sPos *psPoint, short pix)
     return 0;
 }
 
-int iPointCheckSumY(sPos *psPoint, short pix)
+int32_t iPointCheckSumY(sPos *psPoint, short pix)
 {
     if (psPoint->sY + pix < (short)0)
     {
@@ -20,7 +20,7 @@ int iPointCheckSumY(sPos *psPoint, short pix)
     return 0;
 }
 
-int iPointAdjustX(sPos *psPoint, short pix)
+int32_t iPointAdjustX(sPos *psPoint, short pix)
 {
     if (!iPointCheckSumX(psPoint, pix))
     {
@@ -30,7 +30,7 @@ int iPointAdjustX(sPos *psPoint, short pix)
     return -1;
 }
 
-int iPointAdjustY(sPos *psPoint, short pix)
+int32_t iPointAdjustY(sPos *psPoint, short pix)
 {
     if (!iPointCheckSumY(psPoint, pix))
     {
@@ -40,7 +40,7 @@ int iPointAdjustY(sPos *psPoint, short pix)
     return -1;
 }
 
-int iPointSetX(sPos *psPoint, short pix)
+int32_t iPointSetX(sPos *psPoint, short pix)
 {
     if (pix < (short)0)
     {
@@ -50,7 +50,7 @@ int iPointSetX(sPos *psPoint, short pix)
     return 0;
 }
 
-int iPointSetY(sPos *psPoint, short pix)
+int32_t iPointSetY(sPos *psPoint, short pix)
 {
     if (pix < (short)0)
     {

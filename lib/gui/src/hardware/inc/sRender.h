@@ -12,23 +12,23 @@ typedef struct sRender *psRender;
 
 psRender psRenderNew(const sArea *,
                      psRgbFrm,
-                     unsigned int);
+                     uint32_t);
 
-int iRenderChar(psRender, const char);
-int iRenderRectangle(psRender, const sArea *);
+int32_t iRenderChar(psRender, const char);
+int32_t iRenderRectangle(psRender, const sArea *);
 
-int iRenderEnlageFont(psRender);
-int iRenderShrinkFont(psRender);
+int32_t iRenderEnlageFont(psRender);
+int32_t iRenderShrinkFont(psRender);
 
-int iRenderSwapColor(psRender, const sArea *);
+int32_t iRenderSwapColor(psRender, const sArea *);
 
-int iRenderAcquirePixBuff(psRender, struct sBuf **);
-int iRenderSetArea(psRender, const sArea *);
+int32_t iRenderAcquirePixBuff(psRender, struct sBuf **);
+int32_t iRenderSetArea(psRender, const sArea *);
 
-int iRenderFillBuffer(struct sRender *, const sRgb *);
-int iRenderSetFColor(psRender, const sRgb *);
-int iRenderSetBColor(psRender, const sRgb *);
-int iRenderString(psRender, struct sString *);
+int32_t iRenderFillBuffer(struct sRender *, const sRgb *);
+int32_t iRenderSetFColor(psRender, const sRgb *);
+int32_t iRenderSetBColor(psRender, const sRgb *);
+int32_t iRenderString(psRender, struct sString *);
 
 void vRenderFree();
 

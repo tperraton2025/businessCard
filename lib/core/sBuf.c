@@ -1,15 +1,16 @@
 #include <gPort.h>
 #include <core_assert.h>
+#include <stdint.h>
 #include <string.h>
 
 typedef struct sBuf
 {
-    unsigned int uiSize;
-    unsigned int uiLoad;
-    unsigned char *pucData;
+    uint32_t uiSize;
+    uint32_t uiLoad;
+    uint8_t *pucData;
 } sBuf;
 
-struct sBuf *psBufNew(unsigned int size)
+struct sBuf *psBufNew(uint32_t size)
 {
     struct sBuf *ret = malloc(sizeof(struct sBuf));
     if (ret)
@@ -39,31 +40,31 @@ void vBufFree(struct sBuf *buf)
     free(buf);
 }
 
-unsigned int* uiBufSize(struct sBuf *buf)
+uint32_t* uiBufSize(struct sBuf *buf)
 {
     return &buf->uiSize;
 }
 
-unsigned int* uiBufLoad(struct sBuf *buf)
+uint32_t* uiBufLoad(struct sBuf *buf)
 {
     return &buf->uiLoad;
 }
 
-unsigned char *pucBufData(struct sBuf *buf)
+uint8_t *pucBufData(struct sBuf *buf)
 {
     return buf->pucData;
 }
 
 typedef struct sRingBuf
 {
-    unsigned int uiHead;
-    unsigned int uiTail;
-    unsigned int uiLen;
-    unsigned int uiCount;
+    uint32_t uiHead;
+    uint32_t uiTail;
+    uint32_t uiLen;
+    uint32_t uiCount;
     void **ppvData;
 } sRingBuf;
 
-struct sRingBuf *psRingBufNew(unsigned int len)
+struct sRingBuf *psRingBufNew(uint32_t len)
 {
     assert(len);
 
@@ -85,7 +86,7 @@ void vRingBufFree(struct sRingBuf *psRBuf)
     assert(psRBuf);
     assert(psRBuf->ppvData);
 
-    for (unsigned int ii = 0; ii < psRBuf->uiLen; ii++)
+    for (uint32_t ii = 0; ii < psRBuf->uiLen; ii++)
     {
         if (psRBuf->ppvData[ii])
         {
@@ -154,9 +155,9 @@ void *pvRingBufPopFirst(struct sRingBuf *psRBuf)
 
 void vRingBufForeach(struct sRingBuf *psRBuf, void(func)(void *))
 {
-    unsigned int index = psRBuf->uiTail;
+    uint32_t index = psRBuf->uiTail;
 
-    for (unsigned int ii = 0;
+    for (uint32_t ii = 0;
          ii < psRBuf->uiCount;
          ii++)
     {
@@ -165,7 +166,7 @@ void vRingBufForeach(struct sRingBuf *psRBuf, void(func)(void *))
     }
 }
 
-void *pvRingBufPeek(struct sRingBuf *psRBuf, unsigned int offset)
+void *pvRingBufPeek(struct sRingBuf *psRBuf, uint32_t offset)
 {
     return psRBuf->ppvData[(psRBuf->uiTail + offset) % psRBuf->uiLen];
 }

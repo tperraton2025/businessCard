@@ -7,16 +7,16 @@
 
 typedef struct sTerm *psTerm;
 
-typedef int (*iTerminalFunc)(psTerm);
-typedef int (*iTerminalFuncArg)(psTerm, void **, int);
+typedef int32_t (*iTerminalFunc)(psTerm);
+typedef int32_t (*iTerminalFuncArg)(psTerm, void **, int);
 
 void *psTermNew(struct sItem *psItem);
 void vTerminalfree(void *);
-int iTerminalPrintf(void *, const char *);
+int32_t iTerminalPrintf(void *, const char*);
 
-int iTermPrompt(void *);
+int32_t iTermPrompt(void *);
 
-int iTerminalWipe(void *);
-int iTerminalDraw(void *);
+int32_t iTerminalWipe(void *);
+int32_t iTerminalDraw(void *);
 
 #endif

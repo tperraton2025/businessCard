@@ -54,7 +54,7 @@ extern "C"
     unsigned short usWidth;
     unsigned short usHeight;
     unsigned short usSize;
-    const unsigned char *(*get)(const char chr);
+    const uint8_t *(*get)(const int8_t chr);
   } sFont;
 
   typedef const sFont *psFont;

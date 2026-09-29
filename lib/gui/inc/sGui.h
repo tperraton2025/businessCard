@@ -6,37 +6,37 @@
 
 #include <ansi.h>
 #include <fonts.h>
-#include <stdint.h> 
+#include <sArea.h>
 #include <sLcd.h>
 #include <sRender.h>
-#include <sArea.h>
+#include <stdint.h>
 
 typedef struct sGui *psGui;
 typedef struct sTerm *psTerminal;
 typedef struct sItem *psItem;
 
-typedef int (*drvInit)(void *, void *);
+typedef int32_t (*drvInit)(void *, void *);
 
 /**    GUI      */
 
-int iGuiInit(void *,
-             drvInit,
-             psRgbFrm,
-             cpsRgb,
-             cpsRgb,
-             const unsigned int);
+int32_t iGuiInit(void *,
+                 drvInit,
+                 psRgbFrm,
+                 cpsRgb,
+                 cpsRgb,
+                 const uint32_t);
 
-int iGuiPrintf(const char *const);
+int32_t iGuiPrintf(const char *const);
 
 /** Terminal    */
 
 void *iGuiTermOpen(void);
 
-int iItemsSplit(void);
-int iGuiSwitchItem(void *pvItem);
+int32_t iItemsSplit(void);
+int32_t iGuiSwitchItem(void *pvItem);
 
-int iGuiFill(cpsRgb cpsRgb);
-int iGuiTick(void);
+int32_t iGuiFill(cpsRgb cpsRgb);
+int32_t iGuiTick(void);
 
-int iGuiClearScreen(void);
+int32_t iGuiClearScreen(void);
 #endif

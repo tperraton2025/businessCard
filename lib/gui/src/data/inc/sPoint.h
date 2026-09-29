@@ -10,13 +10,13 @@ typedef struct
 
 sPos sPointNew(short x, short y);
 
-int iPointAdjustX(sPos *point, short pix);
-int iPointAdjustY(sPos *point, short pix);
+int32_t iPointAdjustX(sPos *point, short pix);
+int32_t iPointAdjustY(sPos *point, short pix);
 
-int iPointCheckSumX(sPos *point, short pix);
-int iPointCheckSumY(sPos *point, short pix);
+int32_t iPointCheckSumX(sPos *point, short pix);
+int32_t iPointCheckSumY(sPos *point, short pix);
 
-int iPointSetX(sPos *point, short pix);
-int iPointSetY(sPos *point, short pix);
+int32_t iPointSetX(sPos *point, short pix);
+int32_t iPointSetY(sPos *point, short pix);
 
 #endif

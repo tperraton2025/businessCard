@@ -1,10 +1,11 @@
 
-
+#include <stdint.h>
+#include <stddef.h>
 #include <sString.h>
 #include <string.h>
 
-#include <gPort.h>
 #include <core_util.h>
+#include <gPort.h>
 #include <sRgb.h>
 
 #define MAX_STRING_LEN (1024U - 1U)
@@ -12,14 +13,14 @@
 typedef struct sString
 {
     char *str;
-    unsigned int len;
-    unsigned int bufSize;
+    uint32_t len;
+    uint32_t bufSize;
 } sString;
 
-psString psStringNew(const char *const str, unsigned int uiLen)
+psString psStringNew(const char *const str, uint32_t uiLen)
 {
 
-    unsigned int strLen = uiLen ? uiLen : strnlen(str, MAX_STRING_LEN);
+    uint32_t strLen = uiLen ? uiLen : strnlen(str, MAX_STRING_LEN);
 
     if (!strLen)
         return NULL;
@@ -53,18 +54,18 @@ void sStringFree(struct sString *str)
     free(str);
 }
 
-unsigned int uiStringLen(const struct sString *const str)
+uint32_t uiStringLen(const struct sString *const str)
 {
     if (str)
     {
         return str->len;
     }
-    return (unsigned int)0U;
+    return (uint32_t)0U;
 }
 
-unsigned int uiStringMaxLen(void)
+uint32_t uiStringMaxLen(void)
 {
-    return (unsigned int)MAX_STRING_LEN;
+    return (uint32_t)MAX_STRING_LEN;
 }
 
 const char *sStringData(const struct sString *const str)
@@ -72,7 +73,7 @@ const char *sStringData(const struct sString *const str)
     return str->str;
 }
 
-int iStringAppendChar(struct sString *str, const char chr)
+int32_t iStringAppendChar(struct sString *str, const char chr)
 {
     if (str->bufSize <= str->len + 1)
     {
@@ -85,7 +86,7 @@ int iStringAppendChar(struct sString *str, const char chr)
     return 0;
 }
 
-int iStringClear(struct sString *str)
+int32_t iStringClear(struct sString *str)
 {
     str->str[0] = '\0';
     str->len = 0;
@@ -93,12 +94,12 @@ int iStringClear(struct sString *str)
     return 0;
 }
 
-int iStringAppend(struct sString *psString, const char *const str)
+int32_t iStringAppend(struct sString *psString, const char *const str)
 {
     if (str && psString)
     {
         strncpy(psString->str + psString->len,
-                str,
+                (const char *)str,
                 psString->bufSize - psString->len);
 
         psString->len = strnlen(psString->str, psString->bufSize);

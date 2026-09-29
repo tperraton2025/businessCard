@@ -1,13 +1,13 @@
 #include <sTime.h>
+#include <stdint.h>
 #include <stdio.h>
 
-
-unsigned int uiTimeStampLen(void)
+uint32_t uiTimeStampLen(void)
 {
     return sizeof(TIME_STAM_DEF);
 }
 
-unsigned int uiTimeStamp(sTime *psTime, char *str)
+uint32_t uiTimeStamp(sTime *psTime, char *str)
 {
     return snprintf(str,
                     uiTimeStampLen(),
@@ -18,17 +18,17 @@ unsigned int uiTimeStamp(sTime *psTime, char *str)
                     psTime->SubSeconds);
 }
 
-unsigned int uiDateStampLen(void)
+uint32_t uiDateStampLen(void)
 {
     return sizeof(DATE_STAM_DEF);
 }
 
-unsigned int uiDateStamp(sDate *psDate, char *str)
+uint32_t uiDateStamp(sDate *psDate, char *str)
 {
     return snprintf(str,
-                   uiDateStampLen(),
-                   DATE_STAM_FMT,
-                   psDate->Year,
-                   psDate->Month,
-                   psDate->Date);
+                    uiDateStampLen(),
+                    DATE_STAM_FMT,
+                    psDate->Year,
+                    psDate->Month,
+                    psDate->Date);
 }

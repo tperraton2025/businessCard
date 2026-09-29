@@ -2,8 +2,7 @@
 
 void assert_failed(uint8_t *file, uint32_t line);
 
-
-void coreAssert(int expr, char *file, unsigned int line)
+void coreAssert(int expr,char *file, uint32_t line)
 {
     /*
     iGuiClearScreen();

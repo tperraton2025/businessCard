@@ -1,6 +1,6 @@
+#include <core_assert.h>
 #include <gPort.h>
 #include <runtime.h>
-#include <core_assert.h>
 #include <sArea.h>
 #include <sGui.h>
 #include <sItem.h>
@@ -15,8 +15,8 @@
 #include <string.h>
 
 #include <ansi.h>
-#include <fonts.h>
 #include <core_util.h>
+#include <fonts.h>
 
 typedef struct
 {
@@ -58,30 +58,30 @@ static sAnsiColor ansiColors[] = {{.color = &blk, .str = ANSI_TMOD_BLACK},
 
 /** private GUI api */
 
-static unsigned int iTerminalParseString(psTerm psTerm, const char *chr);
-static unsigned int iTerminalParseAnsiTextMode(psTerm psTerm, const char *chr);
-static unsigned int iTerminalParseAnsi(psTerm psTerm, const char *chr);
+static uint32_t iTerminalParseString(psTerm psTerm, const char *chr);
+static uint32_t iTerminalParseAnsiTextMode(psTerm psTerm, const char *chr);
+static uint32_t iTerminalParseAnsi(psTerm psTerm, const char *chr);
 
-static int iTerminalResetCursor(psTerm psTerm);
-static int iTerminalWipeText(psTerm psTerm);
-static int iTerminalMoveCursor(psTerm psTerm, short line, short coln);
-static int iTerminalDrawString(psTerm psTerm, struct sString *psString);
+static int32_t iTerminalResetCursor(psTerm psTerm);
+static int32_t iTerminalWipeText(psTerm psTerm);
+static int32_t iTerminalMoveCursor(psTerm psTerm, short line, short coln);
+static int32_t iTerminalDrawString(psTerm psTerm, struct sString *psString);
 static void vTerminalPomptLastLines(psTerm psTerm);
 
 sArea iAreaTerminalGetStringArea(psTerm psTerm);
 sArea sAreaTerminalGetTextArea(psTerm psTerm);
 
-static int iTerminalPrompt(psTerm psTerm,
-                           const struct sString *const psStr)
+static int32_t iTerminalPrompt(psTerm psTerm,
+                               const struct sString *const psStr)
 {
-    int ret = 0;
+    int32_t ret = 0;
 
     if (!psStr)
         return -1;
 
-    unsigned short usCharOffset = 0U;
+    uint16_t usCharOffset = 0U;
 
-    unsigned int len = uiStringLen(psStr);
+    uint32_t len = uiStringLen(psStr);
 
     for (; usCharOffset < len;)
     {
@@ -92,7 +92,7 @@ static int iTerminalPrompt(psTerm psTerm,
 
 /** private functions */
 
-static int iTerminalResetCursor(psTerm psTerm)
+static int32_t iTerminalResetCursor(psTerm psTerm)
 {
     psTerm->sCursor.sLine = 1;
     psTerm->sCursor.sColn = 1;
@@ -100,9 +100,9 @@ static int iTerminalResetCursor(psTerm psTerm)
     return 0;
 }
 
-static int iTerminalWipeText(psTerm psTerm)
+static int32_t iTerminalWipeText(psTerm psTerm)
 {
-    int ret = 0;
+    int32_t ret = 0;
 
     sArea sAreaWipe = sAreaTerminalGetTextArea(psTerm);
 
@@ -117,14 +117,14 @@ static void vTerminalPomptLastLines(psTerm psTerm)
 
     iTerminalResetCursor(psTerm);
 
-    unsigned int strcnt = iRingBufItemsCount(psTerm->strings);
-    unsigned int maxLns = psTerm->focus.end.sY;
-    unsigned int frstLine = (strcnt > maxLns ? strcnt - maxLns : 0);
+    uint32_t strcnt = iRingBufItemsCount(psTerm->strings);
+    uint32_t maxLns = psTerm->focus.end.sY;
+    uint32_t frstLine = (strcnt > maxLns ? strcnt - maxLns : 0);
 
     if (strcnt)
     {
         psString str = NULL;
-        for (unsigned int ii = frstLine;
+        for (uint32_t ii = frstLine;
              ii < strcnt;
              ii++)
         {
@@ -190,7 +190,7 @@ sArea sAreaTerminalGetTextArea(psTerm psTerm)
     return sAreaForText;
 }
 
-static int iTerminalMoveCursor(psTerm psTerm, short line, short coln)
+static int32_t iTerminalMoveCursor(psTerm psTerm, short line, short coln)
 {
     if ((line < (short)0) || (coln < (short)0))
     {
@@ -203,13 +203,13 @@ static int iTerminalMoveCursor(psTerm psTerm, short line, short coln)
     return 0;
 }
 
-static unsigned int iTerminalParseAnsiTextMode(psTerm psTerm, const char *chr)
+static uint32_t iTerminalParseAnsiTextMode(psTerm psTerm, const char *chr)
 {
-    for (unsigned int ii = 0;
+    for (uint32_t ii = 0;
          ii < sizeof(ansiColors) / sizeof(ansiColors[0]);
          ii++)
     {
-        unsigned int len = strlen(ansiColors[ii].str);
+        uint32_t len = strlen(ansiColors[ii].str);
         if (!strncmp(ansiColors[ii].str, chr, len))
         {
             psTerm->cpsRgbFrnt = ansiColors[ii].color;
@@ -219,16 +219,16 @@ static unsigned int iTerminalParseAnsiTextMode(psTerm psTerm, const char *chr)
     return 0;
 }
 
-static unsigned int iTerminalParseAnsi(psTerm psTerm, const char *chr)
+static uint32_t iTerminalParseAnsi(psTerm psTerm, const char *chr)
 {
-    unsigned int mode;
-    unsigned int color;
-    if (2 == sscanf(chr, ANSI_TMOD_FMT, &mode, &color))
+    uint32_t mode;
+    uint32_t color;
+    if (2 == sscanf((const char *)chr, ANSI_TMOD_FMT, &mode, &color))
     {
         return iTerminalParseAnsiTextMode(psTerm, chr);
     }
 
-    if (1 == sscanf(chr, ERASE_FMT, &mode))
+    if (1 == sscanf((const char *)chr, ERASE_FMT, &mode))
     {
         iTerminalWipeText(psTerm);
         void *string = NULL;
@@ -243,13 +243,13 @@ static unsigned int iTerminalParseAnsi(psTerm psTerm, const char *chr)
             }
         } while (string);
 
-        return (unsigned int)(strchr(chr, 'J') + 1 - chr);
+        return (uint32_t)(strchr(chr, 'J') + 1U - chr);
     }
 
     return 1;
 }
 
-int iTerminalDrawString(psTerm psTerm, struct sString *psString)
+int32_t iTerminalDrawString(psTerm psTerm, struct sString *psString)
 {
     sArea sAreaChar = iTerminalGetStringArea(psTerm);
 
@@ -259,7 +259,7 @@ int iTerminalDrawString(psTerm psTerm, struct sString *psString)
     return iItemDrawString(&psTerm->sItem, &sAreaChar, psString);
 }
 
-unsigned int iTerminalFlush(psTerm psTerm)
+uint32_t iTerminalFlush(psTerm psTerm)
 {
     iTerminalDrawString(psTerm, psTerm->sString);
     iTerminalMoveCursor(psTerm,
@@ -269,7 +269,7 @@ unsigned int iTerminalFlush(psTerm psTerm)
     return 0;
 }
 
-unsigned int iTerminalParseString(psTerm psTerm, const char *chr)
+uint32_t iTerminalParseString(psTerm psTerm, const char *chr)
 {
     switch (*chr)
     {
@@ -301,7 +301,7 @@ unsigned int iTerminalParseString(psTerm psTerm, const char *chr)
     }
 }
 
-int iTerminalPrintf(void *pvItm, const char *const str)
+int32_t iTerminalPrintf(void *pvItm, const char *const str)
 {
     psTerm psTerm = (psTerminal)pvItm;
     assert(eGUI_ITEM_TERM == psTerm->sItem.type);
@@ -318,7 +318,7 @@ int iTerminalPrintf(void *pvItm, const char *const str)
     return 0;
 }
 
-int iTerminalDraw(void *pvItm)
+int32_t iTerminalDraw(void *pvItm)
 {
     psTerm psTerm = (psTerminal)pvItm;
 

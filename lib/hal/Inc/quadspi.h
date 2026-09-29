@@ -43,23 +43,23 @@ extern "C"
     void MX_QSPI_MspDeInit(void);
 
     /* USER CODE BEGIN Prototypes */
-    int MX_QSPI_SetupRawBytes(unsigned int uiNbData);
+    int MX_QSPI_SetupRawBytes(uint32_t uiNbData);
 
-    int MX_QSPI_1LSetup(unsigned int uiCommand,
-                        unsigned int uiAddress,
-                        unsigned int uiAdrMode,
-                        unsigned int uiNbData);
-    int MX_QSPI_4LSetup(unsigned int uiCommand,
-                        unsigned int uiAddress,
-                        unsigned int uiNbData);
+    int MX_QSPI_1LSetup(uint32_t uiCommand,
+                        uint32_t uiAddress,
+                        uint32_t uiAdrMode,
+                        uint32_t uiNbData);
+    int MX_QSPI_4LSetup(uint32_t uiCommand,
+                        uint32_t uiAddress,
+                        uint32_t uiNbData);
 
-    int MX_QSPI_Receive(unsigned char *pucData);
-    int MX_QSPI_Transmit(unsigned char *pucData);
+    int MX_QSPI_Receive(uint8_t *pucData);
+    int MX_QSPI_Transmit(uint8_t *pucData);
 
-    int MX_QSPI_Receive_DMA(unsigned int address,
-                            unsigned char *pucData);
-    int MX_QSPI_Transmit_DMA(unsigned int address,
-                             unsigned char *pucData);
+    int MX_QSPI_Receive_DMA(uint32_t address,
+                            uint8_t *pucData);
+    int MX_QSPI_Transmit_DMA(uint32_t address,
+                             uint8_t *pucData);
 
     void HD_QSPI_TxCpltCallBack(void);
     void HD_QSPI_RxCpltCallBack(void);

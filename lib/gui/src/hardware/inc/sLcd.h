@@ -9,20 +9,20 @@
 
 
 typedef struct sLcd *psLcd;
-typedef int (*drvInit)(void *, void *);
+typedef int32_t (*drvInit)(void *, void *);
 
 /** Lcd management */
 psLcd psLcdNew(drvInit init, void *driver, psRgbFrm frmt);
 
-int iLcdScroll(psLcd, short);
-int iLcdSetArea(psLcd, const sArea *const);
-int iLcdResetArea(psLcd);
+int32_t iLcdScroll(psLcd, short);
+int32_t iLcdSetArea(psLcd, const sArea *const);
+int32_t iLcdResetArea(psLcd);
 
-int iLcdGetArea(psLcd, sArea *);
-int iLcdGetFullArea(psLcd, sArea *);
+int32_t iLcdGetArea(psLcd, sArea *);
+int32_t iLcdGetFullArea(psLcd, sArea *);
 
-unsigned int uiRemainingBytes(psLcd);
+uint32_t uiRemainingBytes(psLcd);
 
-int iLcdUpload(psLcd, psBuf, const eGuiEnum);
+int32_t iLcdUpload(psLcd, psBuf, const eGuiEnum);
 
 #endif

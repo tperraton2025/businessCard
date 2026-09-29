@@ -10,7 +10,7 @@
 
 typedef struct sSt7789p3
 {
-    unsigned char madctl;
+    uint8_t madctl;
     short xoff;
     short yoff;
 
@@ -26,34 +26,34 @@ typedef struct sSt7789p3
 struct sSt7789p3 st7789p3;
 void *psSt7789p3 = &st7789p3;
 
-static int iSt7789SetArea(void *pvDrv, const sArea *const area);
+static int32_t iSt7789SetArea(void *pvDrv, const sArea *const area);
 
 void iSt7789_cmd(const ST7789P3_cmd cmd)
 {
     spi_cmd();
-    unsigned char data = cmd;
+    uint8_t data = cmd;
     serial_transmit(&data, 1U);
 }
 
-void iSt7789_data(const unsigned char *data, const unsigned int size)
+void iSt7789_data(const uint8_t *data, const uint32_t size)
 {
     spi_data();
     serial_transmit(data, size);
 }
 
-static int iSt7789On(void *pvDrv)
+static int32_t iSt7789On(void *pvDrv)
 {
     iSt7789_cmd(st77xx_dispon);
     return 0;
 }
 
-static int iSt7789Off(void *pvDrv)
+static int32_t iSt7789Off(void *pvDrv)
 {
     iSt7789_cmd(st77xx_dispoff);
     return 0;
 }
 
-static int iSt7789Rotate(void *pvDrv, const eGuiEnum angle)
+static int32_t iSt7789Rotate(void *pvDrv, const eGuiEnum angle)
 {
     struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
 
@@ -81,8 +81,8 @@ static int iSt7789Rotate(void *pvDrv, const eGuiEnum angle)
     return 0;
 }
 
-static int iSt7789Upload(const unsigned char *const data,
-                         unsigned int bufSize)
+static int32_t iSt7789Upload(const uint8_t *const data,
+                         uint32_t bufSize)
 {
     if (!data | (bufSize > UINT16_MAX))
     {
@@ -95,8 +95,8 @@ static int iSt7789Upload(const unsigned char *const data,
     return 0;
 }
 
-static int iSt7789UploadCont(const unsigned char *const data,
-                             unsigned int bufSize)
+static int32_t iSt7789UploadCont(const uint8_t *const data,
+                             uint32_t bufSize)
 {
     if (!data | (bufSize > UINT16_MAX))
     {
@@ -110,15 +110,15 @@ static int iSt7789UploadCont(const unsigned char *const data,
 }
 
 // TODO: add st7789 hal managements
-static int iSt7789Dimm(void *pvDrv, const unsigned char width)
+static int32_t iSt7789Dimm(void *pvDrv, const uint8_t width)
 {
     stop_pwm();
-    int ret = set_pwm(width * 10);
+    int32_t ret = set_pwm(width * 10);
     start_pwm();
     return ret;
 }
 
-static int iSt7789SetArea(void *pvDrv, const sArea *const area)
+static int32_t iSt7789SetArea(void *pvDrv, const sArea *const area)
 {
     struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
 
@@ -130,20 +130,20 @@ static int iSt7789SetArea(void *pvDrv, const sArea *const area)
         return -1;
     }
 
-    unsigned char windowLims[4] = {0};
+    uint8_t windowLims[4] = {0};
 
-    windowLims[0] = (unsigned char)((area->start.sX + driver->xoff) >> 8);
-    windowLims[1] = (unsigned char)(area->start.sX + driver->xoff);
-    windowLims[2] = (unsigned char)((area->end.sX + driver->xoff - 1) >> 8);
-    windowLims[3] = (unsigned char)(area->end.sX + driver->xoff - 1);
+    windowLims[0] = (uint8_t)((area->start.sX + driver->xoff) >> 8);
+    windowLims[1] = (uint8_t)(area->start.sX + driver->xoff);
+    windowLims[2] = (uint8_t)((area->end.sX + driver->xoff - 1) >> 8);
+    windowLims[3] = (uint8_t)(area->end.sX + driver->xoff - 1);
 
     iSt7789_cmd(st77xx_caset);
     iSt7789_data(windowLims, ARRAY_DIM(windowLims));
 
-    windowLims[0] = (unsigned char)((area->start.sY + driver->yoff) >> 8);
-    windowLims[1] = (unsigned char)(area->start.sY + driver->yoff);
-    windowLims[2] = (unsigned char)((area->end.sY + driver->yoff - 1) >> 8);
-    windowLims[3] = (unsigned char)(area->end.sY + driver->yoff - 1);
+    windowLims[0] = (uint8_t)((area->start.sY + driver->yoff) >> 8);
+    windowLims[1] = (uint8_t)(area->start.sY + driver->yoff);
+    windowLims[2] = (uint8_t)((area->end.sY + driver->yoff - 1) >> 8);
+    windowLims[3] = (uint8_t)(area->end.sY + driver->yoff - 1);
 
     iSt7789_cmd(st77xx_raset);
     iSt7789_data(windowLims, ARRAY_DIM(windowLims));
@@ -170,17 +170,17 @@ static sArea sAreaSt7789GetFull(void *pvDrv)
     return ret;
 }
 
-static int iSt7789ResetArea(void *pvDrv)
+static int32_t iSt7789ResetArea(void *pvDrv)
 {
     struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
     return iSt7789SetArea(driver, &driver->fullArea);
 }
 
-int iSt7789SetScroll(void *pvDrv, short scr)
+int32_t iSt7789SetScroll(void *pvDrv, short scr)
 {
     struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
 
-    unsigned char data[] = {driver->bfa >> 8, driver->bfa & 0xff,
+    uint8_t data[] = {driver->bfa >> 8, driver->bfa & 0xff,
                             driver->vsa >> 8, driver->vsa & 0xff,
                             driver->tfa >> 8, driver->tfa & 0xff};
 
@@ -210,9 +210,9 @@ ST7789P3_colorMode_t iSt7789GetPixFmt(const eGuiEnum fmt)
     }
 }
 
-static int iSt7789SetPixFmt(const eGuiEnum fmt)
+static int32_t iSt7789SetPixFmt(const eGuiEnum fmt)
 {
-    const unsigned char data = iSt7789GetPixFmt(fmt);
+    const uint8_t data = iSt7789GetPixFmt(fmt);
     if (!data)
         return -1;
     iSt7789_cmd(st77xx_colmod);
@@ -220,7 +220,7 @@ static int iSt7789SetPixFmt(const eGuiEnum fmt)
     return 0;
 }
 
-int iSt7789p3Init(void *pvDrv, void *pvFuncs)
+int32_t iSt7789p3Init(void *pvDrv, void *pvFuncs)
 {
     struct sLcdm *funcs = (struct sLcdm *)pvFuncs;
     struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
@@ -269,7 +269,7 @@ int iSt7789p3Init(void *pvDrv, void *pvFuncs)
     iSt7789_cmd(st77xx_slpout);  // Out of sleep mode, no arguments, delay >120ms
     iSt7789_cmd(st77xx_invoff);  // Set invert color mode off
 
-    int ret = 0;
+    int32_t ret = 0;
 
     ret = funcs->rotate(pvDrv, eLCD_angle__90_DEG);
 

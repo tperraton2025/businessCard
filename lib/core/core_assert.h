@@ -1,8 +1,10 @@
 #ifndef CORE_ASSERT_H
 #define CORE_ASSERT_H
 
-#define assert(expr) coreAssert((int)(expr), __FILE__, __LINE__)
+#include <stdint.h>
 
-void coreAssert(int expr, char *file, unsigned int line);
+#define assert(expr) coreAssert((int32_t)(expr), __FILE__, __LINE__)
+
+void coreAssert(int32_t expr, char *file, uint32_t line);
 
 #endif

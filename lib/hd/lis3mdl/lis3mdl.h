@@ -2,7 +2,7 @@
 #define LIS3MDL_H
 
 #define LIS3MDL_I2C_ADDR (0b0011001 << 1)
-#define LIS3MDL_DEV_ID ((unsigned char)0b00110011)
+#define LIS3MDL_DEV_ID ((uint8_t)0b00110011)
 
 /** Read-only registers */
 #define LIS3MDL_REG_STATUS_AUX (0x07)

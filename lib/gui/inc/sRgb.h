@@ -6,15 +6,15 @@
 
 typedef struct
 {
-    char red;
-    char grn;
-    char blu;
+   int8_t red;
+   int8_t grn;
+   int8_t blu;
 } sRgb;
 
 typedef sRgb *psRgb;
 typedef const sRgb *const cpsRgb;
 
-int rgbColorShift(sRgb *const, sRgb *const);
+int32_t rgbColorShift(sRgb *const, sRgb *const);
 void rgbColorFlash(sRgb *const, sRgb *const);
 
 extern const sRgb blk;
@@ -28,13 +28,13 @@ extern const sRgb cya;
 typedef struct
 {
     eGuiEnum format;
-    unsigned int (*encode)(cpsRgb,
-                           unsigned char *,
-                           unsigned int off);
-    unsigned int (*decode)(psRgb,
-                           unsigned char *,
-                           unsigned int off);
-    unsigned int uiBppx;
+    uint32_t (*encode)(cpsRgb,
+                           uint8_t *,
+                           uint32_t off);
+    uint32_t (*decode)(psRgb,
+                           uint8_t *,
+                           uint32_t off);
+    uint32_t uiBppx;
 } sRgbFrm;
 
 typedef const sRgbFrm *psRgbFrm;
@@ -43,7 +43,7 @@ extern psRgbFrm rgb_18bits_formatter_h;
 extern psRgbFrm rgb_16bits_formatter_h;
 extern psRgbFrm rgb_12bits_formatter_h;
 
-unsigned int uiAreaSizeInBytes(const short cols,
+uint32_t uiAreaSizeInBytes(const short cols,
                                const short rows,
                                eGuiEnum fmt); 
 

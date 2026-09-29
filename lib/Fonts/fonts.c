@@ -7,7 +7,7 @@ extern const sFont sFont16;
 extern const sFont sFont12;
 extern const sFont sFont8;
 
-static unsigned char ucFontIndex = 0U;
+static uint8_t ucFontIndex = 0U;
 
 static const psFont ppsFonts[] = {
     &sFont8,

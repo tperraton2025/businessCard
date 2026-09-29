@@ -45,7 +45,7 @@
 //  Font data for Courier New 10pt
 //
 
-const unsigned char Font10_Table[] =
+const uint8_t Font10_Table[] =
 	{
 		// @0 ' ' (8 pixels wide)
 		0b00000000, //
@@ -1378,7 +1378,7 @@ const unsigned char Font10_Table[] =
 		0b00000000, //
 };
 
-static const unsigned char *get10fontCharTable(const char chr)
+static const uint8_t *get10fontCharTable(const int8_t chr)
 {
 	const unsigned short lookupOffSet = (chr - ' ');
 	if (lookupOffSet > ('~' - ' '))

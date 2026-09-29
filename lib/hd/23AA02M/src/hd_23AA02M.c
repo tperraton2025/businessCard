@@ -12,7 +12,7 @@ typedef struct extRamManager
     extRamPage_t *ramPages;
 
     unsigned int cacheStartAddress;
-    unsigned char cache[EXTRAM_23AA02M_PAGE_SIZE];
+    uint8_t cache[EXTRAM_23AA02M_PAGE_SIZE];
 } extRamManager_t;
 
 int qspiExtRamInit(void)

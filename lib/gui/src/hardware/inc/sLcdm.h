@@ -2,21 +2,22 @@
 #define S_LCD_METHODS_H
 
 #include <sArea.h>
+#include <stdint.h>
 
 
-typedef int (*drvEnable)(void *);
-typedef int (*drvDisabl)(void *);
-typedef int (*drvDimmer)(void *, const unsigned char);
-typedef int (*drvRotate)(void *, const eGuiEnum);
+typedef int32_t (*drvEnable)(void *);
+typedef int32_t (*drvDisabl)(void *);
+typedef int32_t (*drvDimmer)(void *, const uint8_t);
+typedef int32_t (*drvRotate)(void *, const eGuiEnum);
 
-typedef int (*drvRstAra)(void *);
-typedef int (*drvVsmode)(void *, short);
-typedef int (*drvColMod)(const eGuiEnum);
+typedef int32_t (*drvRstAra)(void *);
+typedef int32_t (*drvVsmode)(void *, short);
+typedef int32_t (*drvColMod)(const eGuiEnum);
 
-typedef int (*drvSetAra)(void *, const sArea *const);
-typedef int (*drvRstAra)(void *);
-typedef int (*drvUpload)(const unsigned char *const,
-                         unsigned int bufSize);
+typedef int32_t (*drvSetAra)(void *, const sArea *const);
+typedef int32_t (*drvRstAra)(void *);
+typedef int32_t (*drvUpload)(const uint8_t *const,
+                         uint32_t bufSize);
 
 typedef sArea (*drvGetAra)(void *);
 
@@ -38,6 +39,6 @@ struct sLcdm
     drvUpload uploadCont;
 };
 
-typedef int (*pfLcdDrvInit)(void *, void *);
+typedef int32_t (*pfLcdDrvInit)(void *, void *);
 
 #endif

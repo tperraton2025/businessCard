@@ -19,15 +19,15 @@ typedef struct sItem
 
 eGuiEnum eGuiEnumGet(void *pvItem);
 
-int iItemFillArea(sItem *, const sArea *, cpsRgb);
-int iItemDrawString(sItem *, sArea *, struct sString *);
+int32_t iItemFillArea(sItem *, const sArea *, cpsRgb);
+int32_t iItemDrawString(sItem *, sArea *, struct sString *);
 
-int iItemMove(sItem *, short, short);
-int iItemResize(sItem *, sPos size);
-int iItemSetWindow(sItem *, sArea* psArea);
-int iItemGetWindow(sItem *pvItm, sArea* psArea);
-int iAreasSanityCheck(const sArea *const psArea);
+int32_t iItemMove(sItem *, short, short);
+int32_t iItemResize(sItem *, sPos size);
+int32_t iItemSetWindow(sItem *, sArea* psArea);
+int32_t iItemGetWindow(sItem *pvItm, sArea* psArea);
+int32_t iAreasSanityCheck(const sArea *const psArea);
 
-int iItemDrawWindow(sItem *, short, const sRgb *, const sRgb *);
+int32_t iItemDrawWindow(sItem *, short, const sRgb *, const sRgb *);
 
 #endif

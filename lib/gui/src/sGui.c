@@ -11,6 +11,7 @@
 #include <stdint.h>
 
 #include <core_util.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -21,7 +22,7 @@ typedef struct sGui
     sItem sItem;
 
     void *items[MAX_ITEMS];
-    unsigned short top;
+    uint16_t top;
 
     const sRgb *sRgbF;
     const sRgb *sRgbB;
@@ -30,10 +31,10 @@ typedef struct sGui
 
 static sGui gui;
 
-typedef int (*pfiItemFunc)(void *);
+typedef int32_t (*pfiItemFunc)(void *);
 
 void vTerminalFree(psTerm psTbx);
-int vGuiItemDraw(void *item);
+int32_t vGuiItemDraw(void *item);
 
 static pfiItemFunc apfiItemDraw[eGUI_ITEM_LAST] = {iTerminalDraw,
                                                    NULL,
@@ -54,7 +55,7 @@ eGuiEnum eGuiEnumGet(void *pvItem)
 
 void *psItemGetFirst(eGuiEnum eGuiEnum)
 {
-    for (unsigned int ii = gui.top;
+    for (uint32_t ii = gui.top;
          ii >= 0U && ii <= gui.top;
          ii--)
     {
@@ -70,7 +71,7 @@ void *psItemGetFirst(eGuiEnum eGuiEnum)
 
 static psTerm psItemPush(void *pvItem)
 {
-    for (unsigned int ii = 0; ii < MAX_ITEMS; ii++)
+    for (uint32_t ii = 0; ii < MAX_ITEMS; ii++)
     {
         if (!gui.items[ii])
         {
@@ -84,7 +85,7 @@ static psTerm psItemPush(void *pvItem)
 
 static void vItemPop(psTerm term)
 {
-    for (unsigned int ii = 0; ii < MAX_ITEMS; ii++)
+    for (uint32_t ii = 0; ii < MAX_ITEMS; ii++)
     {
         if (ii != gui.top)
             if (term == gui.items[ii])
@@ -100,9 +101,9 @@ static void vItemPop(psTerm term)
     }
 }
 
-static void vGuiItemForeach(int (*func)(void *))
+static void vGuiItemForeach(int32_t (*func)(void *))
 {
-    for (unsigned int ii = 0; ii < MAX_ITEMS; ii++)
+    for (uint32_t ii = 0; ii < MAX_ITEMS; ii++)
     {
         if (gui.items[ii])
         {
@@ -115,11 +116,11 @@ static void vGuiItemForeach(int (*func)(void *))
     }
 }
 
-int iGuiSwitchItem(void *pvItem)
+int32_t iGuiSwitchItem(void *pvItem)
 {
     if (gui.items[gui.top] != pvItem)
     {
-        for (unsigned int ii = 0; ii <= gui.top; ii++)
+        for (uint32_t ii = 0; ii <= gui.top; ii++)
         {
             if (gui.items[ii] == pvItem)
             {
@@ -134,7 +135,7 @@ int iGuiSwitchItem(void *pvItem)
     return -1;
 }
 
-int iGuiPrintf(const char *const str)
+int32_t iGuiPrintf(const char *const str)
 {
     psTerm term = psItemGetFirst(eGUI_ITEM_TERM);
     if (term)
@@ -166,7 +167,7 @@ void *iGuiTermOpen(void)
     return (void *)term;
 }
 
-int vGuiItemDraw(void *item)
+int32_t vGuiItemDraw(void *item)
 {
     if (apfiItemDraw[((*(eGuiEnum *)item))])
     {
@@ -175,7 +176,7 @@ int vGuiItemDraw(void *item)
     return -1;
 }
 
-int vGuiItemWipe(void *item)
+int32_t vGuiItemWipe(void *item)
 {
     apfiItemWipe[(*(eGuiEnum *)item)](item);
     vItemPop(item);
@@ -184,16 +185,16 @@ int vGuiItemWipe(void *item)
     return 0;
 }
 
-int iItemsSplit(void)
+int32_t iItemsSplit(void)
 {
     if (gui.top > 0)
     {
         sArea dispArea;
         iLcdGetFullArea(gui.sItem.psLcd, &dispArea);
 
-        unsigned int spaceing = dispArea.end.sX / (gui.top + 1);
+        uint32_t spaceing = dispArea.end.sX / (gui.top + 1);
 
-        for (unsigned int ii = 0; ii <= gui.top; ii++)
+        for (uint32_t ii = 0; ii <= gui.top; ii++)
         {
             iItemResize(gui.items[ii],
                         sPointNew(sAreaWidth(&dispArea) / (short)(gui.top + 1),
@@ -208,12 +209,12 @@ int iItemsSplit(void)
     return 0;
 }
 
-int iGuiInit(void *driver,
-             pfLcdDrvInit init,
-             psRgbFrm formatter,
-             cpsRgb bColor,
-             cpsRgb fColor,
-             const unsigned int maxBufSize)
+int32_t iGuiInit(void *driver,
+                 pfLcdDrvInit init,
+                 psRgbFrm formatter,
+                 cpsRgb bColor,
+                 cpsRgb fColor,
+                 const uint32_t maxBufSize)
 {
     if (!driver ||
         !init ||
@@ -251,33 +252,33 @@ int iGuiInit(void *driver,
     return 0;
 }
 
-int iGuiFill(cpsRgb cpsRgb)
+int32_t iGuiFill(cpsRgb cpsRgb)
 {
     assert(cpsRgb);
     return 0;
 }
 
-int iGuiClearScreen(void)
+int32_t iGuiClearScreen(void)
 {
     sArea sAreaFullDisp;
     iLcdGetFullArea(gui.sItem.psLcd, &sAreaFullDisp);
-    assert(!iItemFillArea(&gui.sItem, &sAreaFullDisp, gui.sRgbB)); 
+    assert(!iItemFillArea(&gui.sItem, &sAreaFullDisp, gui.sRgbB));
     return 0;
 }
 
-int iItemDrawImge(void *item)
+int32_t iItemDrawImge(void *item)
 {
     (void)item;
     return 0;
 }
 
-int iItemDrawClck(void *item)
+int32_t iItemDrawClck(void *item)
 {
     (void)item;
     return 0;
 }
 
-int iGuiTick(void)
+int32_t iGuiTick(void)
 {
     psClk clock = (psClk)psItemGetFirst(eGUI_ITEM_CLCK);
     if (clock)
@@ -302,7 +303,7 @@ void assert_failed(uint8_t *file, uint32_t line)
     }
 }
 
-void guiAssert(int expr, char *file, unsigned int line)
+void guiAssert(int32_t expr, char *file, uint32_t line)
 {
     /*
     iGuiClearScreen();
