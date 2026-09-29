@@ -6,7 +6,7 @@
 #include <quadspi.h>
 #include <taskFlash.h>
 
-#include <hd_flash.h>
+#include <hd_Flash.h>
 #include <stm32g4xx_hal_qspi.h>
 
 extern I2C_HandleTypeDef hi2c1;
@@ -17,13 +17,11 @@ void taskFlashFree(psRun run);
 #define FLASH_TEST_ADDRESS (0x00)
 #define FLASH_TEST_ATTEMTS (5)
 
-const unsigned char auc_flash_write[64] = "\
-Ceci est un test de la \
-memoire externe flash. Caca.";
+const unsigned char auc_flash_write[64] = "Caca boundin";
 
 char unsigned auc_flash_read[64];
 
-const osThreadDef_t psDefFlash = {.name = "taskImu",
+const osThreadDef_t psDefFlash = {.name = "taskflash",
                                   .pthread = taskFlashLoop,
                                   .tpriority = osPriorityIdle,
                                   .instances = 0,
@@ -54,53 +52,26 @@ void taskFlashFree(psRun run)
 
 int taskFlashIdentifyChip()
 {
-    if (HD_FlashIdentify())
-    {
-        vLog("id flash", eLOG_LEVEL_ERROR, 0);
-        return -1;
-    }
-    else
+    if (!HD_FlashIdentify())
     {
         vLog("id flash", eLOG_LEVEL_INFO, 0);
         return 0;
     }
-}
-
-int taskFlashDisableWp()
-{
-    unsigned int attemps = FLASH_TEST_ATTEMTS;
-    unsigned int enabled = HD_FlashWriteEnabled();
-
-    while (!enabled && attemps)
-    {
-        HD_FlashDisable_WP();
-        osDelay(500);
-        enabled = HD_FlashWriteEnabled();
-        attemps--;
-    }
-    if (!enabled)
-    {
-        vLog("couldnot disable wp", eLOG_LEVEL_ERROR, 0);
-    }
     else
     {
-        vLog("disabled flash wp", eLOG_LEVEL_INFO, 0);
+        vLog("id flash", eLOG_LEVEL_ERROR, 0);
+        return -1;
     }
-    return enabled;
 }
 
-int taskFlashEnableWp()
+int taskFlashEnableWrite()
 {
-    unsigned int attemps = FLASH_TEST_ATTEMTS;
-    unsigned int enabled = !HD_FlashWriteEnabled();
+    unsigned int enabled = HD_FlashWriteEnabled();
 
-    while (!enabled && attemps)
+    while (!enabled)
     {
-        HD_FlashEnable_WP();
-        vLog("enabling flash wp", eLOG_LEVEL_INFO, 0);
-        enabled = !HD_FlashWriteEnabled();
-        attemps--;
-        osDelay(500);
+        HD_FlashEnableWrite();
+        enabled = HD_FlashWriteEnabled();
     }
     if (enabled)
     {
@@ -108,24 +79,56 @@ int taskFlashEnableWp()
     }
     else
     {
-        vLog("couldnot enable wp", eLOG_LEVEL_ERROR, 0);
+        vLog("couldnot disable wp", eLOG_LEVEL_ERROR, 0);
     }
-    return !enabled;
+    return enabled;
+}
+
+int taskFlashDisableWrite()
+{
+    unsigned int disabled = !HD_FlashWriteEnabled();
+
+    while (!disabled)
+    {
+        HD_FlashDisableWrite();
+        vLog("enabling flash wp...", eLOG_LEVEL_INFO, 0);
+        disabled = !HD_FlashWriteEnabled();
+        osDelay(5);
+    }
+    if (disabled)
+    {
+        vLog("disabled flash write", eLOG_LEVEL_INFO, 0);
+    }
+    else
+    {
+        vLog("couldnot disable write", eLOG_LEVEL_ERROR, 0);
+    }
+    return disabled;
 }
 
 int taskFlashWrite()
 {
     ulTaskNotifyTake(pdTRUE, 0);
-    HD_FlashWrite(FLASH_TEST_ADDRESS,
-                  auc_flash_write,
-                  sizeof(auc_flash_write));
+    HD_FlashWriteMem(FLASH_TEST_ADDRESS,
+                     auc_flash_write,
+                     sizeof(auc_flash_write));
     ulTaskNotifyTake(pdTRUE, HAL_MAX_DELAY);
 
     while (HD_FlashWriteInProgress())
     {
         vLog("wip...", eLOG_LEVEL_INFO, 0);
-        osDelay(50);
+        osDelay(5);
     }
+    return 0;
+}
+
+int taskFlashRead()
+{
+    ulTaskNotifyTake(pdTRUE, 0);
+    HD_FlashReadMem(FLASH_TEST_ADDRESS,
+                    auc_flash_read,
+                    sizeof(auc_flash_read));
+    ulTaskNotifyTake(pdTRUE, HAL_MAX_DELAY);
     return 0;
 }
 
@@ -135,25 +138,16 @@ int taskFlashTest()
                  (const char *)auc_flash_read,
                  sizeof(auc_flash_read)))
     {
-        vLog("yipee", eLOG_LEVEL_INFO, 0);
+        vLog((const char *)auc_flash_read, eLOG_LEVEL_INFO, 0);
+        memset(auc_flash_read, 0, sizeof(auc_flash_read));
         return 0;
     }
-    vLog("try again :(", eLOG_LEVEL_ERROR, 0);
+    vLog("try again :(", eLOG_LEVEL_INFO, 0);
     return -1;
 }
 
-int taskFlashRead()
-{
-    ulTaskNotifyTake(pdTRUE, 0);
-    HD_FlashRead(FLASH_TEST_ADDRESS,
-                 auc_flash_read,
-                 sizeof(auc_flash_read));
-    ulTaskNotifyTake(pdTRUE, HAL_MAX_DELAY);
-    return 0;
-}
-
 /**
- * @brief Function implementing the imuTask thread.
+ * @brief Function implementing the flashTask thread.
  * @param argument: Not used
  * @retval None
  */
@@ -161,24 +155,27 @@ int taskFlashRead()
 void taskFlashLoop(void const *argument)
 {
     /* Infinite loop */
+    osDelay(1000);
 
     for (;;)
     {
         if (!taskFlashIdentifyChip())
         {
-            taskFlashDisableWp();
+            taskFlashEnableWrite();
+            
             taskFlashWrite();
-            taskFlashEnableWp();
+
+            taskFlashDisableWrite();
 
             taskFlashRead();
 
             taskFlashTest();
         }
 
-        osDelay(500);
+        osDelay(5000);
 
         // delete:
-        //   imuTaskRunDest(imu);
+        //   flashTaskRunDest(flash);
     }
 }
 

@@ -54,7 +54,7 @@ eGuiEnum eGuiEnumGet(void *pvItem)
 void *psItemGetFirst(eGuiEnum eGuiEnum)
 {
     for (unsigned int ii = gui.top;
-         ii >= 0;
+         ii >= 0U && ii <= gui.top;
          ii--)
     {
         if (eGuiEnum == eGuiEnumGet(gui.items[ii]))
@@ -245,7 +245,7 @@ int iGuiInit(void *driver,
 
     iGuiClearScreen();
 
-    psItemPush(psClkNew(&gui.sItem));
+    // psItemPush(psClkNew(&gui.sItem));
 
     return 0;
 }

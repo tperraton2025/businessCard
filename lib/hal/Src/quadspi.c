@@ -21,7 +21,6 @@
 #include "quadspi.h"
 
 /* USER CODE BEGIN 0 */
-
 /* USER CODE END 0 */
 
 QSPI_HandleTypeDef hqspi1;
@@ -173,8 +172,7 @@ void MX_QSPI_MspDeInit(void)
   HAL_QSPI_MspDeInit(&hqspi1);
 }
 
-int MX_QSPI_Command(unsigned int uiNbData,
-                    unsigned int timeout)
+int MX_QSPI_SetupRawBytes(unsigned int uiNbData)
 {
   QSPI_CommandTypeDef qspiCmd = {0};
   qspiCmd.InstructionMode = QSPI_INSTRUCTION_NONE;
@@ -184,14 +182,13 @@ int MX_QSPI_Command(unsigned int uiNbData,
   qspiCmd.DataMode = QSPI_DATA_1_LINE;
   qspiCmd.NbData = uiNbData;
 
-  return HAL_QSPI_Command(&hqspi1, &qspiCmd, timeout);
+  return HAL_QSPI_Command(&hqspi1, &qspiCmd, MX_QSPI_DELAY_IN_MS);
 }
 
 int MX_QSPI_1LSetup(unsigned int uiCommand,
                     unsigned int uiAddress,
-                    unsigned int uiAdrMode,
-                    unsigned int uiNbData,
-                    unsigned int timeout)
+                    unsigned int uiAdrLines,
+                    unsigned int uiNbData)
 {
   QSPI_CommandTypeDef qspiCmd = {0};
 
@@ -199,37 +196,17 @@ int MX_QSPI_1LSetup(unsigned int uiCommand,
   qspiCmd.Address = uiAddress;
   qspiCmd.InstructionMode = QSPI_INSTRUCTION_1_LINE;
   qspiCmd.DummyCycles = 8;
-  qspiCmd.AddressMode = uiAdrMode ? QSPI_ADDRESS_1_LINE : QSPI_ADDRESS_NONE;
+  qspiCmd.AddressMode = uiAdrLines;
   qspiCmd.AddressSize = QSPI_ADDRESS_24_BITS;
   qspiCmd.DataMode = QSPI_DATA_1_LINE;
   qspiCmd.NbData = uiNbData;
 
-  return HAL_QSPI_Command(&hqspi1, &qspiCmd, timeout);
-}
-
-int MX_QSPI_1LNoAddSetup(unsigned int uiCommand,
-                         unsigned int uiAddress,
-                         unsigned int uiNbData,
-                         unsigned int timeout)
-{
-  QSPI_CommandTypeDef qspiCmd = {0};
-
-  qspiCmd.Instruction = uiCommand;
-  qspiCmd.Address = uiAddress;
-  qspiCmd.InstructionMode = QSPI_INSTRUCTION_1_LINE;
-  qspiCmd.DummyCycles = 0;
-  qspiCmd.AddressMode = QSPI_ADDRESS_NONE;
-  qspiCmd.AddressSize = QSPI_ADDRESS_24_BITS;
-  qspiCmd.DataMode = QSPI_DATA_1_LINE;
-  qspiCmd.NbData = uiNbData;
-
-  return HAL_QSPI_Command(&hqspi1, &qspiCmd, timeout);
+  return HAL_QSPI_Command(&hqspi1, &qspiCmd, MX_QSPI_DELAY_IN_MS);
 }
 
 int MX_QSPI_4LSetup(unsigned int uiCommand,
                     unsigned int uiAddress,
-                    unsigned int uiNbData,
-                    unsigned int timeout)
+                    unsigned int uiNbData)
 {
   QSPI_CommandTypeDef qspiCmd = {0};
 
@@ -242,20 +219,17 @@ int MX_QSPI_4LSetup(unsigned int uiCommand,
   qspiCmd.AddressSize = QSPI_ADDRESS_24_BITS;
   qspiCmd.InstructionMode = QSPI_INSTRUCTION_1_LINE;
 
-  return HAL_QSPI_Command(&hqspi1, &qspiCmd, timeout);
+  return HAL_QSPI_Command(&hqspi1, &qspiCmd, MX_QSPI_DELAY_IN_MS);
 }
 
-int MX_QSPI_Receive(unsigned int address,
-                    unsigned char *pucData,
-                    unsigned int timeout)
+int MX_QSPI_Receive(unsigned char *pucData)
 {
-  return HAL_QSPI_Receive(&hqspi1, pucData, timeout);
+  return HAL_QSPI_Receive(&hqspi1, pucData, MX_QSPI_DELAY_IN_MS);
 }
 
-int MX_QSPI_Transmit(unsigned char *pucData,
-                     unsigned int timeout)
+int MX_QSPI_Transmit(unsigned char *pucData)
 {
-  return HAL_QSPI_Transmit(&hqspi1, pucData, timeout);
+  return HAL_QSPI_Transmit(&hqspi1, pucData, MX_QSPI_DELAY_IN_MS);
 }
 
 int MX_QSPI_Receive_DMA(unsigned int address,

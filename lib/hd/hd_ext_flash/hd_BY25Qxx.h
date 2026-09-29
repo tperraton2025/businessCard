@@ -2,14 +2,18 @@
 #define BY25Q16AW_H
 
 #include <hd_Flash.h>
+#include <quadspi.h>
+
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 
-#include <quadspi.h>
-#include <stm32g491xx.h>
-#include <stm32g4xx_hal_gpio.h>
-#include <stm32g4xx_hal_qspi.h>
+#define BY25XX_DEF_ADDR (0U)
+#define BY25XX_BUFF_LEN (256U)
+
+#define BY25XX_CHIPID_LEN (2U)
+#define BY25XX_STATUS_LEN (1)
+#define BY25XX_COMMAND_LEN (1)
 
 typedef enum
 {

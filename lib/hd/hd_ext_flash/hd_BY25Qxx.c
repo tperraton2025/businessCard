@@ -1,195 +1,132 @@
-#include "hd_BY25Qxx.h"
+#include <main.h>
+#include <hd_BY25Qxx.h>
 
 #include <core_util.h>
-#include <main.h>
+#include <stdint.h>
 #include <string.h>
 
-#define BY25XX_DELAY_MS (5000)
-#define BY25XX_BUFF_LEN (256)
 
-static unsigned char auc_qspi1_data[BY25XX_BUFF_LEN] = {0};
+static uint8_t auc_qspi1_data[BY25XX_BUFF_LEN] = {0};
 
-eHD_FlashStatus HD_FlashIdentify(void)
+int32_t HD_FlashIdentify(void)
 {
     memset(auc_qspi1_data, 0, 2);
 
     MX_QSPI_1LSetup(BY25_CMD_READ_ID_1L,
-                    0,
-                    1,
-                    2,
-                    BY25XX_DELAY_MS);
-    MX_QSPI_Receive(0,
-                    auc_qspi1_data,
-                    BY25XX_DELAY_MS);
+                    BY25XX_DEF_ADDR,
+                    QSPI_ADDRESS_1_LINE,
+                    BY25XX_CHIPID_LEN);
 
-    unsigned char deviceId = auc_qspi1_data[0];
-    unsigned char manufacturerId = auc_qspi1_data[1];
+    MX_QSPI_Receive(auc_qspi1_data);
+
+    uint8_t deviceId = auc_qspi1_data[0];
+    uint8_t manufacturerId = auc_qspi1_data[1];
 
     return ((manufacturerId != BY25_ID_MANUFACTURER) ||
             (deviceId != BY25_ID_DEVICE));
 }
 
-eHD_FlashStatus HD_FlashCommand(HAL_BY25Qxx_cmds cmd)
+int32_t HD_FlashIssueCommand(HAL_BY25Qxx_cmds cmd)
 {
     auc_qspi1_data[0] = cmd;
 
-    MX_QSPI_Command(1, BY25XX_DELAY_MS);
+    MX_QSPI_SetupRawBytes(BY25XX_COMMAND_LEN);
 
-    return MX_QSPI_Transmit(auc_qspi1_data,
-                            BY25XX_DELAY_MS);
+    return MX_QSPI_Transmit(auc_qspi1_data);
 }
 
-eHD_FlashStatus HD_FlashReset(void)
+int32_t HD_FlashReset(void)
 {
-    HD_FlashCommand(BY25_CMD_EN_RST);
-    HD_FlashCommand(BY25_CMD_RST_DEV);
-    return EXT_FLASH_STATUS_OK;
+    HD_FlashIssueCommand(BY25_CMD_EN_RST);
+    HD_FlashIssueCommand(BY25_CMD_RST_DEV);
+    return 0;
 }
 
-eHD_FlashStatus HD_FlashWriteEnabled(void)
+int32_t HD_FlashDisableWrite(void)
 {
-    unsigned short status = 0;
+    return HD_FlashIssueCommand(BY25_CMD_WRITE_DIS);
+}
+
+int32_t HD_FlashEnableWrite(void)
+{
+    return HD_FlashIssueCommand(BY25_CMD_WRITE_EN);
+}
+
+static uint8_t HD_FlashReadStatusByte(HAL_BY25Qxx_cmds status)
+{
+    memset(auc_qspi1_data, 0, sizeof(auc_qspi1_data));
+
+    MX_QSPI_1LSetup(status,
+                    BY25XX_DEF_ADDR,
+                    QSPI_ADDRESS_NONE,
+                    BY25XX_STATUS_LEN);
+    MX_QSPI_Receive(auc_qspi1_data);
+
+    return auc_qspi1_data[0];
+}
+
+int32_t HD_FlashGetStatus(uint32_t *status)
+{
+    *status = HD_FlashReadStatusByte(BY25_CMD_READ_STAT_3) << 16U |
+              HD_FlashReadStatusByte(BY25_CMD_READ_STAT_2) << 8U |
+              HD_FlashReadStatusByte(BY25_CMD_READ_STAT_1);
+    return 0;
+}
+
+int32_t HD_FlashWriteEnabled(void)
+{
+    uint32_t status = 0;
     HD_FlashGetStatus(&status);
     return (status & (1 << BY25_FLAG_WEL));
 }
 
-eHD_FlashStatus HD_FlashWriteInProgress(void)
+int32_t HD_FlashWriteInProgress(void)
 {
-    unsigned short status = 0;
+    uint32_t status = 0;
     HD_FlashGetStatus(&status);
     return (status & (1 << BY25_FLAG_WIP));
 }
 
-eHD_FlashStatus HD_FlashGetStatus(unsigned short *status)
+int32_t HD_FlashReadMem(uint32_t addr,
+                        uint8_t *data,
+                        uint32_t len)
 {
-    memset(auc_qspi1_data, 0, sizeof(auc_qspi1_data));
+    int32_t ret = MX_QSPI_1LSetup(BY25_CMD_READ_NORMAL,
+                                  addr,
+                                  QSPI_ADDRESS_1_LINE,
+                                  len);
 
-    MX_QSPI_1LSetup(BY25_CMD_READ_STAT_1,
-                    0,
-                    0,
-                    1,
-                    BY25XX_DELAY_MS);
-    MX_QSPI_Receive(0,
-                    auc_qspi1_data,
-                    BY25XX_DELAY_MS);
-
-    MX_QSPI_1LSetup(BY25_CMD_READ_STAT_2,
-                    0,
-                    0,
-                    1,
-                    BY25XX_DELAY_MS);
-    MX_QSPI_Receive(0,
-                    auc_qspi1_data + 1,
-                    BY25XX_DELAY_MS);
-
-    *status = (auc_qspi1_data[1] << 8) | auc_qspi1_data[0];
-
-    return 0;
-}
-
-eHD_FlashStatus HD_FlashSetStatus(unsigned short status)
-{
-
-    unsigned short dummy;
-
-    HD_FlashGetStatus(&dummy);
-
-    MX_QSPI_1LSetup(BY25_CMD_WRITE_EN,
-                    0,
-                    0,
-                    1,
-                    BY25XX_DELAY_MS);
-
-    auc_qspi1_data[0] |= status & 0xff;
-    auc_qspi1_data[1] |= (status >> 8) & 0xff;
-
-    MX_QSPI_1LSetup(BY25_CMD_WRITE_STAT_1,
-                    0,
-                    0,
-                    2,
-                    BY25XX_DELAY_MS);
-
-    MX_QSPI_Transmit(auc_qspi1_data,
-                     BY25XX_DELAY_MS);
-
-    return EXT_FLASH_STATUS_OK;
-}
-
-eHD_FlashStatus HD_FlashResetStatus(unsigned short status)
-{
-
-    MX_QSPI_1LSetup(BY25_CMD_WRITE_EN,
-                    0,
-                    0,
-                    1,
-                    BY25XX_DELAY_MS);
-
-    HD_FlashGetStatus(&status);
-
-    auc_qspi1_data[0] &= ~(status & 0xff);
-    auc_qspi1_data[1] &= ~((status >> 8) & 0xff);
-
-    MX_QSPI_1LSetup(BY25_CMD_WRITE_STAT_1,
-                    0,
-                    0,
-                    2,
-                    BY25XX_DELAY_MS);
-    MX_QSPI_Transmit(auc_qspi1_data,
-                     BY25XX_DELAY_MS);
-
-    return EXT_FLASH_STATUS_OK;
-}
-
-eHD_FlashStatus HD_FlashEnable_QE(void)
-{
-    unsigned short status = (1 << BY25_FLAG_QE);
-
-    HD_FlashSetStatus(status);
-
-    return EXT_FLASH_STATUS_OK;
-}
-
-eHD_FlashStatus HD_FlashEnable_WP(void)
-{
-    return HD_FlashCommand(BY25_CMD_WRITE_DIS);
-}
-
-eHD_FlashStatus HD_FlashDisable_WP(void)
-{
-    return HD_FlashCommand(BY25_CMD_WRITE_EN);
-}
-
-eHD_FlashStatus HD_FlashRead(unsigned int addr,
-                             unsigned char *data,
-                             unsigned int len)
-{
-    MX_QSPI_1LSetup(BY25_CMD_READ_NORMAL,
-                    addr,
-                    1,
-                    len,
-                    BY25XX_DELAY_MS);
-
-    MX_QSPI_Receive_DMA(addr, data);
-    return EXT_FLASH_STATUS_OK;
-}
-
-eHD_FlashStatus HD_FlashWrite(unsigned int addr,
-                              const unsigned char *data,
-                              unsigned int len)
-{
-    if (len >= BY25XX_BUFF_LEN || !data)
+    if (!ret)
     {
-        return EXT_FLASH_STATUS_PARAM;
+        ret = MX_QSPI_Receive_DMA(addr, data);
     }
 
-    memcpy(auc_qspi1_data, data, len);
+    return ret;
+}
 
-    MX_QSPI_1LSetup(BY25_CMD_PAGE_PROGRAM,
-                    addr,
-                    1,
-                    len,
-                    BY25XX_DELAY_MS);
-    MX_QSPI_Transmit_DMA(addr, auc_qspi1_data);
+int32_t HD_FlashWriteMem(uint32_t addr,
+                         const uint8_t *data,
+                         uint32_t len)
+{
+    int32_t ret = 0;
+    if (len >= BY25XX_BUFF_LEN || !data)
+    {
+        ret = -1;
+    }
 
-    return EXT_FLASH_STATUS_OK;
+    if (!ret)
+    {
+        memcpy(auc_qspi1_data, data, len);
+        MX_QSPI_1LSetup(BY25_CMD_PAGE_PROGRAM,
+                        addr,
+                        QSPI_ADDRESS_1_LINE,
+                        len);
+    }
+
+    if (!ret)
+    {
+        MX_QSPI_Transmit_DMA(addr, auc_qspi1_data);
+    }
+
+    return ret;
 }

@@ -36,37 +36,29 @@ extern "C"
     extern QSPI_HandleTypeDef hqspi1;
 
     /* USER CODE BEGIN Private defines */
-
+#define MX_QSPI_DELAY_IN_MS (5U)
     /* USER CODE END Private defines */
 
     void MX_QUADSPI1_Init(void);
     void MX_QSPI_MspDeInit(void);
 
     /* USER CODE BEGIN Prototypes */
-    int MX_QSPI_Command(unsigned int uiNbData,
-                        unsigned int timeout);
+    int MX_QSPI_SetupRawBytes(unsigned int uiNbData);
 
     int MX_QSPI_1LSetup(unsigned int uiCommand,
                         unsigned int uiAddress,
                         unsigned int uiAdrMode,
-                        unsigned int uiNbData,
-                        unsigned int timeout);
+                        unsigned int uiNbData);
     int MX_QSPI_4LSetup(unsigned int uiCommand,
                         unsigned int uiAddress,
-                        unsigned int uiNbData,
-                        unsigned int timeout);
+                        unsigned int uiNbData);
 
-    int MX_QSPI_Receive(unsigned int address,
-                        unsigned char *pucData,
-                        unsigned int timeout);
-    int MX_QSPI_Rx_noAdress(unsigned int address,
-                            unsigned char *pucData,
-                            unsigned int timeout);
+    int MX_QSPI_Receive(unsigned char *pucData);
+
     int MX_QSPI_Receive_DMA(unsigned int address,
                             unsigned char *pucData);
 
-    int MX_QSPI_Transmit(unsigned char *pucData,
-                         unsigned int timeout);
+    int MX_QSPI_Transmit(unsigned char *pucData);
     int MX_QSPI_Transmit_DMA(unsigned int address,
                              unsigned char *pucData);
 
