@@ -42,6 +42,10 @@ void MX_I2S2_Init(void);
 
 /* USER CODE BEGIN Prototypes */
 
+int32_t MX_I2S_TransmitDMA(uint16_t *data, uint32_t len);
+
+void MX_I2S_TxCpltCallback(void);
+
 /* USER CODE END Prototypes */
 
 #ifdef __cplusplus

@@ -1,12 +1,10 @@
 
+#include <helper.h>
 #include <main.h>
-#include <helper.h> 
 #include <taskI2s.h>
 #include <taskSys.h>
 
-#include <i2s.h>
-
-#include <stm32g4xx_hal_i2s.h>
+#include <HD_I2S.h> 
 
 #include <core_util.h>
 #include <string.h>
@@ -18,7 +16,7 @@ osThreadId i2sTaskHandle;
 
 typedef struct sPcmReq
 {
-    short *data;
+    int16_t *data;
     size_t len;
     TaskHandle_t task;
 } sPcmReq;
@@ -26,7 +24,7 @@ typedef struct sPcmReq
 typedef struct pcmBuffer
 {
     unsigned int pcmReqCounter;
-    short data[PCM_BUFFER_SAMPLES_CNT];
+    int16_t data[PCM_BUFFER_SAMPLES_CNT];
 } pcmBuffer_t;
 
 typedef struct i2sTaskRunner
@@ -34,115 +32,108 @@ typedef struct i2sTaskRunner
     osMessageQId i2sTxQueue;
     osMessageQId sysCmdQueue;
 
-    unsigned int pcmBufferIndex;
-    pcmBuffer_t *pcmBuffers[I2S_RUNNER_PCM_CNT];
-    unsigned short i2sSoundAmp;
-    unsigned short i2sSoundRed;
+    unsigned int bufId;
+    pcmBuffer_t *buff[I2S_RUNNER_PCM_CNT];
+    uint16_t i2sSoundAmp;
+    uint16_t i2sSoundRed;
 } i2sTaskRunner_t;
 
 typedef i2sTaskRunner_t *i2sTaskRunner_h;
 
-static i2sTaskRunner_h i2sRunner = NULL;
+static i2sTaskRunner_h runnerI2s = NULL;
 
 HAL_StatusTypeDef i2sTaskInit(void)
 {
-    if (i2sRunner)
+    if (runnerI2s)
     {
         return HAL_ERROR;
     }
 
-    i2sRunner = pvPortMalloc(sizeof(i2sTaskRunner_t));
+    runnerI2s = pvPortMalloc(sizeof(i2sTaskRunner_t));
 
-    if (!i2sRunner)
+    if (!runnerI2s)
     {
         goto fail;
     }
 
-    memset(i2sRunner, 0, sizeof(i2sTaskRunner_t));
+    memset(runnerI2s, 0, sizeof(i2sTaskRunner_t));
 
-    iTaskMsgQueue(&i2sRunner->i2sTxQueue, 4, sizeof(void *));
-    iTaskMsgQueue(&i2sRunner->sysCmdQueue, 4, sizeof(unsigned short));
+    iTaskMsgQueue(&runnerI2s->i2sTxQueue, 4, sizeof(void *));
+    iTaskMsgQueue(&runnerI2s->sysCmdQueue, 4, sizeof(uint16_t));
 
-    i2sRunner->pcmBuffers[0] = pvPortMalloc(sizeof(pcmBuffer_t));
-    i2sRunner->pcmBuffers[1] = pvPortMalloc(sizeof(pcmBuffer_t));
+    runnerI2s->buff[0] = pvPortMalloc(sizeof(pcmBuffer_t));
+    runnerI2s->buff[1] = pvPortMalloc(sizeof(pcmBuffer_t));
 
-    if (!i2sRunner->pcmBuffers[0] ||
-        !i2sRunner->pcmBuffers[1] ||
-        !i2sRunner->i2sTxQueue ||
-        !i2sRunner->sysCmdQueue)
+    if (!runnerI2s->buff[0] ||
+        !runnerI2s->buff[1] ||
+        !runnerI2s->i2sTxQueue ||
+        !runnerI2s->sysCmdQueue)
     {
         goto fail;
     }
 
-    memset(i2sRunner->pcmBuffers[0], 0, sizeof(pcmBuffer_t));
-    memset(i2sRunner->pcmBuffers[1], 0, sizeof(pcmBuffer_t));
+    memset(runnerI2s->buff[0], 0, sizeof(pcmBuffer_t));
+    memset(runnerI2s->buff[1], 0, sizeof(pcmBuffer_t));
 
-    i2sRunner->i2sSoundRed = 2;
+    runnerI2s->i2sSoundRed = 2;
 
     xTaskNotifyGive(i2sTaskHandle);
 
     return HAL_OK;
 
 fail:
-    if (i2sRunner)
+    if (runnerI2s)
     {
-        for (unsigned int ii = 0; ii < ARRAY_DIM(i2sRunner->pcmBuffers); ii++)
+        for (unsigned int ii = 0; ii < ARRAY_DIM(runnerI2s->buff); ii++)
         {
-            free(i2sRunner->pcmBuffers[ii]);
+            free(runnerI2s->buff[ii]);
         }
 
-        if (i2sRunner->i2sTxQueue)
+        if (runnerI2s->i2sTxQueue)
         {
-            osMessageDelete(i2sRunner->i2sTxQueue);
+            osMessageDelete(runnerI2s->i2sTxQueue);
         }
-        if (i2sRunner->sysCmdQueue)
+        if (runnerI2s->sysCmdQueue)
         {
-            osMessageDelete(i2sRunner->sysCmdQueue);
+            osMessageDelete(runnerI2s->sysCmdQueue);
         }
-        free(i2sRunner);
+        free(runnerI2s);
     }
     return HAL_ERROR;
-}
-
-void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s)
-{
-    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-    vTaskNotifyGiveFromISR(i2sTaskHandle, &xHigherPriorityTaskWoken);
-    portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 }
 
 void i2sTaskPcmLoop(void)
 {
     sPcmReq *pcmPacket = NULL;
-    unsigned short sysCmd = 0;
+    uint16_t sysCmd = 0;
 
     for (;;)
     {
-        xQueueReceive(i2sRunner->i2sTxQueue, &pcmPacket, (TickType_t)HAL_MAX_DELAY);
-        xQueueReceive(i2sRunner->sysCmdQueue, &sysCmd, (TickType_t)0U);
+        xQueueReceive(runnerI2s->i2sTxQueue, &pcmPacket, (TickType_t)HAL_MAX_DELAY);
+        xQueueReceive(runnerI2s->sysCmdQueue, &sysCmd, (TickType_t)0U);
 
         if (sysCmd)
         {
             switch (sysCmd)
             {
             case SYS_CMD_VOL_UP:
-                if (i2sRunner->i2sSoundRed)
+                if (runnerI2s->i2sSoundRed)
                 {
-                    i2sRunner->i2sSoundRed--;
+                    runnerI2s->i2sSoundRed--;
                 }
-                else if (i2sRunner->i2sSoundAmp < 4)
+                else if (runnerI2s->i2sSoundAmp < 4)
                 {
-                    i2sRunner->i2sSoundAmp++;
+                    runnerI2s->i2sSoundAmp++;
                 }
                 break;
             case SYS_CMD_VOL_DOWN:
-                if (i2sRunner->i2sSoundAmp)
+                if (runnerI2s->i2sSoundAmp)
                 {
-                    i2sRunner->i2sSoundAmp--;
+                    runnerI2s->i2sSoundAmp--;
                 }
-                else if (i2sRunner->i2sSoundRed < 4)
+                else if (runnerI2s->i2sSoundRed < 4)
                 {
-                    i2sRunner->i2sSoundRed++;
+                    runnerI2s->i2sSoundRed++;
                 }
                 break;
             default:
@@ -157,48 +148,56 @@ void i2sTaskPcmLoop(void)
             continue;
         }
 
+        pcmBuffer_t *pcmBuffer = runnerI2s->buff[runnerI2s->bufId];
+
         if (pcmPacket->task && pcmPacket->len <= PCM_BUFFER_SAMPLES_CNT)
         {
-            memcpy(i2sRunner->pcmBuffers[i2sRunner->pcmBufferIndex]->data, pcmPacket->data, pcmPacket->len * sizeof(short));
+            memcpy(pcmBuffer->data, pcmPacket->data, pcmPacket->len * sizeof(int16_t));
 
-            if (i2sRunner->i2sSoundRed)
+            if (runnerI2s->i2sSoundRed)
             {
                 for (unsigned int ii = 0; ii < pcmPacket->len; ii++)
                 {
-                    i2sRunner->pcmBuffers[i2sRunner->pcmBufferIndex]->data[ii] >>= i2sRunner->i2sSoundRed;
+                    pcmBuffer->data[ii] >>= runnerI2s->i2sSoundRed;
                 }
             }
 
-            if (i2sRunner->i2sSoundAmp)
+            if (runnerI2s->i2sSoundAmp)
             {
                 for (unsigned int ii = 0; ii < pcmPacket->len; ii++)
                 {
-                    i2sRunner->pcmBuffers[i2sRunner->pcmBufferIndex]->data[ii] <<= i2sRunner->i2sSoundAmp;
+                    pcmBuffer->data[ii] <<= runnerI2s->i2sSoundAmp;
                 }
             }
 
-            i2sRunner->pcmBuffers[i2sRunner->pcmBufferIndex]->pcmReqCounter++;
+            pcmBuffer->pcmReqCounter++;
             xTaskNotifyGive(pcmPacket->task);
         }
 
         pcmPacket = NULL;
 
-        if (i2sRunner->pcmBuffers[i2sRunner->pcmBufferIndex]->pcmReqCounter)
+        if (pcmBuffer->pcmReqCounter)
         {
             ulTaskNotifyTake(pdTRUE, (TickType_t)HAL_MAX_DELAY);
-            i2sRunner->pcmBuffers[i2sRunner->pcmBufferIndex]->pcmReqCounter = 0;
-            HAL_I2S_Transmit_DMA(&hi2s2, (unsigned short *)i2sRunner->pcmBuffers[i2sRunner->pcmBufferIndex]->data, PCM_BUFFER_SAMPLES_CNT);
-            i2sRunner->pcmBufferIndex = (i2sRunner->pcmBufferIndex + 1) & I2S_RUNNER_PCM_MSK;
+
+            pcmBuffer->pcmReqCounter = 0;
+
+            HD_I2S_TransmitDMA(pcmBuffer->data,
+                               PCM_BUFFER_SAMPLES_CNT);
+
+            runnerI2s->bufId = (runnerI2s->bufId + 1) &
+                               I2S_RUNNER_PCM_MSK;
+            pcmBuffer = runnerI2s->buff[runnerI2s->bufId];
         }
     }
 }
 
-void i2sSendPcmPacket(struct sPcmReq *req, short *data, unsigned int len)
+void i2sSendPcmPacket(struct sPcmReq *req, int16_t *data, unsigned int len)
 {
     req->data = data;
     req->len = len;
 
-    xQueueSend(i2sRunner->i2sTxQueue, &req, HAL_MAX_DELAY);
+    xQueueSend(runnerI2s->i2sTxQueue, &req, HAL_MAX_DELAY);
     ulTaskNotifyTake(pdTRUE, (TickType_t)HAL_MAX_DELAY);
 }
 
@@ -216,12 +215,19 @@ struct sPcmReq *sPcmRequest(void)
     return pcmRequestHandle;
 }
 
-BaseType_t i2sSendCmd(unsigned short i2sCmd)
+BaseType_t i2sSendCmd(uint16_t i2sCmd)
 {
-    return xQueueSend(i2sRunner->sysCmdQueue, &i2sCmd, 0);
+    return xQueueSend(runnerI2s->sysCmdQueue, &i2sCmd, 0);
 }
 
-short *psPcmReqGetData(sPcmReq_h req)
+int16_t *psPcmReqGetData(sPcmReq_h req)
 {
     return req->data;
+}
+
+void HD_I2S_TxCpltCallback(void)
+{
+    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+    vTaskNotifyGiveFromISR(i2sTaskHandle, &xHigherPriorityTaskWoken);
+    portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 }

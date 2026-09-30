@@ -123,8 +123,9 @@ void MX_FREERTOS_Init(void)
   i2sTaskHandle = osThreadCreate(osThread(i2sTask), NULL);
 
   /* definition and creation of imuTask */
-  initTask_Imu();
-  initTaskFlash();
+  imuTask_Init();
+
+  vExtFlashTask_Init();
 
   /* definition and creation of mp3Task */
   osThreadDef(mp3Task, startMp3Task, osPriorityNormal, 0, 5120U);

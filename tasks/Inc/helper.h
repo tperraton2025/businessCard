@@ -2,6 +2,7 @@
 #define HELPERS_H
 #include <FreeRTOS.h>
 #include <cmsis_os.h>
+#include <stdint.h>
 #include <task.h>
 
 void *pvPortMalloc(size_t);
@@ -36,18 +37,22 @@ typedef enum
 typedef struct sRun *psRun;
 typedef struct sTaskMsg *psTaskMsg;
 
-int iTaskMsgQueue(osMessageQId *, unsigned int, unsigned int);
+typedef struct sLogMsg *psLogMsg;
+
+int iTaskMsgQueue(osMessageQId *psQue,
+                  uint32_t u32Qus,
+                  uint32_t u32Its);
 
 void vLogInit(void);
 
-struct sLogMsg *vLogNew(const char *const, unsigned int, unsigned int);
+psLogMsg vLogNew(const char *const, uint32_t, uint32_t);
 
-void vLogFree(struct sLogMsg *);
-void vLogTimeMs(unsigned int, unsigned int);
-void vLog(const char *const, unsigned int, unsigned int);
+void vLogFree(psLogMsg);
+void vLogTimeMs(uint32_t, uint32_t);
+void vLog(const char *const, uint32_t, uint32_t);
 const char *pccLogGetStr(void *);
 
-struct sRun *psRunNew(const osThreadDef_t *, unsigned int);
+struct sRun *psRunNew(const osThreadDef_t *, uint32_t);
 void vRunnerFree(struct sRun *);
 void *pvRunAttr(struct sRun *);
 osThreadId psThreadFromRunner(psRun);

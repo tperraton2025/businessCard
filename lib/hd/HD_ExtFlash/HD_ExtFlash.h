@@ -4,19 +4,19 @@
 #include <stdint.h>
 #include <stddef.h>
 
-int32_t HD_FlashReset(void);
-int32_t HD_FlashIdentify(void);
+int32_t HD_Flash_Reset(void);
+int32_t HD_Flash_Identify(void);
 
-int32_t HD_FlashWriteEnabled(void);
 
-int32_t HD_FlashDisableWrite(void);
-int32_t HD_FlashEnableWrite(void);
+int32_t HD_Flash_Wenabled(void);
+int32_t HD_Flash_Wdisable(void);
+int32_t HD_Flash_Wenable(void);
 
-int32_t HD_FlashWriteInProgress(void);
-int32_t HD_FlashReadMem(uint32_t addr,
+int32_t HD_Flash_Wip(void);
+int32_t HD_Flash_Rdata(uint32_t addr,
                         uint8_t *data,
                         uint32_t len);
-int32_t HD_FlashWriteMem(uint32_t addr,
+int32_t HD_Flash_Wdata(uint32_t addr,
                          const uint8_t *data,
                          uint32_t len);
 

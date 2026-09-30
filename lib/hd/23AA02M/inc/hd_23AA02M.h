@@ -24,7 +24,6 @@
 #include <stdint.h>
 
 #include <quadspi.h>
-#include <stm32g4xx_hal_qspi.h>
 
 extern QSPI_HandleTypeDef hqspi1;
 typedef struct extRamManager *const extRamManager_h;

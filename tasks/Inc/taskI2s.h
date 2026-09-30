@@ -6,7 +6,7 @@
 #define I2S_RUNNER_PCM_MSK (I2S_RUNNER_PCM_CNT - 1)
 
 #define PCM_MAX_SAMPLES (1152)
-#define PCM_BUFFER_SIZE_IN_BYTES (PCM_MAX_SAMPLES * sizeof(short int))
+#define PCM_BUFFER_SIZE_IN_BYTES (PCM_MAX_SAMPLES * sizeof(int16_t))
 #define PCM_BUFFER_SAMPLES_CNT (PCM_MAX_SAMPLES)
  
 typedef struct sPcmReq *sPcmReq_h;

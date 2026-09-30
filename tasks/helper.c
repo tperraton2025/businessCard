@@ -21,7 +21,7 @@ struct sRun
 };
 
 struct sRun *psRunNew(const osThreadDef_t *thdef,
-                      unsigned int attrSz)
+                      uint32_t attrSz)
 {
     struct sRun *ret = malloc(sizeof(struct sRun));
     assert(ret);

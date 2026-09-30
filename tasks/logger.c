@@ -1,10 +1,11 @@
 #include <ansi.h>
+#include <core_assert.h>
 #include <helper.h>
 #include <sString.h>
 #include <sTime.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <core_assert.h>
 
 #include <rtc.h>
 
@@ -15,13 +16,13 @@ struct sTaskMsg
 };
 
 // TODO
-unsigned int uiLogPost(struct sLogMsg *log);
+uint32_t uiLogPost(struct sLogMsg *log);
 
 int iTaskMsgQueue(osMessageQId *psQue,
-                  unsigned int uiQus,
-                  unsigned int uiIts)
+                  uint32_t u32Qus,
+                  uint32_t u32Its)
 {
-    osMessageQDef_t queueDef = {.item_sz = uiIts, .queue_sz = uiQus};
+    osMessageQDef_t queueDef = {.item_sz = u32Its, .queue_sz = u32Qus};
     *psQue = osMessageCreate(&queueDef, NULL);
     return (NULL == *psQue);
 }
@@ -41,11 +42,11 @@ const char *pccLogHeader[eLOG_LEVEL_STOP] = {
     "[" ANSI_TMOD_RED "ERROR" ANSI_TMOD_WHITE "]",
     "[" ANSI_TMOD_RED "FATAL ERROR" ANSI_TMOD_WHITE "]"};
 
-unsigned int vLogSize(const char *const str,
-                      unsigned int severity,
-                      unsigned int timestamp)
+uint32_t vLogSize(const char *const str,
+                  uint32_t severity,
+                  uint32_t timestamp)
 {
-    unsigned int size = 0;
+    uint32_t size = 0;
     size += strlen(pccLogHeader[severity]);
     size += timestamp ? uiTimeStampLen() : 0;
     size += strlen(str);
@@ -55,13 +56,13 @@ unsigned int vLogSize(const char *const str,
     return size;
 }
 
-unsigned int vLogHeader(sLogMsg *ret, unsigned int size)
+uint32_t vLogHeader(sLogMsg *ret, uint32_t size)
 {
     return snprintf(ret->msg, size, "%s", pccLogHeader[ret->lvl]);
 }
 
-unsigned int vLogTimeStamp(sLogMsg *ret,
-                           int offset)
+uint32_t vLogTimeStamp(sLogMsg *ret,
+                       int offset)
 {
     sTime sTime = {0};
     MX_RTC_GetTime(&sTime);
@@ -74,18 +75,18 @@ const char *pccLogGetStr(void *ptr)
     return log->msg;
 }
 
-sLogMsg *vLogNew(const char *const str,
-                 unsigned int severity,
-                 unsigned int timestamp)
+psLogMsg vLogNew(const char *const str,
+                        uint32_t severity,
+                        uint32_t timestamp)
 {
     assert(str && (eLOG_LEVEL_STOP > severity));
 
     sLogMsg *ret = pvPortMalloc(sizeof(sLogMsg));
     assert(ret);
 
-    unsigned int size = vLogSize(str,
-                                 severity,
-                                 timestamp);
+    uint32_t size = vLogSize(str,
+                             severity,
+                             timestamp);
     ret->msg = pvPortMalloc(size);
     assert(ret->msg);
 
@@ -106,7 +107,7 @@ sLogMsg *vLogNew(const char *const str,
     return ret;
 }
 
-void vLogFree(struct sLogMsg *log)
+void vLogFree(sLogMsg *log)
 {
     assert(log);
     assert(log->msg);
@@ -115,26 +116,26 @@ void vLogFree(struct sLogMsg *log)
 }
 
 void vLog(const char *const str,
-          unsigned int severity,
-          unsigned int timestamp)
+          uint32_t severity,
+          uint32_t timestamp)
 {
     if (eTaskEnumMin > severity)
         return;
 
-    sLogMsg *msg = vLogNew(str, severity, timestamp);
+    psLogMsg msg = vLogNew(str, severity, timestamp);
     uiLogPost(msg);
 }
 
-void vLogTimeMs(unsigned int uiMs,
-                unsigned int severity)
+void vLogTimeMs(uint32_t uiMs,
+                uint32_t severity)
 {
     if (eTaskEnumMin > severity)
         return;
 
     char pcTimeMs[32] = "";
-    sprintf(pcTimeMs, "duration: %u", uiMs);
+    sprintf(pcTimeMs, "duration: %lu", uiMs);
 
-    sLogMsg *msg = vLogNew(pcTimeMs, severity, 0);
+    psLogMsg msg = vLogNew(pcTimeMs, severity, 0);
     uiLogPost(msg);
 }
 

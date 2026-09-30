@@ -9,7 +9,7 @@
 
 static uint8_t auc_qspi1_data[BY25XX_BUFF_LEN] = {0};
 
-int32_t HD_FlashIdentify(void)
+int32_t HD_Flash_Identify(void)
 {
     memset(auc_qspi1_data, 0, 2);
 
@@ -27,7 +27,7 @@ int32_t HD_FlashIdentify(void)
             (deviceId != BY25_ID_DEVICE));
 }
 
-int32_t HD_FlashIssueCommand(HAL_BY25Qxx_cmds cmd)
+int32_t HD_Flash_IssueCommand(HAL_BY25Qxx_cmds cmd)
 {
     auc_qspi1_data[0] = cmd;
 
@@ -36,24 +36,24 @@ int32_t HD_FlashIssueCommand(HAL_BY25Qxx_cmds cmd)
     return MX_QSPI_Transmit(auc_qspi1_data);
 }
 
-int32_t HD_FlashReset(void)
+int32_t HD_Flash_Reset(void)
 {
-    HD_FlashIssueCommand(BY25_CMD_EN_RST);
-    HD_FlashIssueCommand(BY25_CMD_RST_DEV);
+    HD_Flash_IssueCommand(BY25_CMD_EN_RST);
+    HD_Flash_IssueCommand(BY25_CMD_RST_DEV);
     return 0;
 }
 
-int32_t HD_FlashDisableWrite(void)
+int32_t HD_Flash_Wdisable(void)
 {
-    return HD_FlashIssueCommand(BY25_CMD_WRITE_DIS);
+    return HD_Flash_IssueCommand(BY25_CMD_WRITE_DIS);
 }
 
-int32_t HD_FlashEnableWrite(void)
+int32_t HD_Flash_Wenable(void)
 {
-    return HD_FlashIssueCommand(BY25_CMD_WRITE_EN);
+    return HD_Flash_IssueCommand(BY25_CMD_WRITE_EN);
 }
 
-static uint8_t HD_FlashReadStatusByte(HAL_BY25Qxx_cmds status)
+static uint8_t HD_Flash_ReadStatusByte(HAL_BY25Qxx_cmds status)
 {
     memset(auc_qspi1_data, 0, sizeof(auc_qspi1_data));
 
@@ -66,29 +66,29 @@ static uint8_t HD_FlashReadStatusByte(HAL_BY25Qxx_cmds status)
     return auc_qspi1_data[0];
 }
 
-int32_t HD_FlashGetStatus(uint32_t *status)
+int32_t HD_Flash_GetStatus(uint32_t *status)
 {
-    *status = HD_FlashReadStatusByte(BY25_CMD_READ_STAT_3) << 16U |
-              HD_FlashReadStatusByte(BY25_CMD_READ_STAT_2) << 8U |
-              HD_FlashReadStatusByte(BY25_CMD_READ_STAT_1);
+    *status = HD_Flash_ReadStatusByte(BY25_CMD_READ_STAT_3) << 16U |
+              HD_Flash_ReadStatusByte(BY25_CMD_READ_STAT_2) << 8U |
+              HD_Flash_ReadStatusByte(BY25_CMD_READ_STAT_1);
     return 0;
 }
 
-int32_t HD_FlashWriteEnabled(void)
+int32_t HD_Flash_Wenabled(void)
 {
     uint32_t status = 0;
-    HD_FlashGetStatus(&status);
+    HD_Flash_GetStatus(&status);
     return (status & (1 << BY25_FLAG_WEL));
 }
 
-int32_t HD_FlashWriteInProgress(void)
+int32_t HD_Flash_Wip(void)
 {
     uint32_t status = 0;
-    HD_FlashGetStatus(&status);
+    HD_Flash_GetStatus(&status);
     return (status & (1 << BY25_FLAG_WIP));
 }
 
-int32_t HD_FlashReadMem(uint32_t addr,
+int32_t HD_Flash_Rdata(uint32_t addr,
                         uint8_t *data,
                         uint32_t len)
 {
@@ -105,7 +105,7 @@ int32_t HD_FlashReadMem(uint32_t addr,
     return ret;
 }
 
-int32_t HD_FlashWriteMem(uint32_t addr,
+int32_t HD_Flash_Wdata(uint32_t addr,
                          const uint8_t *data,
                          uint32_t len)
 {

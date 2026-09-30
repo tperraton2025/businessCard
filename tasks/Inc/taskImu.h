@@ -2,6 +2,6 @@
 #define TASK_IMU_H
 
 
-void initTask_Imu(void);
+void imuTask_Init(void);
 
 #endif

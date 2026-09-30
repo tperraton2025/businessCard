@@ -172,6 +172,7 @@ void MX_QSPI_MspDeInit(void)
   HAL_QSPI_MspDeInit(&hqspi1);
 }
 
+
 int MX_QSPI_SetupRawBytes(uint32_t uiNbData)
 {
   QSPI_CommandTypeDef qspiCmd = {0};

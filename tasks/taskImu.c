@@ -38,7 +38,7 @@ const osThreadDef_t psThreadDefImu = {.name = "taskImu",
 static psRun runner;
 
 
-void initTask_Imu(void)
+void imuTask_Init(void)
 {
     HAL_I2C_Init(&hi2c1);
 
