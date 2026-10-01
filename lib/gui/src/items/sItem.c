@@ -1,10 +1,10 @@
-#include <gPort.h>
 #include <core_assert.h>
+#include <gPort.h>
 #include <sItem.h>
 
 int32_t iItemDrawString(sItem *psItem,
-                    sArea *sArea,
-                    struct sString *psString)
+                        sArea *sArea,
+                        struct sString *psString)
 {
     int32_t ret = 0;
 
@@ -34,7 +34,6 @@ int32_t iItemDrawString(sItem *psItem,
     {
         ret = iLcdUpload(psItem->psLcd, pvBuffer, eLCD_RAMW_MODE_STRT);
     }
-
     return ret;
 }
 
@@ -47,12 +46,9 @@ int32_t iItemFillArea(sItem *psItem, const sArea *area, cpsRgb cpsRgb)
     {
         ret = -1;
     }
-    
-    ret = iAreasSanityCheck(area);
 
-#if (GUI_TRANSMIT_ASYNC == GUI_TRANSMIT_MODE)
-    ulTaskNotifyTake(pdTRUE, 0);
-#endif
+    ret = iAreasSanityCheck(area);
+ 
     if (!ret)
     {
         ret = iLcdSetArea(psItem->psLcd, area);
@@ -78,9 +74,9 @@ int32_t iItemFillArea(sItem *psItem, const sArea *area, cpsRgb cpsRgb)
 }
 
 int32_t iItemDrawWindow(psItem psItem,
-                    short sThick,
-                    const sRgb *sRgbF,
-                    const sRgb *sRgbB)
+                        short sThick,
+                        const sRgb *sRgbF,
+                        const sRgb *sRgbB)
 {
     if (sRgbB)
     {
@@ -119,7 +115,7 @@ int32_t iItemMove(sItem *pvItm, short sMvX, short sMvY)
 
 int32_t iItemSetWindow(sItem *pvItm, sArea *psArea)
 {
-    if(psArea)
+    if (psArea)
     {
         if (!iAreasSanityCheck(psArea))
         {

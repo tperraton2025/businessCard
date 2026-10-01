@@ -44,9 +44,9 @@ extern "C"
 
   /* USER CODE BEGIN Prototypes */
 
-  void MX_Gpio_Set(void *pv_port,
-                   uint16_t u16_pin,
-                   int32_t i32_state);
+  int32_t MX_Gpio_Set(void *pv_port,
+                      uint16_t u16_pin,
+                      int32_t i32_state);
 
   void MX_GPIO_EXTI_Callback(uint16_t u16_pin);
   /* USER CODE END Prototypes */

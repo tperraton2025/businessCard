@@ -5,10 +5,7 @@
 #define STOP_WATCH (1)
 
 #define GUI_DYNAMIC_MEM (1)
-
-#define GUI_TRANSMIT_ASYNC (0)
-#define GUI_TRANSMIT_BLOCKING (1)
-
-#define GUI_TRANSMIT_MODE GUI_TRANSMIT_BLOCKING
+ 
+ 
 
 #endif

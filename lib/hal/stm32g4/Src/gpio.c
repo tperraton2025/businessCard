@@ -121,13 +121,18 @@ void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 2 */
 
-void MX_Gpio_Set(void *pv_port,
-                 uint16_t u16_pin,
-                 int32_t i32_state)
+int32_t MX_Gpio_Set(void *pv_port,
+                    uint16_t u16_pin,
+                    int32_t i32_state)
 {
-  HAL_GPIO_WritePin((GPIO_TypeDef *)pv_port,
-                    (GPIO_PinState)u16_pin,
-                    (GPIO_PinState)i32_state);
+  if (pv_port)
+  {
+    HAL_GPIO_WritePin((GPIO_TypeDef *)pv_port,
+                      u16_pin,
+                      i32_state);
+    return 0;
+  }
+  return -1;
 }
 
 void HAL_GPIO_EXTI_Callback(uint16_t u16_pin)

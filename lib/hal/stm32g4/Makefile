@@ -2,7 +2,6 @@
 C_SOURCES += \
 lib/hal/stm32g4/Src/main.c \
 lib/hal/stm32g4/Src/gpio.c \
-lib/hal/stm32g4/Src/app_freertos.c \
 lib/hal/stm32g4/Src/dma.c \
 lib/hal/stm32g4/Src/i2c.c \
 lib/hal/stm32g4/Src/i2s.c \

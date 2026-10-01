@@ -64,6 +64,7 @@ void vExtFlashTask_Loop(void const *argument)
     }
     for (;;)
     {
+        osDelay(1000);
     }
 
     osDelay(5000);

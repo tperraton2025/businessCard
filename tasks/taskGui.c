@@ -5,13 +5,12 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <helper.h>
 #include <runtime.h>
 #include <taskGui.h>
-#include <helper.h>
-#include <taskSpi.h>
 #include <taskSys.h>
 
-#include <core_assert.h> 
+#include <core_assert.h>
 #include <stm32g4xx_hal_spi.h>
 #include <tim.h>
 
@@ -110,7 +109,7 @@ static void startguiTask(void const *argument)
             iGuiPrintf(pccLogGetStr(msg));
             vLogFree(msg);
         }
-        
+
         runtime_stop();
         runtime_eval();
 
@@ -141,4 +140,14 @@ initFailed:
 unsigned int uiLogPost(void *log)
 {
     return xQueueSend(guiRunner->msgQueue, &log, HAL_MAX_DELAY);
+}
+
+int32_t HD_SPI_TxCpltCallback(void)
+{
+    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+    vTaskNotifyGiveFromISR(guiTaskHandle,
+                           &xHigherPriorityTaskWoken);
+    portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+
+    return 0;
 }

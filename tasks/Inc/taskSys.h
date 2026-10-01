@@ -1,6 +1,5 @@
 #ifndef taskSys_H
 #define taskSys_H
-#include <stm32g4xx_hal_def.h>
 
 typedef enum
 {

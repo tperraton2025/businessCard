@@ -29,6 +29,7 @@ OPT = -Og
 #######################################
 # Build path
 BUILD_DIR = build
+LIBRARY_DIR = build/lib
 OBJECTS_DIR = build/objects
 OUTPUT_DIR = build/output
 
@@ -177,15 +178,21 @@ $(OBJECTS_DIR)/%.o: %.S Makefile | $(OBJECTS_DIR)
 $(OUTPUT_DIR)/$(TARGET).elf: $(OBJECTS) Makefile
 	$(CC) $(OBJECTS) $(LDFLAGS) -o $@
 	$(SZ) $@
+
 $(OUTPUT_DIR)/%.hex: $(OUTPUT_DIR)/%.elf | $(OUTPUT_DIR)
 	$(HEX) $< $@	
+
 $(OUTPUT_DIR)/%.bin: $(OUTPUT_DIR)/%.elf | $(OUTPUT_DIR)
 	$(BIN) $< $@	
 	
+
 $(OUTPUT_DIR):
 	mkdir -p $@
 
 $(OBJECTS_DIR):
+	mkdir -p $@
+
+$(LIBRARY_DIR):
 	mkdir -p $@
 
 $(BUILD_DIR):

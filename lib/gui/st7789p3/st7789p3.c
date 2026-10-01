@@ -2,6 +2,10 @@
 #include <sLcd.h>
 #include <st7789p3.h>
 
+#include <HD_GPIO.h>
+#include <HD_SPI.h>
+
+#include <core_assert.h>
 #include <core_util.h>
 #include <sLcd.h>
 #include <sRgb.h>
@@ -21,6 +25,10 @@ typedef struct sSt7789p3
     sArea fullArea;
     sArea activeArea;
 
+    psGpioDef psGpio_dc;
+    psGpioDef psGpio_cs;
+    psGpioDef psGpio_en;
+
 } sSt7789p3;
 
 struct sSt7789p3 st7789p3;
@@ -28,28 +36,50 @@ void *psSt7789p3 = &st7789p3;
 
 static int32_t iSt7789SetArea(void *pvDrv, const sArea *const area);
 
-void iSt7789_cmd(const ST7789P3_cmd cmd)
+void iSt7789_cmd(void *pvDrv, const ST7789P3_cmd cmd)
 {
-    spi_cmd();
     uint8_t data = cmd;
-    serial_transmit(&data, 1U);
+    struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
+
+    assert(!HD_Gpio_Set(driver->psGpio_dc, 0));
+    assert(!HD_Gpio_Set(driver->psGpio_cs, 0));
+    assert(!HD_SPI_Transmit_DMA(&data, 1U));
+
+    ulTaskNotifyTake(pdTRUE, HAL_MAX_DELAY);
+    size_t wait = 5000;
+    while (wait && (HAL_SPI_STATE_READY != HAL_SPI_GetState(&hspi1)))
+    {
+        wait--;
+    }
+    assert(!HD_Gpio_Set(driver->psGpio_cs, 1));
 }
 
-void iSt7789_data(const uint8_t *data, const uint32_t size)
+void iSt7789_data(void *pvDrv, const uint8_t *data, const uint32_t size)
 {
-    spi_data();
-    serial_transmit(data, size);
+    struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
+
+    assert(!HD_Gpio_Set(driver->psGpio_dc, 1));
+    assert(!HD_Gpio_Set(driver->psGpio_cs, 0));
+    assert(!HD_SPI_Transmit_DMA(data, size));
+
+    ulTaskNotifyTake(pdTRUE, HAL_MAX_DELAY);
+    size_t wait = 5000;
+    while (wait && (HAL_SPI_STATE_READY != HAL_SPI_GetState(&hspi1)))
+    {
+        wait--;
+    }
+    assert(!HD_Gpio_Set(driver->psGpio_cs, 1));
 }
 
 static int32_t iSt7789On(void *pvDrv)
 {
-    iSt7789_cmd(st77xx_dispon);
+    iSt7789_cmd(pvDrv, st77xx_dispon);
     return 0;
 }
 
 static int32_t iSt7789Off(void *pvDrv)
 {
-    iSt7789_cmd(st77xx_dispoff);
+    iSt7789_cmd(pvDrv, st77xx_dispoff);
     return 0;
 }
 
@@ -64,8 +94,8 @@ static int32_t iSt7789Rotate(void *pvDrv, const eGuiEnum angle)
 
     if (eLCD_angle__90_DEG == angle)
     {
-        iSt7789_cmd(st77xx_madctl);
-        iSt7789_data(&driver->madctl, 1U);
+        iSt7789_cmd(pvDrv, st77xx_madctl);
+        iSt7789_data(pvDrv, &driver->madctl, 1U);
     }
 
     if (eLCD_angle__90_DEG == angle)
@@ -81,7 +111,8 @@ static int32_t iSt7789Rotate(void *pvDrv, const eGuiEnum angle)
     return 0;
 }
 
-static int32_t iSt7789Upload(const uint8_t *const data,
+static int32_t iSt7789Upload(void *pvDrv,
+                             const uint8_t *const data,
                              uint32_t bufSize)
 {
     if (!data | (bufSize > UINT16_MAX))
@@ -89,13 +120,13 @@ static int32_t iSt7789Upload(const uint8_t *const data,
         return -1;
     }
 
-    iSt7789_cmd(st77xx_ramwr);
-    iSt7789_data(data, bufSize);
+    iSt7789_cmd(pvDrv, st77xx_ramwr);
+    iSt7789_data(pvDrv, data, bufSize);
 
     return 0;
 }
 
-static int32_t iSt7789UploadCont(const uint8_t *const data,
+static int32_t iSt7789UploadCont(void *pvDrv, const uint8_t *const data,
                                  uint32_t bufSize)
 {
     if (!data | (bufSize > UINT16_MAX))
@@ -103,8 +134,8 @@ static int32_t iSt7789UploadCont(const uint8_t *const data,
         return -1;
     }
 
-    iSt7789_cmd(st77xx_ramwrc);
-    iSt7789_data(data, bufSize);
+    iSt7789_cmd(pvDrv, st77xx_ramwrc);
+    iSt7789_data(pvDrv, data, bufSize);
 
     return 0;
 }
@@ -137,16 +168,16 @@ static int32_t iSt7789SetArea(void *pvDrv, const sArea *const area)
     windowLims[2] = (uint8_t)((area->end.sX + driver->xoff - 1) >> 8);
     windowLims[3] = (uint8_t)(area->end.sX + driver->xoff - 1);
 
-    iSt7789_cmd(st77xx_caset);
-    iSt7789_data(windowLims, ARRAY_DIM(windowLims));
+    iSt7789_cmd(pvDrv, st77xx_caset);
+    iSt7789_data(pvDrv, windowLims, ARRAY_DIM(windowLims));
 
     windowLims[0] = (uint8_t)((area->start.sY + driver->yoff) >> 8);
     windowLims[1] = (uint8_t)(area->start.sY + driver->yoff);
     windowLims[2] = (uint8_t)((area->end.sY + driver->yoff - 1) >> 8);
     windowLims[3] = (uint8_t)(area->end.sY + driver->yoff - 1);
 
-    iSt7789_cmd(st77xx_raset);
-    iSt7789_data(windowLims, ARRAY_DIM(windowLims));
+    iSt7789_cmd(pvDrv, st77xx_raset);
+    iSt7789_data(pvDrv, windowLims, ARRAY_DIM(windowLims));
 
     driver->activeArea.start.sX = area->start.sX;
     driver->activeArea.end.sX = area->end.sX;
@@ -184,14 +215,14 @@ int32_t iSt7789SetScroll(void *pvDrv, short scr)
                       driver->vsa >> 8, driver->vsa & 0xff,
                       driver->tfa >> 8, driver->tfa & 0xff};
 
-    iSt7789_cmd(st77xx_vsmod);
-    iSt7789_data(data, sizeof(data)); // Set color mode, RGB666
+    iSt7789_cmd(pvDrv, st77xx_vsmod);
+    iSt7789_data(pvDrv, data, sizeof(data)); // Set color mode, RGB666
 
     data[0] = scr >> 8;
     data[1] = scr & 0xff;
 
-    iSt7789_cmd(st77xx_vscsad);
-    iSt7789_data(data, 2U); // Set color mode, RGB666
+    iSt7789_cmd(pvDrv, st77xx_vscsad);
+    iSt7789_data(pvDrv, data, 2U); // Set color mode, RGB666
     return 0;
 }
 
@@ -210,13 +241,13 @@ ST7789P3_colorMode_t iSt7789GetPixFmt(const eGuiEnum fmt)
     }
 }
 
-static int32_t iSt7789SetPixFmt(const eGuiEnum fmt)
+static int32_t iSt7789SetPixFmt(void *pvDrv, const eGuiEnum fmt)
 {
     const uint8_t data = iSt7789GetPixFmt(fmt);
     if (!data)
         return -1;
-    iSt7789_cmd(st77xx_colmod);
-    iSt7789_data(&data, 1U); // Set color mode, RGB666
+    iSt7789_cmd(pvDrv, st77xx_colmod);
+    iSt7789_data(pvDrv, &data, 1U); // Set color mode, RGB666
     return 0;
 }
 
@@ -257,16 +288,20 @@ int32_t iSt7789p3Init(void *pvDrv, void *pvFuncs)
     driver->tfa = 0;
     driver->vsa = 320;
 
+    driver->psGpio_dc = HD_Gpio_ByName("LCD dc pin");
+    driver->psGpio_cs = HD_Gpio_ByName("LCD cs pin");
+    driver->psGpio_en = HD_Gpio_ByName("LCD nrst pin");
+
+    assert(!HD_Gpio_Set(driver->psGpio_cs, 1));
     pwm_start();
 
-    rst_pin_active();
+    assert(!HD_Gpio_Set(driver->psGpio_en, 0));
     sleep(150);
-    rst_pin_inactive();
+    assert(!HD_Gpio_Set(driver->psGpio_en, 1));
     sleep(150);
 
-    iSt7789_cmd(st77xx_swreset); // Software reset, no arguments, delay >120ms
-    iSt7789_cmd(st77xx_slpout);  // Out of sleep mode, no arguments, delay >120ms
-    iSt7789_cmd(st77xx_invoff);  // Set invert color mode off
+    iSt7789_cmd(pvDrv, st77xx_slpout);  // Out of sleep mode, no arguments, delay >120ms
+    iSt7789_cmd(pvDrv, st77xx_invoff);  // Set invert color mode off
 
     int32_t ret = 0;
 
@@ -277,7 +312,7 @@ int32_t iSt7789p3Init(void *pvDrv, void *pvFuncs)
         ret = funcs->scroll(pvDrv, 0);
     }
 
-    iSt7789_cmd(st77xx_dispon); // Display turn on
+    iSt7789_cmd(pvDrv, st77xx_dispon); // Display turn on
 
     return ret;
 }

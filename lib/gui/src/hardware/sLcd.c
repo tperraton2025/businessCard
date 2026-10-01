@@ -40,6 +40,7 @@ int32_t iLcdUpload(psLcd psLcd, psBuf psBuf, eGuiEnum mode)
         return -1;
     }
 
+
     uint8_t *pucData = pucBufData(psBuf);
     uint32_t *uiLoad = uiBufLoad(psBuf);
 
@@ -52,7 +53,7 @@ int32_t iLcdUpload(psLcd psLcd, psBuf psBuf, eGuiEnum mode)
 
     assert(*uiLoad);
     assert(pucData);
-    assert(!upload(pucData, *uiLoad));
+    assert(!upload(psLcd->driver, pucData, *uiLoad));
     return 0;
 }
 

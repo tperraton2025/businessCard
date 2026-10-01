@@ -1,9 +1,12 @@
 #include <ansi.h>
 #include <helper.h>
-#include <main.h>
+
 #include <sString.h>
+#include <tasks.h>
+
 #include <stdio.h>
 #include <string.h>
+
 #include <core_assert.h>
 
 struct sTaskMsg
@@ -11,8 +14,6 @@ struct sTaskMsg
     eTaskEnum id;
     void *data;
 };
-
-// TODO
 
 struct sRun
 {
@@ -58,3 +59,72 @@ void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
     {
     }
 }
+
+/**
+ * @brief  FreeRTOS initialization
+ * @param  None
+ * @retval None
+ */
+void MX_FREERTOS_Init(void)
+{
+  /* Create the thread(s) */
+
+  sysTask_Init();
+
+  imuTask_Init();
+
+  flhTask_Init();
+
+  guiTask_Init();
+
+  i2sTask_Init();
+
+  mp3Task_Init();
+
+  /* add threads, ... */
+}
+
+/* Hook prototypes */
+void vApplicationTickHook(void);
+
+/* USER CODE BEGIN 3 */
+
+__attribute__((weak)) void vApplicationTickHook(void)
+{
+  /* This function will be called by each tick interrupt if
+  configUSE_TICK_HOOK is set to 1 in FreeRTOSConfig.h. User code can be
+  added here, but the tick hook is called from an interrupt context, so
+  code must not attempt to block, and only the interrupt safe FreeRTOS API
+  functions can be used (those that end in FromISR()). */
+}
+/* USER CODE END 3 */
+
+/* Private application code --------------------------------------------------*/
+/* USER CODE BEGIN Application */
+void *pvPortCalloc(size_t xBlockCount, size_t xWantedSize)
+{
+  void *ret = pvPortMalloc(xBlockCount * xWantedSize);
+  if (!ret)
+  {
+    return NULL;
+  }
+  memset(ret, (int)0, xBlockCount * xWantedSize);
+  return ret;
+}
+
+void *pvPortRealloc(void *ptr, size_t xWantedSize)
+{
+  if (!ptr || !xWantedSize)
+  {
+    return ptr;
+  }
+
+  void *ret = pvPortCalloc(1, xWantedSize);
+  assert(ret);
+  memcpy(ret, ptr, xWantedSize >> 1);
+
+  vPortFree(ptr);
+  return ret;
+}
+
+/* USER CODE END Application */
