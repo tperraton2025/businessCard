@@ -1,76 +1,42 @@
-#include <main.h>
 #include <helper.h>
+#include <main.h>
 
+#include <HD_IMU.h>
 #include <taskGui.h>
 #include <taskImu.h>
 
 #include <ansi.h>
-#include <lis3mdl.h>
-#include <i2c.h>
-#include <stm32g4xx_hal_i2c.h>
 #include <core_assert.h>
 
 #include <stdio.h>
-#include <string.h> 
-
-
+#include <string.h>
 
 typedef struct sAttrImu
 {
-    unsigned char regAdd;
-    unsigned char devId;
-    unsigned char statusAux;
-    unsigned char status;
-    short accXimu;
-    short accYimu;
-    short accZimu;
-    unsigned char data[2];
+    sHD_IMU_OutPut out;
 } sAttrImu;
 
-int imuTaskId(psRun run);
-void imuLoop(void const *argument);
+static void imuLoop(void const *argument);
 
-const osThreadDef_t psThreadDefImu = {.name = "taskImu",
+const osThreadDef_t ps_threadDefImu = {.name = "taskImu",
                                       .pthread = imuLoop,
-                                      .tpriority = osPriorityRealtime,
+                                      .tpriority = osPriorityLow,
                                       .instances = 0,
-                                      .stacksize = 192};
+                                      .stacksize = 128};
 static psRun runner;
-
 
 void imuTask_Init(void)
 {
-    HAL_I2C_Init(&hi2c1);
+    runner = psRunNew(&ps_threadDefImu, sizeof(sAttrImu));
 
-    runner = psRunNew(&psThreadDefImu, sizeof(sAttrImu));
-    sAttrImu *atr = (sAttrImu *)pvRunAttr(runner);
-
-    imuTaskId(runner);
-
-    atr->data[0] = LIS3MDL_REG_CTRL_1;
-    atr->data[1] = (0b0111 << 4) | 0b0111;
-    HAL_I2C_Master_Transmit(&hi2c1, LIS3MDL_I2C_ADDR, atr->data, 2, 1);
-
-    atr->data[0] = LIS3MDL_REG_CTRL_4;
-    atr->data[1] = (0b00001000);
-    HAL_I2C_Master_Transmit(&hi2c1, LIS3MDL_I2C_ADDR, atr->data, 2, 1);
+    HD_IMU_Identify();
+    HD_IMU_Init();
 }
 
 void runImuFree(psRun run)
 {
-    HAL_I2C_DeInit(&hi2c1);
+    HD_IMU_DeInit();
     vRunnerFree(run);
-}
-
-int imuTaskId(psRun run)
-{
-    sAttrImu *atr = (sAttrImu *)pvRunAttr(run);
-
-    atr->regAdd = LIS3MDL_REG_WHO_AM_I;
-
-    HAL_I2C_Master_Transmit(&hi2c1, LIS3MDL_I2C_ADDR, &atr->regAdd, 1, 1);
-
-    return HAL_I2C_Master_Receive(&hi2c1, LIS3MDL_I2C_ADDR, &atr->devId, 1, 1);
 }
 
 /**                       "xacc 1234567"   */
@@ -79,21 +45,17 @@ int imuTaskId(psRun run)
 
 static char imuOutpuStr[] = IMU_OUT_X_STR_DEF;
 
-int imuOutput(void *run)
+int32_t imuOutput(void *run)
 {
-    osDelay(500);
-    
-    sAttrImu *atr = (sAttrImu *)pvRunAttr(run);
+    osDelay(1000);
 
-    atr->regAdd = (0x80 | LIS3MDL_REG_OUT_X_L);
+    sAttrImu *atr = (sAttrImu *)pv_attr(run);
 
-    HAL_I2C_Master_Transmit(&hi2c1, LIS3MDL_I2C_ADDR, &atr->regAdd, 1, 1);
-    HAL_I2C_Master_Receive(&hi2c1, LIS3MDL_I2C_ADDR, (unsigned char *)&atr->accXimu, 6, 1);
+    HD_IMU_Read_Outputs(&atr->out);
 
-    assert(sizeof(imuOutpuStr) > sprintf(imuOutpuStr, IMU_OUT_X_STR_FMT, atr->accXimu));
+    assert(sizeof(imuOutpuStr) > sprintf(imuOutpuStr, IMU_OUT_X_STR_FMT, atr->out.i16accXimu));
 
-    //vLog(imuOutpuStr, eLOG_LEVEL_INFO, 0);
-
+    vLog(imuOutpuStr, eLOG_LEVEL_INFO, 0);
 
     return HAL_OK;
 }
@@ -104,7 +66,7 @@ int imuOutput(void *run)
  * @retval None
  */
 
-void imuLoop(void const *argument)
+static void imuLoop(void const *argument)
 {
     /* Infinite loop */
     for (;;)

@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-void vExtFlashTask_Init(void);
+void flhTask_Init(void);
 
 int32_t i32ExtFlashTask_Rdata(uint8_t lun,
                               uint8_t *buf,

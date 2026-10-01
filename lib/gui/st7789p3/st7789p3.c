@@ -82,7 +82,7 @@ static int32_t iSt7789Rotate(void *pvDrv, const eGuiEnum angle)
 }
 
 static int32_t iSt7789Upload(const uint8_t *const data,
-                         uint32_t bufSize)
+                             uint32_t bufSize)
 {
     if (!data | (bufSize > UINT16_MAX))
     {
@@ -96,7 +96,7 @@ static int32_t iSt7789Upload(const uint8_t *const data,
 }
 
 static int32_t iSt7789UploadCont(const uint8_t *const data,
-                             uint32_t bufSize)
+                                 uint32_t bufSize)
 {
     if (!data | (bufSize > UINT16_MAX))
     {
@@ -112,9 +112,9 @@ static int32_t iSt7789UploadCont(const uint8_t *const data,
 // TODO: add st7789 hal managements
 static int32_t iSt7789Dimm(void *pvDrv, const uint8_t width)
 {
-    stop_pwm();
-    int32_t ret = set_pwm(width * 10);
-    start_pwm();
+    pwm_stop();
+    int32_t ret = pwm_set_dc(width * 10);
+    pwm_start();
     return ret;
 }
 
@@ -181,8 +181,8 @@ int32_t iSt7789SetScroll(void *pvDrv, short scr)
     struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
 
     uint8_t data[] = {driver->bfa >> 8, driver->bfa & 0xff,
-                            driver->vsa >> 8, driver->vsa & 0xff,
-                            driver->tfa >> 8, driver->tfa & 0xff};
+                      driver->vsa >> 8, driver->vsa & 0xff,
+                      driver->tfa >> 8, driver->tfa & 0xff};
 
     iSt7789_cmd(st77xx_vsmod);
     iSt7789_data(data, sizeof(data)); // Set color mode, RGB666
@@ -257,12 +257,11 @@ int32_t iSt7789p3Init(void *pvDrv, void *pvFuncs)
     driver->tfa = 0;
     driver->vsa = 320;
 
-    start_pwm();
-    spi_unsel();
+    pwm_start();
 
-    lcd_assert_rst_pin();
+    rst_pin_active();
     sleep(150);
-    lcd_deassert_rst_pin();
+    rst_pin_inactive();
     sleep(150);
 
     iSt7789_cmd(st77xx_swreset); // Software reset, no arguments, delay >120ms

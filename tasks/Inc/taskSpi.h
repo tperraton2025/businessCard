@@ -12,7 +12,7 @@ typedef struct spiDmaRequest
 
 typedef spiDmaRequest_t *spiDmaRequest_h;
 
-void spiTaskInit(void);
+void spiTask_Init(void);
 void spiTaskDestroy(void);
 
 spiDmaRequest_h spiDmaRequest(void);

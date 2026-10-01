@@ -35,7 +35,7 @@ static guiTaskRunner_h guiRunner = NULL;
 static void startguiTask(void const *argument);
 HAL_StatusTypeDef spi1TxDMA(const uint8_t *data, size_t size);
 
-void guiTaskInit(void)
+void guiTask_Init(void)
 {
     osThreadDef(guiTask, startguiTask, osPriorityHigh, 0, 2048);
     guiTaskHandle = osThreadCreate(osThread(guiTask), NULL);

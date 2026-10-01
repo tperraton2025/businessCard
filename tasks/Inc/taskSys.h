@@ -10,7 +10,6 @@ typedef enum
     SYS_CMD_PAUSE_REPLAY,
 } sysCmd_t;
 
-HAL_StatusTypeDef systemTaskInit(void);
-void systemTaskLoop(void);
+void sysTask_Init(void); 
 
 #endif

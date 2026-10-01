@@ -28,7 +28,7 @@ static spiTaskRunner_h spiRunner = NULL;
 static void startSpiTask(void const *argument);
 unsigned int spi1TransmitDma(unsigned char *data, size_t size);
 
-void spiTaskInit(void)
+void spiTask_Init(void)
 {
     osThreadDef(spiTask, startSpiTask, osPriorityRealtime, 0, 128);
     spiTaskHandle = osThreadCreate(osThread(spiTask), NULL);

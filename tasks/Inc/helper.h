@@ -54,7 +54,11 @@ const char *pccLogGetStr(void *);
 
 struct sRun *psRunNew(const osThreadDef_t *, uint32_t);
 void vRunnerFree(struct sRun *);
-void *pvRunAttr(struct sRun *);
-osThreadId psThreadFromRunner(psRun);
+void *pv_attr(struct sRun *);
+
+osThreadId ps_thread(psRun);
+
+
+void vRunPostStackHighWaterMark(void);
 
 #endif

@@ -42,12 +42,12 @@ void vRunnerFree(struct sRun *run)
     free(run);
 }
 
-void *pvRunAttr(struct sRun *run)
+void *pv_attr(struct sRun *run)
 {
     return (run)->attr;
 }
 
-osThreadId psThreadFromRunner(psRun psRun)
+osThreadId ps_thread(psRun psRun)
 {
     return psRun->id;
 }

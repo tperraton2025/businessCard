@@ -12,42 +12,43 @@
 
 ######################################
 # target
-######################################
-TARGET = stm32g491cc
+###################################### 
 
+include targets/Makefile
 
 ######################################
 # building variables
 ######################################
-# debug build?
+# debug build
 DEBUG = 1
 # optimization
 OPT = -Og
-
-
+ 
 #######################################
 # paths
 #######################################
 # Build path
 BUILD_DIR = build
+OBJECTS_DIR = build/objects
+OUTPUT_DIR = build/output
 
-MK_INCLUDES = lib/Makefile tasks/Makefile Middlewares/Makefile
+MK_INCLUDES = 		 \
+lib/Makefile 		 \
+tasks/Makefile 		 \
+Middlewares/Makefile \
+USB_Device/Makefile	 \
 
 ######################################
 # source
 ######################################
 # C sources
-C_SOURCES =  \
-FATFS/App/app_fatfs.c \
-FATFS/Target/user_diskio.c \
-USB_Device/App/usb_device.c \
-USB_Device/App/usbd_desc.c \
-USB_Device/Target/usbd_conf.c \
-USB_Device/App/usbd_storage_if.c
+C_SOURCES =  			\
+FATFS/App/app_fatfs.c 	\
+FATFS/Target/user_diskio.c
 
 
 # ASM sources
-ASM_SOURCES =  \
+ASM_SOURCES =  		\
 startup_stm32g491xx.s
 
 # ASMM sources
@@ -74,68 +75,38 @@ SZ = $(PREFIX)size
 endif
 HEX = $(CP) -O ihex
 BIN = $(CP) -O binary -S
- 
-#######################################
-# CFLAGS
-#######################################
-# cpu
-CPU = -mcpu=cortex-m4
-
-# fpu
-FPU = -mfpu=fpv4-sp-d16
-
-# float-abi
-FLOAT-ABI = -mfloat-abi=hard
-
-# mcu
-MCU = $(CPU) -mthumb $(FPU) $(FLOAT-ABI)
 
 # macros for gcc
 # AS defines
-AS_DEFS = 
+AS_DEFS +=
 
 # C defines
-C_DEFS =  \
--DUSE_HAL_DRIVER \
--DSTM32G491xx \
+C_DEFS +=  			\
+-DUSE_HAL_DRIVER 	\
 -DSTM32_THREAD_SAFE_STRATEGY=4
 
 
 # AS includes
 AS_INCLUDES =  \
--ICore/Inc \
 -IFATFS/Target \
--IFATFS/App \
--IUSB_Device/App \
--IUSB_Device/Target \
--IDrivers/STM32G4xx_HAL_Driver/Inc \
--IDrivers/STM32G4xx_HAL_Driver/Inc/Legacy \
--IMiddlewares/Third_Party/FreeRTOS/Source/include \
--IMiddlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS \
--IMiddlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F \
--IMiddlewares/Third_Party/FatFs/src \
--IMiddlewares/ST/STM32_USB_Device_Library/Core/Inc \
--IMiddlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc \
--IDrivers/CMSIS/Device/ST/STM32G4xx/Include \
--IDrivers/CMSIS/Include
+-IFATFS/App 	
 
 # C includes
-C_INCLUDES =  \
--IFATFS/Target \
--IFATFS/App \
--IUSB_Device/App \
--IUSB_Device/Target \
--IDrivers/STM32G4xx_HAL_Driver/Inc \
--IDrivers/STM32G4xx_HAL_Driver/Inc/Legacy \
--IDrivers/CMSIS/Device/ST/STM32G4xx/Include \
--IDrivers/CMSIS/Include
+C_INCLUDES =  	\
+-IFATFS/Target 	\
+-IFATFS/App
 
-include ${MK_INCLUDES}
+include $(MK_INCLUDES)
 
 # compile gcc flags
-ASFLAGS = $(MCU) $(AS_DEFS) $(AS_INCLUDES) $(OPT) -Wall -fdata-sections -ffunction-sections
+ASFLAGS = 									\
+$(MCU) $(AS_DEFS) $(AS_INCLUDES) $(OPT) 	\
+-Wall -fdata-sections -ffunction-sections
 
-CFLAGS += $(MCU) $(C_DEFS) $(C_INCLUDES) $(OPT) -Wall -fdata-sections -Werror -ffunction-sections
+CFLAGS += 									\
+$(MCU) $(C_DEFS) $(C_INCLUDES) $(OPT) 		\
+-Wall -fdata-sections 						\
+-Werror -ffunction-sections
 
 ifeq ($(DEBUG), 1)
 CFLAGS += -g -gdwarf-2
@@ -155,44 +126,70 @@ LDSCRIPT = STM32G491XX_FLASH.ld
 # libraries
 LIBS = -lc -lm -lnosys 
 LIBDIR = 
-LDFLAGS = $(MCU) -specs=nano.specs -T$(LDSCRIPT) $(LIBDIR) $(LIBS) -Wl,-Map=$(BUILD_DIR)/$(TARGET).map,--cref -Wl,--gc-sections -Wl,--print-memory-usage -Wall #Wl,--no-print-map-discarded
+LDFLAGS = $(MCU) -specs=nano.specs 				\
+-T$(LDSCRIPT) $(LIBDIR) $(LIBS) 				\
+-Wl,-Map=$(OUTPUT_DIR)/$(TARGET).map,--cref 	\
+-Wl,--gc-sections 								\
+-Wl,--print-memory-usage 						\
+-Wall 
 
 # default action: build all
-all: $(BUILD_DIR)/$(TARGET).elf $(BUILD_DIR)/$(TARGET).hex $(BUILD_DIR)/$(TARGET).bin
+all: 							\
+$(TARGET)
+
+$(TARGET):  					\
+$(OUTPUT_DIR)/$(TARGET).elf 	\
+$(OUTPUT_DIR)/$(TARGET).hex 	\
+$(OUTPUT_DIR)/$(TARGET).bin
+
 
 
 #######################################
 # build the application
 #######################################
+
 # list of objects
-OBJECTS = $(addprefix $(BUILD_DIR)/,$(notdir $(C_SOURCES:.c=.o)))
+OBJECTS = \
+$(addprefix $(OBJECTS_DIR)/,$(notdir $(C_SOURCES:.c=.o)))
 vpath %.c $(sort $(dir $(C_SOURCES)))
+
 # list of ASM program objects
-OBJECTS += $(addprefix $(BUILD_DIR)/,$(notdir $(ASM_SOURCES:.s=.o)))
+OBJECTS += \
+$(addprefix $(OBJECTS_DIR)/,$(notdir $(ASM_SOURCES:.s=.o)))
 vpath %.s $(sort $(dir $(ASM_SOURCES)))
-OBJECTS += $(addprefix $(BUILD_DIR)/,$(notdir $(ASMM_SOURCES:.S=.o)))
+
+# list of ASMM program objects
+OBJECTS += \
+$(addprefix $(OBJECTS_DIR)/,$(notdir $(ASMM_SOURCES:.S=.o)))
 vpath %.S $(sort $(dir $(ASMM_SOURCES)))
 
-$(BUILD_DIR)/%.o: %.c Makefile | $(BUILD_DIR) 
-	$(CC) -c $(CFLAGS) -Wa,-a,-ad,-alms=$(BUILD_DIR)/$(notdir $(<:.c=.lst)) $< -o $@
 
-$(BUILD_DIR)/%.o: %.s Makefile | $(BUILD_DIR)
+# objects recipes
+$(OBJECTS_DIR)/%.o: %.c Makefile | $(OBJECTS_DIR)
+	$(CC) -c $(CFLAGS) -Wa,-a,-ad,-alms=$(OBJECTS_DIR)/$(notdir $(<:.c=.lst)) $< -o $@
+$(OBJECTS_DIR)/%.o: %.s Makefile | $(OBJECTS_DIR)
 	$(AS) -c $(CFLAGS) $< -o $@
-$(BUILD_DIR)/%.o: %.S Makefile | $(BUILD_DIR)
+$(OBJECTS_DIR)/%.o: %.S Makefile | $(OBJECTS_DIR)
 	$(AS) -c $(CFLAGS) $< -o $@
 
-$(BUILD_DIR)/$(TARGET).elf: $(OBJECTS) Makefile
+
+# output files recipes
+$(OUTPUT_DIR)/$(TARGET).elf: $(OBJECTS) Makefile
 	$(CC) $(OBJECTS) $(LDFLAGS) -o $@
 	$(SZ) $@
-
-$(BUILD_DIR)/%.hex: $(BUILD_DIR)/%.elf | $(BUILD_DIR)
-	$(HEX) $< $@
-	
-$(BUILD_DIR)/%.bin: $(BUILD_DIR)/%.elf | $(BUILD_DIR)
+$(OUTPUT_DIR)/%.hex: $(OUTPUT_DIR)/%.elf | $(OUTPUT_DIR)
+	$(HEX) $< $@	
+$(OUTPUT_DIR)/%.bin: $(OUTPUT_DIR)/%.elf | $(OUTPUT_DIR)
 	$(BIN) $< $@	
 	
+$(OUTPUT_DIR):
+	mkdir -p $@
+
+$(OBJECTS_DIR):
+	mkdir -p $@
+
 $(BUILD_DIR):
-	mkdir $@		
+	mkdir -p $@
 
 #######################################
 # clean up

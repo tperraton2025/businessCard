@@ -4,9 +4,9 @@
 #include <core_assert.h>
 #include <stdio.h>
 #include <taskGui.h>
-#include <taskI2s.h>
 #include <taskMp3.h>
 #include <taskSys.h>
+#include <task_i2s.h>
 
 #define MINIMP3_ONLY_MP3
 #define MINIMP3_NO_STDIO
@@ -18,116 +18,125 @@
 #include <minimp3.h>
 #include <rodata_files.h>
 
-typedef struct mp3TaskRunner
+typedef struct
 {
     mp3dec_t mp3d;
     mp3dec_frame_info_t info;
+
     mp3d_sample_t *pcmBuffer;
-    unsigned char *input_ptr;
-    unsigned char *input_end;
-    sPcmReq_h pcmRequest;
+    uint8_t *input_ptr;
+    uint8_t *input_end;
+
+    psPcmReq pcmRequest;
     osMessageQId sysCmdQueue;
-    unsigned short sysCmd;
-} mp3TaskRunner_t;
+    uint16_t sysCmd;
+} sAttrMp3Dec;
 
-static mp3TaskRunner_h mp3RunnerHandle = NULL;
+void mp3Task_Loop(const void *);
 
-void vRunPostStackHighWaterMark(void);
+const osThreadDef_t ps_DefMp3 = {.name = "mp3Task",
+                                 .pthread = mp3Task_Loop,
+                                 .tpriority = osPriorityNormal,
+                                 .instances = 0,
+                                 .stacksize = 5120U};
+static psRun runner_mp3;
 
-mp3TaskRunner_h mp3TaskInit(void)
+void mp3Task_Init(void)
 {
-    mp3TaskRunner_h mp3Runner = NULL;
+    runner_mp3 = psRunNew(&ps_DefMp3, sizeof(sAttrMp3Dec));
 
-    mp3Runner = pvPortMalloc(sizeof(mp3TaskRunner_t));
+    sAttrMp3Dec *atr = (sAttrMp3Dec *)pv_attr(runner_mp3);
 
-    if (mp3Runner)
+    if (atr)
     {
-        memset(mp3Runner, 0, sizeof(mp3TaskRunner_t));
+        memset(atr, 0, sizeof(sAttrMp3Dec));
 
-        mp3dec_init(&mp3Runner->mp3d);
-        mp3Runner->pcmRequest = sPcmRequest();
-        GOTO_IF(!mp3Runner->pcmRequest, fail);
-
-        osMessageQDef_t mqdef = {.queue_sz = 4, .item_sz = sizeof(unsigned short)};
-        
-        mp3Runner->sysCmdQueue = osMessageCreate(&mqdef, NULL);
-
-        GOTO_IF(!mp3Runner->sysCmdQueue, fail);
-
-        mp3RunnerHandle = mp3Runner;
-
-        while (SYS_CMD_PAUSE_REPLAY != mp3Runner->sysCmd)
+        mp3dec_init(&atr->mp3d);
+        atr->pcmRequest = sPcmRequest();
+        if (atr->pcmRequest)
         {
-            xQueueReceive(mp3Runner->sysCmdQueue, &mp3Runner->sysCmd, (TickType_t)HAL_MAX_DELAY);
-        }
+            osMessageQDef_t mqdef = {.queue_sz = 4, .item_sz = sizeof(uint16_t)};
 
-        vLog("MP3 play", eLOG_LEVEL_INFO, xTaskGetTickCount());
-        mp3Runner->sysCmd = SYS_CMD_NONE;
-    }
-    return mp3Runner;
-
-fail:
-    if (mp3Runner->sysCmdQueue)
-    {
-        osMessageDelete(mp3Runner->sysCmdQueue);
-    }
-    vPortFree(mp3Runner->pcmRequest);
-    vPortFree(mp3Runner);
-
-    return mp3Runner;
-}
-
-void mp3TaskDest(mp3TaskRunner_h mp3Runner)
-{
-    vPortFree(mp3Runner->pcmRequest);
-    vPortFree(mp3Runner);
-}
-
-void mp3TaskDecode(mp3TaskRunner_h mp3Runner, const unsigned char *mp3start, const unsigned char *mp3end)
-{
-
-    int mp3samplesCnt = 0;
-
-    mp3Runner->input_ptr = (unsigned char *)mp3start;
-    mp3Runner->input_end = (unsigned char *)mp3end;
-
-    while (mp3Runner->input_ptr)
-
-    {
-        xQueueReceive(mp3Runner->sysCmdQueue, &mp3Runner->sysCmd, (TickType_t)0);
-
-        mp3samplesCnt = mp3dec_decode_frame(&mp3Runner->mp3d,
-                                            mp3Runner->input_ptr,
-                                            mp3Runner->input_end - mp3Runner->input_ptr,
-                                            psPcmReqGetData(mp3Runner->pcmRequest),
-                                            &mp3Runner->info);
-        mp3Runner->input_ptr += mp3Runner->info.frame_bytes;
-
-        if (!mp3samplesCnt)
-        {
-            mp3Runner->input_ptr = NULL;
-            vRunPostStackHighWaterMark();
-        }
-        else if (SYS_CMD_PAUSE_REPLAY == mp3Runner->sysCmd)
-        {
-            vLog("MP3 pause", eLOG_LEVEL_INFO, xTaskGetTickCount());
-            xQueueReceive(mp3Runner->sysCmdQueue, &mp3Runner->sysCmd, (TickType_t)HAL_MAX_DELAY);
-            vLog("MP3 resume", eLOG_LEVEL_INFO, xTaskGetTickCount());
-            mp3Runner->sysCmd = SYS_CMD_NONE;
-        }
-        else
-        {
-            i2sSendPcmPacket(mp3Runner->pcmRequest, psPcmReqGetData(mp3Runner->pcmRequest), mp3samplesCnt);
+            atr->sysCmdQueue = osMessageCreate(&mqdef, NULL);
+            return;
         }
     }
+
+    if (atr->sysCmdQueue)
+    {
+        osMessageDelete(atr->sysCmdQueue);
+    }
+    vPortFree(atr->pcmRequest);
+    vPortFree(atr);
 }
 
-BaseType_t mp3SendCmd(unsigned short sysCmd)
+void mp3Task_Loop(const void *arg)
 {
-    if (mp3RunnerHandle)
-        return xQueueSend(mp3RunnerHandle->sysCmdQueue, &sysCmd, 0);
+    sAttrMp3Dec *atr = (sAttrMp3Dec *)pv_attr(runner_mp3);
+
+    while (SYS_CMD_PAUSE_REPLAY != atr->sysCmd)
+    {
+        xQueueReceive(atr->sysCmdQueue, &atr->sysCmd, (TickType_t)HAL_MAX_DELAY);
+    }
+
+    vLog("MP3 play", eLOG_LEVEL_INFO, xTaskGetTickCount());
+
+    atr->sysCmd = SYS_CMD_NONE;
+
+    for (;;)
+    {
+        int32_t samples = 0;
+        atr->input_ptr = (uint8_t *)torgue;
+        atr->input_end = (uint8_t *)(torgue + sizeof(torgue));
+
+        while (atr->input_ptr)
+        {
+            xQueueReceive(atr->sysCmdQueue, &atr->sysCmd, (TickType_t)0);
+
+            samples = mp3dec_decode_frame(&atr->mp3d,
+                                          atr->input_ptr,
+                                          atr->input_end - atr->input_ptr,
+                                          pi16_PcmData(atr->pcmRequest),
+                                          &atr->info);
+            atr->input_ptr += atr->info.frame_bytes;
+
+            if (!samples)
+            {
+                atr->input_ptr = NULL;
+                vRunPostStackHighWaterMark();
+            }
+
+            else if (SYS_CMD_PAUSE_REPLAY == atr->sysCmd)
+            {
+                vLog("MP3 pause", eLOG_LEVEL_INFO, xTaskGetTickCount());
+                xQueueReceive(atr->sysCmdQueue,
+                              &atr->sysCmd,
+                              (TickType_t)HAL_MAX_DELAY);
+
+                vLog("MP3 resume", eLOG_LEVEL_INFO, xTaskGetTickCount());
+                atr->sysCmd = SYS_CMD_NONE;
+            }
+            else
+            {
+                vi2sTask_SendPacket(atr->pcmRequest,
+                                    pi16_PcmData(atr->pcmRequest),
+                                    samples);
+            }
+        }
+    }
+}
+
+BaseType_t u32_TaskMp3_SendCmd(uint16_t sysCmd)
+{
+    if (ps_thread(runner_mp3))
+    {
+        return xQueueSend(((sAttrMp3Dec *)pv_attr(runner_mp3))->sysCmdQueue,
+                          &sysCmd, 0);
+    }
     else
+    {
         return HAL_OK;
+    }
 }
 
 #define WATERMARK_DFT "max task name len 0123456"

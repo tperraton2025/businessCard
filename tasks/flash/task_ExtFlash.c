@@ -37,13 +37,13 @@ typedef struct sAttrFlash
  * @brief initialises and runs
  *
  */
-void vExtFlashTask_Init(void)
+void flhTask_Init(void)
 {
     MX_QUADSPI1_Init();
 
     runner = psRunNew(&psDefFlash, sizeof(sAttrFlash));
 
-    sAttrFlash *attr = (sAttrFlash *)pvRunAttr(runner);
+    sAttrFlash *attr = (sAttrFlash *)pv_attr(runner);
     iTaskMsgQueue(&attr->sFsMessages, 8, sizeof(void *));
 }
 
@@ -72,7 +72,7 @@ void vExtFlashTask_Loop(void const *argument)
 void HD_QSPI_TxCpltCallBack()
 {
     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-    vTaskNotifyGiveFromISR(psThreadFromRunner(runner),
+    vTaskNotifyGiveFromISR(ps_thread(runner),
                            &xHigherPriorityTaskWoken);
     portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 }
@@ -80,7 +80,7 @@ void HD_QSPI_TxCpltCallBack()
 void HD_QSPI_RxCpltCallBack()
 {
     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-    vTaskNotifyGiveFromISR(psThreadFromRunner(runner),
+    vTaskNotifyGiveFromISR(ps_thread(runner),
                            &xHigherPriorityTaskWoken);
     portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 }

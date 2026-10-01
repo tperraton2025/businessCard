@@ -2,68 +2,88 @@
 #include <main.h>
 #include <rodata_files.h>
 
-#include <gpio.h>
+#include <HD_GPIO.h>
 
 #include <taskGui.h>
-#include <taskI2s.h>
 #include <taskMp3.h>
 #include <taskSys.h>
+#include <task_i2s.h>
 
 #include <core_util.h>
 #include <stdio.h>
 
-typedef struct systemRunner
+typedef struct
 {
-    osMessageQId touchQueueHandle;
-    sPcmReq_h pcmRequest;
-} systemRunner_t;
+    osMessageQId psQueue_Touch;
+    psPcmReq ps_pcm_req;
+} sAttr_Sys;
 
-typedef struct systemRunner *systemRunner_h;
-systemRunner_t SysRunner;
+void sysTask_Loop(const void *);
 
-HAL_StatusTypeDef systemTaskInit(void)
+const osThreadDef_t ps_DefSys = {.name = "startSystCtl",
+                                 .pthread = sysTask_Loop,
+                                 .tpriority = osPriorityHigh,
+                                 .instances = 0,
+                                 .stacksize = 192U};
+
+static psRun runner;
+
+void sysTask_Init(void)
 {
+    runner = psRunNew(&ps_DefSys, sizeof(sAttr_Sys));
+
+    sAttr_Sys *atr = (sAttr_Sys *)pv_attr(runner);
+
     osMessageQDef(touchQueue, 8, uint16_t);
-    SysRunner.touchQueueHandle = osMessageCreate(osMessageQ(touchQueue), NULL);
-    SysRunner.pcmRequest = sPcmRequest();
-
-    return SysRunner.pcmRequest ? HAL_OK : HAL_ERROR;
+    atr->psQueue_Touch = osMessageCreate(osMessageQ(touchQueue), NULL);
+    atr->ps_pcm_req = sPcmRequest();
 }
 
-void systemTaskLoop(void)
+void sysTask_Loop(const void *arg)
 {
+    sAttr_Sys *atr = (sAttr_Sys *)pv_attr(runner);
+
     for (;;)
     {
         uint16_t GPIO_Pin = 0;
-        uint32_t ret = xQueueReceive(SysRunner.touchQueueHandle, &GPIO_Pin, 1000);
+        uint32_t ret = xQueueReceive(atr->psQueue_Touch, &GPIO_Pin, 1000);
 
         if (ret == pdPASS)
         {
             if (GPIO_Pin == TOUCH_SET_Pin)
             {
-                mp3SendCmd(SYS_CMD_PAUSE_REPLAY);
+                u32_TaskMp3_SendCmd(SYS_CMD_PAUSE_REPLAY);
             }
             else if (GPIO_Pin == TOUCH_UP_Pin || GPIO_Pin == TOUCH_DOWN_Pin)
             {
-                i2sSendCmd(GPIO_Pin == TOUCH_UP_Pin ? SYS_CMD_VOL_UP : SYS_CMD_VOL_DOWN);
+                u32_TaskI2s_SendCmd(GPIO_Pin == TOUCH_UP_Pin ? SYS_CMD_VOL_UP : SYS_CMD_VOL_DOWN);
             }
-            vLog(gpioNameGet(GPIOC, GPIO_Pin), eLOG_LEVEL_DEBUG, 0);
-            i2sSendPcmPacket(SysRunner.pcmRequest, (int16_t *)systemSoundClick, ARRAY_DIM(systemSoundClick));
+            
+            vLog(HD_Gpio_ExtiName(GPIO_Pin),
+                 eLOG_LEVEL_DEBUG,
+                 0);
+
+            vi2sTask_SendPacket(atr->ps_pcm_req,
+                                (int16_t *)systemSoundClick,
+                                ARRAY_DIM(systemSoundClick));
         }
     }
 }
 
-void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+void HD_GPIO_EXTI_Callback(uint16_t u16_pin)
 {
     BaseType_t pxHigherPriorityTaskWoken = 0;
+    sAttr_Sys *atr = (sAttr_Sys *)pv_attr(runner);
 
-    switch (GPIO_Pin)
+    switch (u16_pin)
     {
     case TOUCH_SET_Pin:
     case TOUCH_UP_Pin:
     case TOUCH_DOWN_Pin:
     {
-        xQueueSendFromISR(SysRunner.touchQueueHandle, &GPIO_Pin, &pxHigherPriorityTaskWoken);
+        xQueueSendFromISR(atr->psQueue_Touch,
+                          &u16_pin,
+                          &pxHigherPriorityTaskWoken);
         break;
     }
     default:

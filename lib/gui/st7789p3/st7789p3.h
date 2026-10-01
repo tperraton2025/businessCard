@@ -1,8 +1,8 @@
 #ifndef ST7789P3_H
 #define ST7789P3_H
 
+#include <sLcd.h>
 #include <sRgb.h>
-#include <sLcd.h> 
 
 #define max(_a, _b) (_a > _b ? _a : _b)
 #define min(_a, _b) (_a < _b ? _a : _b)
@@ -12,32 +12,25 @@
 #define ST7789P3_300x76
 
 #ifdef ST7789P3_300x76
-#define ST7789_HEIGHT (284U) // max columns / MV = 0 in MADCTL
-#define ST7789_WIDTH (76U)   // max rows / MV = 0 in MADCTL
-#define ST7789_PIXELS_CNT ((uint32_t)(ST7789_HEIGHT * ST7789_WIDTH))
+#define ST7789_HEIGHT (284U)
+#define ST7789_WIDTH (76U)
 
-#define ST7789_XS (((82U))) // min rows
-#define ST7789_YS (((18U))) // min columns
+#define ST7789_XS (((82U)))
+#define ST7789_YS (((18U)))
 
 #define RASET_MAX (239)
 #define CASET_MAX (319)
 #endif
 
 #ifdef ST7789VW_240x240
-#define ST7789_HEIGHT ((uint16_t)(120U)) // max columns / MV = 0 in MADCTL
-#define ST7789_WIDTH ((uint16_t)(120U))  // max rows / MV = 0 in MADCTL
+#define ST7789_HEIGHT ((uint16_t)(240U)) // max columns / MV = 0 in MADCTL
+#define ST7789_WIDTH ((uint16_t)(240U))  // max rows / MV = 0 in MADCTL
 
-#define ST7789_XS (((60U)))                       // min rows
-#define ST7789_XE (((ST7789_XS + ST7789_WIDTH)))  // max rows
-#define ST7789_YS (((60U)))                       // min columns
-#define ST7789_YE (((ST7789_HEIGHT + ST7789_YS))) // max columns
+#define ST7789_XS (((60U)))
+#define ST7789_XE (((ST7789_XS + ST7789_WIDTH)))
+#define ST7789_YS (((60U)))
+#define ST7789_YE (((ST7789_HEIGHT + ST7789_YS)))
 #endif
-
-#define ST7789_MARGIN_X (10U)
-#define ST7789_MARGIN_Y (45U)
-#define WINDOW_PIXELS (ST7789_WIDTH * ST7789_HEIGHT)
-#define CHARS_COLS_LEN (5U) // number of columns for chars
-#define CHARS_ROWS_LEN (8U) // number of rows for chars
 
 #define MADCTL_MY (1U << 7U)
 #define MADCTL_MX (1U << 6U)

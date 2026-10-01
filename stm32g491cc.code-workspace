@@ -2,6 +2,9 @@
 	"folders": [
 		{
 			"path": "."
+		},
+		{
+			"path": "../F401RE-ST7789"
 		}
 	],
 	"settings": {}
