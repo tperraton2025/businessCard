@@ -1,5 +1,5 @@
 #include "gifdec.h"
-#include <helper.h>
+#include <task_helpers.h>
 #include <projport.h>
 #include <stdio.h>
 #include <string.h>

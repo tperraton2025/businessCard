@@ -1,5 +1,5 @@
 #include <ansi.h>
-#include <helper.h>
+#include <task_helpers.h>
 
 #include <sString.h>
 #include <tasks.h>
@@ -11,53 +11,53 @@
 
 struct sTaskMsg
 {
-    eTaskEnum id;
-    void *data;
+  eTaskEnum id;
+  void *data;
 };
 
 struct sRun
 {
-    osThreadId id;
-    void *attr;
+  osThreadId id;
+  void *attr;
 };
 
 struct sRun *psRunNew(const osThreadDef_t *thdef,
                       uint32_t attrSz)
 {
-    struct sRun *ret = malloc(sizeof(struct sRun));
-    assert(ret);
-    memset(ret, 0, sizeof(struct sRun));
+  struct sRun *ret = malloc(sizeof(struct sRun));
+  assert(ret);
+  memset(ret, 0, sizeof(struct sRun));
 
-    ret->attr = malloc(attrSz);
-    assert(ret->attr);
-    memset(ret->attr, 0, attrSz);
+  ret->attr = malloc(attrSz);
+  assert(ret->attr);
+  memset(ret->attr, 0, attrSz);
 
-    ret->id = osThreadCreate(thdef, NULL);
+  ret->id = osThreadCreate(thdef, NULL);
 
-    return ret;
+  return ret;
 }
 
 void vRunnerFree(struct sRun *run)
 {
-    free(run->attr);
-    free(run);
+  free(run->attr);
+  free(run);
 }
 
 void *pv_attr(struct sRun *run)
 {
-    return (run)->attr;
+  return (run)->attr;
 }
 
 osThreadId ps_thread(psRun psRun)
 {
-    return psRun->id;
+  return psRun->id;
 }
 
 void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
 {
-    while (1)
-    {
-    }
+  while (1)
+  {
+  }
 }
 
 /**
@@ -70,17 +70,19 @@ void MX_FREERTOS_Init(void)
   /* Create the thread(s) */
 
   sysTask_Init();
-
+#ifdef ENABLE_IMU
   imuTask_Init();
-
+#endif
+#ifdef ENABLE_FLASH
   flhTask_Init();
-
+#endif
   guiTask_Init();
-
+#ifdef ENABLE_I2S
   i2sTask_Init();
-
+#endif
+#ifdef ENABLE_MP3
   mp3Task_Init();
-
+#endif
   /* add threads, ... */
 }
 

@@ -1,13 +1,6 @@
 #ifndef TASKS_H
 #define TASKS_H
 
-#include <taskGui.h>
-#include <task_i2s.h>
-#include <taskImu.h>
-#include <taskMp3.h>
-#include <task_ExtFlash.h>
-#include <taskSys.h>
-
 typedef enum
 {
     eTASK_INFO,

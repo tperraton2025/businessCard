@@ -4,6 +4,23 @@
 #include <cmsis_os.h>
 #include <stdint.h>
 #include <task.h>
+ 
+#ifdef ENABLE_IMU
+#include <taskImu.h>
+#endif
+#ifdef ENABLE_FLASH
+#include <task_ExtFlash.h>
+#endif 
+#ifdef ENABLE_I2S
+#include <task_i2s.h>
+#endif
+#ifdef ENABLE_MP3
+#include <taskMp3.h>
+#endif 
+
+#include <taskGui.h>
+#include <taskSys.h>
+
 
 void *pvPortMalloc(size_t);
 void *pvPortCalloc(size_t, size_t);
@@ -30,6 +47,7 @@ typedef enum
 
     eTASK_MSG_START,
     eTASK_MSG_LOG,
+    eTASK_MSG_SYS,
     eTASK_MSG_TICK,
     eTASK_MSG_STOP
 } eTaskEnum;
@@ -44,12 +62,11 @@ int iTaskMsgQueue(osMessageQId *psQue,
                   uint32_t u32Its);
 
 void vLogInit(void);
-
-psLogMsg vLogNew(const char *const, uint32_t, uint32_t);
-
 void vLogFree(psLogMsg);
 void vLogTimeMs(uint32_t, uint32_t);
 void vLog(const char *const, uint32_t, uint32_t);
+
+psLogMsg vLogNew(const char *const, uint32_t, uint32_t);
 const char *pccLogGetStr(void *);
 
 struct sRun *psRunNew(const osThreadDef_t *, uint32_t);

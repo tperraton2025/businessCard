@@ -2,7 +2,7 @@
 #define GUI_PORT_H
 
 #include <config.h>
-#include <helper.h>
+#include <task_helpers.h>
 #include <main.h>
 #include <projdefs.h>
 

@@ -1,6 +1,5 @@
 # C sources
 C_SOURCES += \
-lib/gui/st7789p3/st7789p3.c \
 lib/gui/src/sGui.c \
 lib/gui/src/hardware/sLcd.c \
 lib/gui/src/hardware/sRender.c \
@@ -18,6 +17,4 @@ C_INCLUDES +=  \
 -Ilib/gui/src/data/inc \
 -Ilib/gui/src/hardware/inc \
 -Ilib/gui/src/items/inc \
--Ilib/gui/st7789p3/inc \
--Ilib/gui/st7789p3 \
 -Ilib/gui/src

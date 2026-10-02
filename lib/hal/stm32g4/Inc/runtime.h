@@ -1,5 +1,6 @@
 #ifndef RUN_TIME_H
 #define RUN_TIME_H
+#include <tim.h>
 
 uint32_t MX_TimMicroSec_Start(TIM_HandleTypeDef *tim_baseHandle);
 uint32_t sStopWatchStop(TIM_HandleTypeDef *tim_baseHandle);

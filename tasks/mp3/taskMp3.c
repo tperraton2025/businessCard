@@ -1,4 +1,4 @@
-#include <helper.h>
+#include <task_helpers.h>
 #include <main.h>
 
 #include <core_assert.h>
@@ -34,7 +34,7 @@ typedef struct
 
 void mp3Task_Loop(const void *);
 
-const osThreadDef_t ps_DefMp3 = {.name = "mp3Task",
+const osThreadDef_t ps_DefMp3 = {.name = __FILE__,
                                  .pthread = mp3Task_Loop,
                                  .tpriority = osPriorityNormal,
                                  .instances = 0,

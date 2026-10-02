@@ -1,15 +1,26 @@
 # C sources
 C_SOURCES += \
 tasks/taskGui.c \
-tasks/taskImu.c \
-tasks/taskMp3.c \
 tasks/taskSys.c \
-tasks/helper.c \
+tasks/taskHelpers.c \
 tasks/logger.c \
 
 # C includes
 C_INCLUDES +=  	\
 -Itasks/Inc 	\
 
-include tasks/flash/Makefile
+ifdef ENABLE_I2S
 include tasks/i2s/Makefile
+endif
+
+ifdef ENABLE_FLASH
+include tasks/flash/Makefile
+endif
+
+ifdef ENABLE_MP3
+include tasks/mp3/Makefile
+endif
+
+ifdef ENABLE_IMU
+include tasks/imu/Makefile
+endif

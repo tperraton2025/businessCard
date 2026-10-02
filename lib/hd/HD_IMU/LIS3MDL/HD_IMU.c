@@ -39,6 +39,7 @@ int32_t HD_IMU_Identify(void)
     return LIS3MDL_DEV_ID == pu8_ImuData[0];
 }
 
+//TODO: fix all 0 output when mp3 plays
 int32_t HD_IMU_Read_Outputs(sHD_IMU_OutPut *out)
 {
     pu8_ImuData[0] = (0x80 | LIS3MDL_REG_OUT_X_L);

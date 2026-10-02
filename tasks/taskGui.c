@@ -1,18 +1,14 @@
-#define PIXELS_BUF_SIZE (1024 * 3)
-
 #include <main.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
-#include <helper.h>
+#include <task_helpers.h>
 #include <runtime.h>
 #include <taskGui.h>
 #include <taskSys.h>
 
 #include <core_assert.h>
-#include <stm32g4xx_hal_spi.h>
-#include <tim.h>
 
 #include <gifdec.h>
 #include <rodata_files.h>
@@ -40,7 +36,7 @@ void guiTask_Init(void)
     guiTaskHandle = osThreadCreate(osThread(guiTask), NULL);
 }
 
-void guiTaskDestroy(void)
+void guiTask_Free(void)
 {
     if (guiRunner)
     {
@@ -131,7 +127,7 @@ initFailed:
 
     if (guiRunner)
     {
-        guiTaskDestroy();
+        guiTask_Free();
     }
 
     assert_failed((uint8_t *)__func__, __LINE__);
