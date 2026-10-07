@@ -22,7 +22,9 @@
 #include "usbd_storage_if.h"
 
 /* USER CODE BEGIN INCLUDE */
-#include <stdint.h>
+#include <HD_ExtFlash.h>
+#include <stdio.h>
+#include <task_ExtFlash.h>
 /* USER CODE END INCLUDE */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -63,11 +65,10 @@
  */
 
 #define STORAGE_LUN_NBR 1
-#define STORAGE_BLK_NBR 0x10000
-#define STORAGE_BLK_SIZ 0x100
+#define STORAGE_BLK_NBR 512
+#define STORAGE_BLK_SIZ 4096
 
 /* USER CODE BEGIN PRIVATE_DEFINES */
-
 /* USER CODE END PRIVATE_DEFINES */
 
 /**
@@ -207,7 +208,7 @@ int8_t STORAGE_GetCapacity_FS(uint8_t lun,
 int8_t STORAGE_IsReady_FS(uint8_t lun)
 {
   /* USER CODE BEGIN 4 */
-  return (USBD_OK);
+  return !HD_Flash_Ready();
   /* USER CODE END 4 */
 }
 
@@ -234,6 +235,12 @@ int8_t STORAGE_Read_FS(uint8_t lun,
                        uint16_t blk_len)
 {
   /* USER CODE BEGIN 6 */
+  iExtFlash_Rdata(blk_addr * STORAGE_BLK_SIZ,
+                  buf,
+                  blk_len * STORAGE_BLK_SIZ);
+  while (!HD_Flash_Ready())
+  {
+  }
   return (USBD_OK);
   /* USER CODE END 6 */
 }
@@ -249,6 +256,11 @@ int8_t STORAGE_Write_FS(uint8_t lun,
                         uint16_t blk_len)
 {
   /* USER CODE BEGIN 7 */
+
+  iExtFlash_Wdata(blk_addr * STORAGE_BLK_SIZ,
+                  buf,
+                  blk_len * STORAGE_BLK_SIZ);
+
   return (USBD_OK);
   /* USER CODE END 7 */
 }

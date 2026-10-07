@@ -11,8 +11,9 @@
 #define FRAME_SAMPLES_CNT (PCM_MAX_SAMPLES * sizeof(int16_t))
 
 typedef struct sPcmReq *psPcmReq;
-
-psPcmReq sPcmRequest(void);
+psPcmReq psPcmRequest(void);
+void vPcmFree(psPcmReq psPcmReq);
+int16_t *pi16_pcm(psPcmReq req);
 
 void i2sTask_Init(void);
 
@@ -20,8 +21,7 @@ void vi2sTask_SendPacket(struct sPcmReq *ps_req,
                          int16_t *i16_data,
                          uint32_t u32_len);
 
-int16_t *pi16_PcmData(psPcmReq req);
 
-BaseType_t u32_TaskI2s_SendCmd(uint16_t u16_cmd); 
+BaseType_t i32TaskI2s_SendCmd(uint16_t u16_cmd);
 
 #endif

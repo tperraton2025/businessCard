@@ -11,9 +11,8 @@ lib/FATFS/Target/user_diskio.c
 C_INCLUDES +=  							\
 -Ilib 									\
 -Ilib/CMSIS/Device/ST/STM32G4xx/Include \
+-Ilib/CMSIS/Device/ST/STM32F4xx/Include \
 -Ilib/CMSIS/Include 					\
--Ilib/23AA02M 							\
--Ilib/lis3mdl 							\
 -Ilib/files 							\
 -Ilib/core 								\
 -Ilib 									\

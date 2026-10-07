@@ -75,7 +75,7 @@ void i2sTask_Init(void)
 
         atr->i2sSoundRed = 2;
 
-        MX_I2S2_Init();
+        MX_I2S2_Init(16000U);
 
         xTaskNotifyGive(ps_thread(runner_i2s));
 
@@ -225,7 +225,7 @@ void HD_I2S_TxCpltCallback(void)
     portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 }
 
-BaseType_t u32_TaskI2s_SendCmd(uint16_t i2sCmd)
+BaseType_t i32TaskI2s_SendCmd(uint16_t i2sCmd)
 {
     sAttr_I2s *atr = (sAttr_I2s *)pv_attr(runner_i2s);
     return xQueueSend(atr->sysCmdQueue, &i2sCmd, 0);

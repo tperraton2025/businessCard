@@ -1,2 +1,1 @@
-include targets/businessCard/Makefile
-#include targets/NucleoF401RE/Makefile
+include targets/$(FAMILY)/Makefile

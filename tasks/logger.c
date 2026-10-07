@@ -1,38 +1,30 @@
 #include <ansi.h>
 #include <core_assert.h>
-#include <task_helpers.h>
 #include <sString.h>
 #include <sTime.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <task_helpers.h>
 
 #include <rtc.h>
 
 struct sTaskMsg
 {
-    eTaskEnum id;
+    eEnum id;
     void *data;
 };
 
 // TODO
 uint32_t uiLogPost(struct sLogMsg *log);
+ 
 
-int iTaskMsgQueue(osMessageQId *psQue,
-                  uint32_t u32Qus,
-                  uint32_t u32Its)
-{
-    osMessageQDef_t queueDef = {.item_sz = u32Its, .queue_sz = u32Qus};
-    *psQue = osMessageCreate(&queueDef, NULL);
-    return (NULL == *psQue);
-}
-
-static eTaskEnum eTaskEnumMin = eLOG_LEVEL_INFO;
+static eEnum eEnumMin = eLOG_LEVEL_INFO;
 
 typedef struct sLogMsg
 {
     char *msg;
-    eTaskEnum lvl;
+    eEnum lvl;
 } sLogMsg;
 
 const char *pccLogHeader[eLOG_LEVEL_STOP] = {
@@ -49,7 +41,7 @@ uint32_t vLogSize(const char *const str,
     uint32_t size = 0;
     size += strlen(pccLogHeader[severity]);
     size += timestamp ? uiTimeStampLen() : 0;
-    size += strlen(str);
+    size += strnlen(str, uiStringMaxLen() - size - 1);
     size += 1;
 
     assert(size < uiStringMaxLen());
@@ -76,8 +68,8 @@ const char *pccLogGetStr(void *ptr)
 }
 
 psLogMsg vLogNew(const char *const str,
-                        uint32_t severity,
-                        uint32_t timestamp)
+                 uint32_t severity,
+                 uint32_t timestamp)
 {
     assert(str && (eLOG_LEVEL_STOP > severity));
 
@@ -119,7 +111,7 @@ void vLog(const char *const str,
           uint32_t severity,
           uint32_t timestamp)
 {
-    if (eTaskEnumMin > severity)
+    if (eEnumMin > severity)
         return;
 
     psLogMsg msg = vLogNew(str, severity, timestamp);
@@ -129,7 +121,7 @@ void vLog(const char *const str,
 void vLogTimeMs(uint32_t uiMs,
                 uint32_t severity)
 {
-    if (eTaskEnumMin > severity)
+    if (eEnumMin > severity)
         return;
 
     char pcTimeMs[32] = "";
@@ -151,3 +143,18 @@ void vLogInit(void)
 
 // assert(sizeof(heapByteStr) > sprintf(heapByteStr, HEAP_BYTE_STR_FMT, xPortGetFreeHeapSize()));
 // vLog(heapByteStr, eLOG_LEVEL_INFO, 0);
+
+#define WATERMARK_DFT "max task name len 0123456"
+#define WATERMARK_FMT "%s : stack %lu"
+
+char pcWaterMarkLog[] = WATERMARK_DFT;
+
+void vRunPostStackHighWaterMark(void)
+{
+    int len = sprintf(pcWaterMarkLog,
+                      WATERMARK_FMT,
+                      pcTaskGetName(NULL),
+                      uxTaskGetStackHighWaterMark(NULL));
+    assert(len < sizeof(pcWaterMarkLog));
+    vLog(pcWaterMarkLog, eLOG_LEVEL_INFO, 0);
+}

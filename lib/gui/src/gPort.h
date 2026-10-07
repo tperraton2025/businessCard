@@ -15,7 +15,7 @@
 
 #define pwm_start() HAL_TIM_PWM_Start(&htim_pwm, TIM_CHANNEL_1)
 #define pwm_stop() HAL_TIM_PWM_Stop(&htim_pwm, TIM_CHANNEL_1)
-#define pwm_set_dc(_pulse) MX_TIM3_PulseWidth(_pulse)
+#define pwm_set_dc(_pulse) MX_PWM_PulseWidth(_pulse)
 
 
 

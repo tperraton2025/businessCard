@@ -32,7 +32,7 @@ extern "C" {
 
 /* USER CODE END Includes */
 
-extern SPI_HandleTypeDef hspi2;
+extern SPI_HandleTypeDef hspi_lcd;
 
 /* USER CODE BEGIN Private defines */
 

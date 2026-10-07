@@ -1,16 +1,18 @@
-#include <main.h>
 #include "BY25Q16AW.h"
 #include <HD_ExtFlash.h>
+#include <main.h>
 
+#include <core_assert.h>
 #include <core_util.h>
 #include <stdint.h>
 #include <string.h>
-
 
 static uint8_t auc_qspi1_data[BY25XX_BUFF_LEN] = {0};
 
 int32_t HD_Flash_Identify(void)
 {
+    MX_QUADSPI1_Init();
+
     memset(auc_qspi1_data, 0, 2);
 
     MX_QSPI_1LSetup(BY25_CMD_READ_ID_1L,
@@ -89,45 +91,50 @@ int32_t HD_Flash_Wip(void)
 }
 
 int32_t HD_Flash_Rdata(uint32_t addr,
-                        uint8_t *data,
-                        uint32_t len)
+                       uint8_t *data,
+                       uint32_t len)
 {
+    assert(addr < ((1 << 24) - 1));
+
     int32_t ret = MX_QSPI_1LSetup(BY25_CMD_READ_NORMAL,
                                   addr,
                                   QSPI_ADDRESS_1_LINE,
                                   len);
-
     if (!ret)
     {
-        ret = MX_QSPI_Receive_DMA(addr, data);
+        ret = MX_QSPI_Receive_DMA(data);
     }
-
     return ret;
 }
 
 int32_t HD_Flash_Wdata(uint32_t addr,
-                         const uint8_t *data,
-                         uint32_t len)
+                       const uint8_t *data,
+                       uint32_t len)
 {
     int32_t ret = 0;
-    if (len >= BY25XX_BUFF_LEN || !data)
+
+    assert(addr < ((1 << 24) - 1));
+
+    if (!data)
     {
         ret = -1;
     }
-
     if (!ret)
     {
-        memcpy(auc_qspi1_data, data, len);
         MX_QSPI_1LSetup(BY25_CMD_PAGE_PROGRAM,
                         addr,
                         QSPI_ADDRESS_1_LINE,
                         len);
     }
-
     if (!ret)
     {
-        MX_QSPI_Transmit_DMA(addr, auc_qspi1_data);
+        MX_QSPI_Transmit_DMA(data);
     }
 
     return ret;
+}
+
+int32_t HD_Flash_Ready()
+{
+    return MX_QSPI_IsReady();
 }

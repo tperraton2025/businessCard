@@ -6,6 +6,7 @@
 #include <sClock.h>
 #include <sGui.h>
 #include <sItem.h>
+#include <sTime.h>
 #include <sRgb.h>
 
 #include <sBuf.h>

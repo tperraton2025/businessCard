@@ -47,7 +47,7 @@ void iSt7789_cmd(void *pvDrv, const ST7789P3_cmd cmd)
 
     ulTaskNotifyTake(pdTRUE, HAL_MAX_DELAY);
     size_t wait = 5000;
-    while (wait && (HAL_SPI_STATE_READY != HAL_SPI_GetState(&hspi1)))
+    while (wait && (HAL_SPI_STATE_READY != HAL_SPI_GetState(&hspi_lcd)))
     {
         wait--;
     }
@@ -64,7 +64,7 @@ void iSt7789_data(void *pvDrv, const uint8_t *data, const uint32_t size)
 
     ulTaskNotifyTake(pdTRUE, HAL_MAX_DELAY);
     size_t wait = 5000;
-    while (wait && (HAL_SPI_STATE_READY != HAL_SPI_GetState(&hspi1)))
+    while (wait && (HAL_SPI_STATE_READY != HAL_SPI_GetState(&hspi_lcd)))
     {
         wait--;
     }

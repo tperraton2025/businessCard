@@ -9,7 +9,7 @@
 #include <string.h>
 
 #define BY25XX_DEF_ADDR (0U)
-#define BY25XX_BUFF_LEN (256U)
+#define BY25XX_BUFF_LEN (8U)
 
 #define BY25XX_CHIPID_LEN (2U)
 #define BY25XX_STATUS_LEN (1)

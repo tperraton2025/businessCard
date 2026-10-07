@@ -28,7 +28,6 @@
 #include "rtc.h"
 #include "spi.h"
 #include "tim.h"
-#include "usb_device.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -92,7 +91,6 @@ int main(void)
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
-  MX_USB_Device_Init();
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
@@ -100,12 +98,7 @@ int main(void)
   MX_DMA_Init();
   
   MX_SPI1_Init();
-  MX_TIM3_Init();
-  if (MX_FATFS_Init() != APP_OK)
-  {
-    Error_Handler();
-  }
-  
+  MX_TIM3_Init(); 
   MX_TIM2_Init();
   MX_RTC_Init();
   /* USER CODE BEGIN 2 */

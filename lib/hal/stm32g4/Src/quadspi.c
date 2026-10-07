@@ -172,8 +172,12 @@ void MX_QSPI_MspDeInit(void)
   HAL_QSPI_MspDeInit(&hqspi1);
 }
 
+int32_t MX_QSPI_IsReady()
+{
+  return (HAL_QSPI_STATE_READY == HAL_QSPI_GetState(&hqspi1));
+}
 
-int MX_QSPI_SetupRawBytes(uint32_t uiNbData)
+int32_t MX_QSPI_SetupRawBytes(uint32_t uiNbData)
 {
   QSPI_CommandTypeDef qspiCmd = {0};
   qspiCmd.InstructionMode = QSPI_INSTRUCTION_NONE;
@@ -186,10 +190,10 @@ int MX_QSPI_SetupRawBytes(uint32_t uiNbData)
   return HAL_QSPI_Command(&hqspi1, &qspiCmd, MX_QSPI_DELAY_IN_MS);
 }
 
-int MX_QSPI_1LSetup(uint32_t uiCommand,
-                    uint32_t uiAddress,
-                    uint32_t uiAdrLines,
-                    uint32_t uiNbData)
+int32_t MX_QSPI_1LSetup(uint32_t uiCommand,
+                        uint32_t uiAddress,
+                        uint32_t uiAdrLines,
+                        uint32_t uiNbData)
 {
   QSPI_CommandTypeDef qspiCmd = {0};
 
@@ -205,9 +209,9 @@ int MX_QSPI_1LSetup(uint32_t uiCommand,
   return HAL_QSPI_Command(&hqspi1, &qspiCmd, MX_QSPI_DELAY_IN_MS);
 }
 
-int MX_QSPI_4LSetup(uint32_t uiCommand,
-                    uint32_t uiAddress,
-                    uint32_t uiNbData)
+int32_t MX_QSPI_4LSetup(uint32_t uiCommand,
+                        uint32_t uiAddress,
+                        uint32_t uiNbData)
 {
   QSPI_CommandTypeDef qspiCmd = {0};
 
@@ -223,26 +227,24 @@ int MX_QSPI_4LSetup(uint32_t uiCommand,
   return HAL_QSPI_Command(&hqspi1, &qspiCmd, MX_QSPI_DELAY_IN_MS);
 }
 
-int MX_QSPI_Receive(uint8_t *pucData)
+int32_t MX_QSPI_Receive(uint8_t *pucData)
 {
   return HAL_QSPI_Receive(&hqspi1, pucData, MX_QSPI_DELAY_IN_MS);
 }
 
-int MX_QSPI_Transmit(uint8_t *pucData)
+int32_t MX_QSPI_Transmit(uint8_t *pucData)
 {
   return HAL_QSPI_Transmit(&hqspi1, pucData, MX_QSPI_DELAY_IN_MS);
 }
 
-int MX_QSPI_Receive_DMA(uint32_t address,
-                        uint8_t *pucData)
+int32_t MX_QSPI_Receive_DMA(uint8_t *pucData)
 {
   return HAL_QSPI_Receive_DMA(&hqspi1, pucData);
 }
 
-int MX_QSPI_Transmit_DMA(uint32_t address,
-                         uint8_t *pucData)
+int32_t MX_QSPI_Transmit_DMA(const uint8_t *pucData)
 {
-  return HAL_QSPI_Transmit_DMA(&hqspi1, pucData);
+  return HAL_QSPI_Transmit_DMA(&hqspi1, (uint8_t *)pucData);
 }
 
 void HAL_QSPI_TxCpltCallback(QSPI_HandleTypeDef *hqspi)

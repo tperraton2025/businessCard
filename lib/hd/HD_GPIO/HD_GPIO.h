@@ -1,7 +1,6 @@
 #ifndef HD_GPIO_H
 #define HD_GPIO_H
 
-#include <i2s.h>
 #include <stdint.h>
 
 typedef struct sGpioDef *psGpioDef;

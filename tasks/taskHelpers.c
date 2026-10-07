@@ -11,7 +11,7 @@
 
 struct sTaskMsg
 {
-  eTaskEnum id;
+  eEnum id;
   void *data;
 };
 
@@ -21,19 +21,20 @@ struct sRun
   void *attr;
 };
 
+
 struct sRun *psRunNew(const osThreadDef_t *thdef,
-                      uint32_t attrSz)
-{
+  uint32_t attrSz)
+  {
   struct sRun *ret = malloc(sizeof(struct sRun));
   assert(ret);
   memset(ret, 0, sizeof(struct sRun));
-
+  
   ret->attr = malloc(attrSz);
   assert(ret->attr);
   memset(ret->attr, 0, attrSz);
-
+  
   ret->id = osThreadCreate(thdef, NULL);
-
+  
   return ret;
 }
 
@@ -41,6 +42,15 @@ void vRunnerFree(struct sRun *run)
 {
   free(run->attr);
   free(run);
+}
+
+int iTaskMsgQueue(osMessageQId *psQue,
+                  uint32_t u32Qus,
+                  uint32_t u32Its)
+{
+    osMessageQDef_t queueDef = {.item_sz = u32Its, .queue_sz = u32Qus};
+    *psQue = osMessageCreate(&queueDef, NULL);
+    return (NULL == *psQue);
 }
 
 void *pv_attr(struct sRun *run)

@@ -28,6 +28,7 @@ extern "C"
 
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include <stdint.h>
 
     /* USER CODE BEGIN Includes */
 
@@ -41,25 +42,25 @@ extern "C"
 
     void MX_QUADSPI1_Init(void);
     void MX_QSPI_MspDeInit(void);
-
     /* USER CODE BEGIN Prototypes */
-    int MX_QSPI_SetupRawBytes(uint32_t uiNbData);
+    
+    int32_t MX_QSPI_IsReady(void);
 
-    int MX_QSPI_1LSetup(uint32_t uiCommand,
-                        uint32_t uiAddress,
-                        uint32_t uiAdrMode,
-                        uint32_t uiNbData);
-    int MX_QSPI_4LSetup(uint32_t uiCommand,
-                        uint32_t uiAddress,
-                        uint32_t uiNbData);
+    int32_t MX_QSPI_SetupRawBytes(uint32_t uiNbData);
 
-    int MX_QSPI_Receive(uint8_t *pucData);
-    int MX_QSPI_Transmit(uint8_t *pucData);
+    int32_t MX_QSPI_1LSetup(uint32_t uiCommand,
+                            uint32_t uiAddress,
+                            uint32_t uiAdrMode,
+                            uint32_t uiNbData);
+    int32_t MX_QSPI_4LSetup(uint32_t uiCommand,
+                            uint32_t uiAddress,
+                            uint32_t uiNbData);
 
-    int MX_QSPI_Receive_DMA(uint32_t address,
-                            uint8_t *pucData);
-    int MX_QSPI_Transmit_DMA(uint32_t address,
-                             uint8_t *pucData);
+    int32_t MX_QSPI_Receive(uint8_t *pucData);
+    int32_t MX_QSPI_Transmit(uint8_t *pucData);
+
+    int32_t MX_QSPI_Receive_DMA(uint8_t *pucData);
+    int32_t MX_QSPI_Transmit_DMA(const uint8_t *pucData);
 
     void HD_QSPI_TxCpltCallBack(void);
     void HD_QSPI_RxCpltCallBack(void);

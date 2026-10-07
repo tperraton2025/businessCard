@@ -1,10 +1,10 @@
-#include <task_helpers.h> 
 #include <rodata_files.h>
+#include <task_helpers.h>
 
 #include <HD_GPIO.h>
 
 #include <taskGui.h>
-#include <taskMp3.h>
+#include <task_Mp3.h>
 #include <taskSys.h>
 #include <task_i2s.h>
 
@@ -15,6 +15,9 @@ typedef struct
 {
     osMessageQId psQueue_Touch;
     psPcmReq ps_pcm_req;
+    psGpioDef touchSet;
+    psGpioDef touchUp;
+    psGpioDef touchDown;
 } sAttr_Sys;
 
 void sysTask_Loop(const void *);
@@ -35,7 +38,11 @@ void sysTask_Init(void)
 
     osMessageQDef(touchQueue, 8, uint16_t);
     atr->psQueue_Touch = osMessageCreate(osMessageQ(touchQueue), NULL);
-    atr->ps_pcm_req = sPcmRequest();
+    atr->ps_pcm_req = psPcmRequest();
+
+    atr->touchDown = HD_Gpio_ByName("capacitive touch down");
+    atr->touchSet = HD_Gpio_ByName("capacitive touch set");
+    atr->touchUp = HD_Gpio_ByName("capacitive touch up");
 }
 
 void sysTask_Loop(const void *arg)
@@ -49,16 +56,22 @@ void sysTask_Loop(const void *arg)
 
         if (ret == pdPASS)
         {
-            if (GPIO_Pin == TOUCH_SET_Pin)
+            psGpioDef gpioDef = HD_Gpio_ExtiByPin(GPIO_Pin);
+
+            if (atr->touchSet == gpioDef)
             {
-                u32_TaskMp3_SendCmd(SYS_CMD_PAUSE_REPLAY);
+                i32TaskMp3_SendCmd(SYS_CMD_PAUSE_REPLAY);
             }
-            else if (GPIO_Pin == TOUCH_UP_Pin || GPIO_Pin == TOUCH_DOWN_Pin)
+            else if (atr->touchDown == gpioDef)
             {
-                u32_TaskI2s_SendCmd(GPIO_Pin == TOUCH_UP_Pin ? SYS_CMD_VOL_UP : SYS_CMD_VOL_DOWN);
+                i32TaskI2s_SendCmd(SYS_CMD_VOL_DOWN);
             }
-            
-            vLog(HD_Gpio_ExtiName(GPIO_Pin),
+            else if (atr->touchUp == gpioDef)
+            {
+                i32TaskI2s_SendCmd(SYS_CMD_VOL_DOWN);
+            }
+
+            vLog(HD_Gpio_Name(gpioDef),
                  eLOG_LEVEL_DEBUG,
                  0);
 
@@ -74,20 +87,9 @@ void HD_GPIO_EXTI_Callback(uint16_t u16_pin)
     BaseType_t pxHigherPriorityTaskWoken = 0;
     sAttr_Sys *atr = (sAttr_Sys *)pv_attr(runner);
 
-    switch (u16_pin)
-    {
-    case TOUCH_SET_Pin:
-    case TOUCH_UP_Pin:
-    case TOUCH_DOWN_Pin:
-    {
-        xQueueSendFromISR(atr->psQueue_Touch,
-                          &u16_pin,
-                          &pxHigherPriorityTaskWoken);
-        break;
-    }
-    default:
-        break;
-    }
+    xQueueSendFromISR(atr->psQueue_Touch,
+                      &u16_pin,
+                      &pxHigherPriorityTaskWoken);
     if (pxHigherPriorityTaskWoken)
     {
         portYIELD_FROM_ISR(&pxHigherPriorityTaskWoken);

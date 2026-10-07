@@ -24,7 +24,7 @@
 
 /* USER CODE END 0 */
 
-SPI_HandleTypeDef hspi2;
+SPI_HandleTypeDef hspi_lcd;
 DMA_HandleTypeDef hdma_spi2_tx;
 
 /* SPI2 init function */
@@ -38,20 +38,20 @@ void MX_SPI2_Init(void)
   /* USER CODE BEGIN SPI2_Init 1 */
 
   /* USER CODE END SPI2_Init 1 */
-  hspi2.Instance = SPI2;
-  hspi2.Init.Mode = SPI_MODE_MASTER;
-  hspi2.Init.Direction = SPI_DIRECTION_1LINE;
-  hspi2.Init.DataSize = SPI_DATASIZE_8BIT;
-  hspi2.Init.CLKPolarity = SPI_POLARITY_HIGH;
-  hspi2.Init.CLKPhase = SPI_PHASE_2EDGE;
-  hspi2.Init.NSS = SPI_NSS_SOFT;
-  hspi2.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_2;
-  hspi2.Init.FirstBit = SPI_FIRSTBIT_MSB;
-  hspi2.Init.TIMode = SPI_TIMODE_DISABLE;
+  hspi_lcd.Instance = SPI2;
+  hspi_lcd.Init.Mode = SPI_MODE_MASTER;
+  hspi_lcd.Init.Direction = SPI_DIRECTION_1LINE;
+  hspi_lcd.Init.DataSize = SPI_DATASIZE_8BIT;
+  hspi_lcd.Init.CLKPolarity = SPI_POLARITY_HIGH;
+  hspi_lcd.Init.CLKPhase = SPI_PHASE_2EDGE;
+  hspi_lcd.Init.NSS = SPI_NSS_SOFT;
+  hspi_lcd.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_2;
+  hspi_lcd.Init.FirstBit = SPI_FIRSTBIT_MSB;
+  hspi_lcd.Init.TIMode = SPI_TIMODE_DISABLE;
 
-  hspi2.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+  hspi_lcd.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
   
-  if (HAL_SPI_Init(&hspi2) != HAL_OK)
+  if (HAL_SPI_Init(&hspi_lcd) != HAL_OK)
   {
     Error_Handler();
   }

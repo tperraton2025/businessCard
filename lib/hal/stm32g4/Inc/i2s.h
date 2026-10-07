@@ -38,7 +38,7 @@ extern I2S_HandleTypeDef hi2s2;
 
 /* USER CODE END Private defines */
 
-void MX_I2S2_Init(void);
+void MX_I2S2_Init(uint32_t audio_freq);
 
 /* USER CODE BEGIN Prototypes */
 

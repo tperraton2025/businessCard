@@ -13,8 +13,11 @@
 ######################################
 # target
 ###################################### 
+TARGET = business_card
+FAMILY = stm32g4
 
-include targets/Makefile
+
+include targets/$(FAMILY)/Makefile
 
 ######################################
 # building variables
@@ -33,28 +36,7 @@ LIBRARY_DIR = build/lib
 OBJECTS_DIR = build/objects
 OUTPUT_DIR = build/output
 
-MK_INCLUDES = 		 \
-lib/Makefile 		 \
-tasks/Makefile 		 \
-Middlewares/Makefile \
-USB_Device/Makefile	 \
-
-######################################
-# source
-######################################
-# C sources
-C_SOURCES =  			\
-FATFS/App/app_fatfs.c 	\
-FATFS/Target/user_diskio.c
-
-
-# ASM sources
-ASM_SOURCES =  		\
-startup_stm32g491xx.s
-
-# ASMM sources
-ASMM_SOURCES = 
-
+include lib/Makefile tasks/Makefile Middlewares/Makefile
 
 
 #######################################
@@ -87,18 +69,6 @@ C_DEFS +=  			\
 -DSTM32_THREAD_SAFE_STRATEGY=4
 
 
-# AS includes
-AS_INCLUDES =  \
--IFATFS/Target \
--IFATFS/App 	
-
-# C includes
-C_INCLUDES =  	\
--IFATFS/Target 	\
--IFATFS/App
-
-include $(MK_INCLUDES)
-
 # compile gcc flags
 ASFLAGS = 									\
 $(MCU) $(AS_DEFS) $(AS_INCLUDES) $(OPT) 	\
@@ -122,7 +92,6 @@ CFLAGS += -MMD -MP -MF"$(@:%.o=%.d)"
 # LDFLAGS
 #######################################
 # link script
-LDSCRIPT = STM32G491XX_FLASH.ld
 
 # libraries
 LIBS = -lc -lm -lnosys 
@@ -135,15 +104,10 @@ LDFLAGS = $(MCU) -specs=nano.specs 				\
 -Wall 
 
 # default action: build all
-all: 							\
-$(TARGET)
 
-$(TARGET):  					\
-$(OUTPUT_DIR)/$(TARGET).elf 	\
-$(OUTPUT_DIR)/$(TARGET).hex 	\
-$(OUTPUT_DIR)/$(TARGET).bin
+all: $(TARGET)
 
-
+$(TARGET): $(OUTPUT_DIR)/$(TARGET).elf
 
 #######################################
 # build the application
@@ -159,54 +123,50 @@ OBJECTS += \
 $(addprefix $(OBJECTS_DIR)/,$(notdir $(ASM_SOURCES:.s=.o)))
 vpath %.s $(sort $(dir $(ASM_SOURCES)))
 
-# list of ASMM program objects
-OBJECTS += \
-$(addprefix $(OBJECTS_DIR)/,$(notdir $(ASMM_SOURCES:.S=.o)))
-vpath %.S $(sort $(dir $(ASMM_SOURCES)))
-
 
 # objects recipes
 $(OBJECTS_DIR)/%.o: %.c Makefile | $(OBJECTS_DIR)
 	$(CC) -c $(CFLAGS) -Wa,-a,-ad,-alms=$(OBJECTS_DIR)/$(notdir $(<:.c=.lst)) $< -o $@
+
 $(OBJECTS_DIR)/%.o: %.s Makefile | $(OBJECTS_DIR)
 	$(AS) -c $(CFLAGS) $< -o $@
+
 $(OBJECTS_DIR)/%.o: %.S Makefile | $(OBJECTS_DIR)
 	$(AS) -c $(CFLAGS) $< -o $@
 
-
 # output files recipes
-$(OUTPUT_DIR)/$(TARGET).elf: $(OBJECTS) Makefile
+$(OUTPUT_DIR)/$(TARGET).elf: $(OBJECTS) Makefile  | $(OUTPUT_DIR)
 	$(CC) $(OBJECTS) $(LDFLAGS) -o $@
 	$(SZ) $@
 
-$(OUTPUT_DIR)/%.hex: $(OUTPUT_DIR)/%.elf | $(OUTPUT_DIR)
-	$(HEX) $< $@	
+$(OUTPUT_DIR)/%.hex: $(OUTPUT_DIR)/$(TARGET).elf | $(OUTPUT_DIR)
+	$(HEX) $< $@
 
-$(OUTPUT_DIR)/%.bin: $(OUTPUT_DIR)/%.elf | $(OUTPUT_DIR)
-	$(BIN) $< $@	
+$(OUTPUT_DIR)/%.bin: $(OUTPUT_DIR)/$(TARGET).elf | $(OUTPUT_DIR)
+	$(BIN) $< $@
 	
 
-$(OUTPUT_DIR):
-	mkdir -p $@
+$(OUTPUT_DIR): | $(BUILD_DIR)
+	@mkdir -p $@
 
 $(OBJECTS_DIR):
-	mkdir -p $@
+	@mkdir -p $@
 
 $(LIBRARY_DIR):
-	mkdir -p $@
+	@mkdir -p $@
 
 $(BUILD_DIR):
-	mkdir -p $@
+	@mkdir -p $@
 
 #######################################
 # clean up
 #######################################
 clean:
-	-rm -fR $(BUILD_DIR)
+	@-rm -fR $(BUILD_DIR)
   
 #######################################
 # dependencies
 #######################################
--include $(wildcard $(BUILD_DIR)/*.d)
+-include $(wildcard $(OBJECTS_DIR)/*.d)
 
 # *** EOF ***

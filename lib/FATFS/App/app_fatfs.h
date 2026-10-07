@@ -24,7 +24,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "ff.h"
 #include "ff_gen_drv.h"
-#include "user_diskio.h" /* defines USER_Driver as external */
+#include "user_diskio.h" /* defines sDriverFlash as external */
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -60,8 +60,8 @@ int32_t MX_FATFS_Process(void);
 #define APP_SD_UNPLUGGED           -2
 /* USER CODE END Private defines */
 
-extern FATFS USERFatFs;    /* File system object for USER logical drive */
-extern FIL USERFile;       /* File  object for USER */
-extern char USERPath[4];   /* USER logical drive path */
+extern FATFS sFatfs;    /* File system object for USER logical drive */
+extern FIL file;       /* File  object for USER */
+extern char acRootPath[4];   /* USER logical drive path */
 
 #endif /*__APP_FATFS_H */

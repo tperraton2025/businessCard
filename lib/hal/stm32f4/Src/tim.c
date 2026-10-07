@@ -24,7 +24,7 @@
 
 /* USER CODE END 0 */
 
-TIM_HandleTypeDef htim3;
+TIM_HandleTypeDef htim_pwm;
 
 /* TIM3 init function */
 void MX_TIM3_Init(void)
@@ -40,19 +40,19 @@ void MX_TIM3_Init(void)
   /* USER CODE BEGIN TIM3_Init 1 */
 
   /* USER CODE END TIM3_Init 1 */
-  htim3.Instance = TIM3;
-  htim3.Init.Prescaler = 0;
-  htim3.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim3.Init.Period = 65535;
-  htim3.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
-  htim3.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
-  if (HAL_TIM_PWM_Init(&htim3) != HAL_OK)
+  htim_pwm.Instance = TIM3;
+  htim_pwm.Init.Prescaler = 0;
+  htim_pwm.Init.CounterMode = TIM_COUNTERMODE_UP;
+  htim_pwm.Init.Period = 65535;
+  htim_pwm.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+  htim_pwm.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+  if (HAL_TIM_PWM_Init(&htim_pwm) != HAL_OK)
   {
     Error_Handler();
   }
   sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
   sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
-  if (HAL_TIMEx_MasterConfigSynchronization(&htim3, &sMasterConfig) != HAL_OK)
+  if (HAL_TIMEx_MasterConfigSynchronization(&htim_pwm, &sMasterConfig) != HAL_OK)
   {
     Error_Handler();
   }
@@ -60,14 +60,14 @@ void MX_TIM3_Init(void)
   sConfigOC.Pulse = 0;
   sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
   sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
-  if (HAL_TIM_PWM_ConfigChannel(&htim3, &sConfigOC, TIM_CHANNEL_2) != HAL_OK)
+  if (HAL_TIM_PWM_ConfigChannel(&htim_pwm, &sConfigOC, TIM_CHANNEL_2) != HAL_OK)
   {
     Error_Handler();
   }
   /* USER CODE BEGIN TIM3_Init 2 */
 
   /* USER CODE END TIM3_Init 2 */
-  HAL_TIM_MspPostInit(&htim3);
+  HAL_TIM_MspPostInit(&htim_pwm);
 
 }
 
@@ -131,6 +131,14 @@ void HAL_TIM_PWM_MspDeInit(TIM_HandleTypeDef* tim_pwmHandle)
 }
 
 /* USER CODE BEGIN 1 */
+int MX_PWM_Start(void)
+{
+  return HAL_TIM_PWM_Start(&htim_pwm, TIM_CHANNEL_1);
+}
 
+int MX_PWM_Stop(void)
+{
+  return HAL_TIM_PWM_Stop(&htim_pwm, TIM_CHANNEL_1);
+}
 /* USER CODE END 1 */
 

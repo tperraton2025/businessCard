@@ -104,9 +104,17 @@ static int32_t iTerminalWipeText(psTerm psTerm)
 {
     int32_t ret = 0;
 
-    sArea sAreaWipe = sAreaTerminalGetTextArea(psTerm);
+    sArea sAreaWipe = psTerm->sAreaTxt;
 
-    ret = iItemFillArea(&psTerm->sItem, &sAreaWipe, psTerm->cpsRgbBack); /* filling */
+    ret = iItemFillArea(&psTerm->sItem,
+                        &sAreaWipe,
+                        psTerm->cpsRgbBack);
+
+    psTerm->sAreaTxt.end.sX = psTerm->sThick;
+    psTerm->sAreaTxt.end.sY = psTerm->sThick;
+    psTerm->sAreaTxt.start.sX = psTerm->sThick;
+    psTerm->sAreaTxt.start.sY = psTerm->sThick;
+
     iTerminalResetCursor(psTerm);
 
     return ret;
@@ -138,7 +146,7 @@ static void vTerminalPomptLastLines(psTerm psTerm)
     }
 }
 
-sArea iTerminalGetStringArea(psTerm psTerm)
+sArea iTerminalGetStringArea(psTerm psTerm, psString psString)
 {
     sArea sAreaForChr = {0};
     sArea *sAreaFocus = &psTerm->focus;
@@ -161,7 +169,7 @@ sArea iTerminalGetStringArea(psTerm psTerm)
     sAreaForChr.start.sX = sXStart;
     sAreaForChr.start.sY = sYStart;
     sAreaForChr.end.sY = sYStart + sFontUsed->usHeight;
-    sAreaForChr.end.sX = sXStart + sFontUsed->usWidth * uiStringLen(psTerm->sString);
+    sAreaForChr.end.sX = sXStart + sFontUsed->usWidth * uiStringLen(psString);
 
     return sAreaForChr;
 }
@@ -251,7 +259,24 @@ static uint32_t iTerminalParseAnsi(psTerm psTerm, const char *chr)
 
 int32_t iTerminalDrawString(psTerm psTerm, struct sString *psString)
 {
-    sArea sAreaChar = iTerminalGetStringArea(psTerm);
+    sArea sAreaChar = iTerminalGetStringArea(psTerm, psString);
+
+    if (sAreaChar.end.sX > psTerm->sAreaTxt.end.sX)
+    {
+        psTerm->sAreaTxt.end.sX = sAreaChar.end.sX;
+    }
+    if (sAreaChar.end.sY > psTerm->sAreaTxt.end.sY)
+    {
+        psTerm->sAreaTxt.end.sY = sAreaChar.end.sY;
+    }
+    if (sAreaChar.start.sX < psTerm->sAreaTxt.start.sX)
+    {
+        psTerm->sAreaTxt.start.sX = sAreaChar.start.sX;
+    }
+    if (sAreaChar.start.sY < psTerm->sAreaTxt.start.sY)
+    {
+        psTerm->sAreaTxt.start.sY = sAreaChar.start.sY;
+    }
 
     iRenderSetFColor(psTerm->sItem.psRender, psTerm->cpsRgbFrnt);
     iRenderSetBColor(psTerm->sItem.psRender, psTerm->cpsRgbBack);
@@ -368,9 +393,10 @@ void *psTermNew(struct sItem *psItem)
     psTerm->sString = psStringNew(NULL, 25);
     assert(psTerm->strings);
 
-    psTerm->sAreaTxt = psTerm->sItem.sArea;
-
-    iAreaShrink(&psTerm->sAreaTxt, psTerm->sThick);
+    psTerm->sAreaTxt.end.sX = psTerm->sThick;
+    psTerm->sAreaTxt.end.sY = psTerm->sThick;
+    psTerm->sAreaTxt.start.sX = psTerm->sThick;
+    psTerm->sAreaTxt.start.sY = psTerm->sThick;
 
     return (void *)psTerm;
 }

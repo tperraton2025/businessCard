@@ -77,12 +77,12 @@ void Error_Handler(void);
 #define TCK_GPIO_Port GPIOA
 #define SWO_Pin GPIO_PIN_3
 #define SWO_GPIO_Port GPIOB
-#define LCD_nRST_Pin GPIO_PIN_4
-#define LCD_nRST_GPIO_Port GPIOB
-#define LCD_CMD_Pin GPIO_PIN_5
-#define LCD_CMD_GPIO_Port GPIOB
-#define LCD_CS_Pin GPIO_PIN_6
-#define LCD_CS_GPIO_Port GPIOB
+#define DISP_NRST_Pin GPIO_PIN_4
+#define DISP_NRST_GPIO_Port GPIOB
+#define SPI1_DISP_DC_Pin GPIO_PIN_5
+#define SPI1_DISP_DC_GPIO_Port GPIOB
+#define SPI1_DISP_CS_Pin GPIO_PIN_6
+#define SPI1_DISP_CS_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

@@ -30,11 +30,14 @@ I2S_HandleTypeDef hi2s2;
 DMA_HandleTypeDef hdma_spi2_tx;
 
 /* I2S2 init function */
-void MX_I2S2_Init(void)
+void MX_I2S2_Init(uint32_t audio_freq)
 {
 
   /* USER CODE BEGIN I2S2_Init 0 */
-
+  if (!IS_I2S_AUDIO_FREQ(audio_freq))
+  { 
+    Error_Handler();
+  }
   /* USER CODE END I2S2_Init 0 */
 
   /* USER CODE BEGIN I2S2_Init 1 */
@@ -45,7 +48,7 @@ void MX_I2S2_Init(void)
   hi2s2.Init.Standard = I2S_STANDARD_PHILIPS;
   hi2s2.Init.DataFormat = I2S_DATAFORMAT_16B;
   hi2s2.Init.MCLKOutput = I2S_MCLKOUTPUT_DISABLE;
-  hi2s2.Init.AudioFreq = I2S_AUDIOFREQ_22K;
+  hi2s2.Init.AudioFreq = audio_freq;
   hi2s2.Init.CPOL = I2S_CPOL_LOW;
   if (HAL_I2S_Init(&hi2s2) != HAL_OK)
   {

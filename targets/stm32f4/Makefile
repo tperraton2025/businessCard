@@ -1,10 +1,7 @@
-TARGET = BusinessCard
-FAMILY = stm32f4
-
 ######################################
 # source
 ######################################
-ASM_SOURCES =  															\
+ASM_SOURCES +=  															\
 lib/CMSIS/Device/ST/STM32F4xx/Source/Templates/gcc/startup_stm32f401xe.s
 
 #######################################
@@ -23,13 +20,12 @@ FLOAT-ABI = -mfloat-abi=hard
 MCU = $(CPU) -mthumb $(FPU) $(FLOAT-ABI)
 
 # C defines
-C_DEFS =  \
--DSTM32F401xE
+C_DEFS =  		\
+-DSTM32F401xE 	\
 
 #######################################
 # LDFLAGS
 #######################################
 # link script
 LDSCRIPT = STM32F401XX_FLASH.ld
-
-
+  

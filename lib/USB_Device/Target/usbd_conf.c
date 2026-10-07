@@ -19,8 +19,15 @@
 /* USER CODE END Header */
 
 /* Includes ------------------------------------------------------------------*/
+#if defined(STM32F401xE)
+#include "stm32f4xx.h"
+#include "stm32f4xx_hal.h"
+#elif defined(STM32G491xx)
 #include "stm32g4xx.h"
 #include "stm32g4xx_hal.h"
+#else
+#error "no stm32 family defined"
+#endif
 #include "usbd_def.h"
 #include "usbd_core.h"
 
@@ -92,7 +99,7 @@ void HAL_PCD_MspInit(PCD_HandleTypeDef* pcdHandle)
     __HAL_RCC_USB_CLK_ENABLE();
 
     /* Peripheral interrupt init */
-    HAL_NVIC_SetPriority(USB_LP_IRQn, 5, 0);
+    HAL_NVIC_SetPriority(USB_LP_IRQn, 6, 0);
     HAL_NVIC_EnableIRQ(USB_LP_IRQn);
   /* USER CODE BEGIN USB_MspInit 1 */
 

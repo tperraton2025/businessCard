@@ -4,23 +4,25 @@
 #include <cmsis_os.h>
 #include <stdint.h>
 #include <task.h>
- 
-#ifdef ENABLE_IMU
-#include <taskImu.h>
-#endif
-#ifdef ENABLE_FLASH
-#include <task_ExtFlash.h>
-#endif 
-#ifdef ENABLE_I2S
-#include <task_i2s.h>
-#endif
-#ifdef ENABLE_MP3
-#include <taskMp3.h>
-#endif 
 
-#include <taskGui.h>
-#include <taskSys.h>
+typedef enum eEnum
+{
+    eLOG_LEVEL_START,
+    eLOG_LEVEL_CMD = eLOG_LEVEL_START,
+    eLOG_LEVEL_DEBUG,
+    eLOG_LEVEL_INFO,
+    eLOG_LEVEL_ERROR,
+    eLOG_LEVEL_FATAL,
+    eLOG_LEVEL_STOP,
 
+    eTASK_MSG_START,
+    eTASK_MSG_LOG,
+    eTASK_MSG_SYS,
+    eTASK_MSG_TICK,
+    eTASK_MSG_R_DATA,
+    eTASK_MSG_W_DATA,
+    eTASK_MSG_STOP
+} eEnum;
 
 void *pvPortMalloc(size_t);
 void *pvPortCalloc(size_t, size_t);
@@ -35,23 +37,7 @@ void vPortFree(void *ptr);
 
 #define free(ptr) vPortFree(ptr)
 
-typedef enum
-{
-    eLOG_LEVEL_START,
-    eLOG_LEVEL_CMD = eLOG_LEVEL_START,
-    eLOG_LEVEL_DEBUG,
-    eLOG_LEVEL_INFO,
-    eLOG_LEVEL_ERROR,
-    eLOG_LEVEL_FATAL,
-    eLOG_LEVEL_STOP,
-
-    eTASK_MSG_START,
-    eTASK_MSG_LOG,
-    eTASK_MSG_SYS,
-    eTASK_MSG_TICK,
-    eTASK_MSG_STOP
-} eTaskEnum;
-
+ 
 typedef struct sRun *psRun;
 typedef struct sTaskMsg *psTaskMsg;
 
@@ -68,14 +54,12 @@ void vLog(const char *const, uint32_t, uint32_t);
 
 psLogMsg vLogNew(const char *const, uint32_t, uint32_t);
 const char *pccLogGetStr(void *);
-
 struct sRun *psRunNew(const osThreadDef_t *, uint32_t);
+
 void vRunnerFree(struct sRun *);
 void *pv_attr(struct sRun *);
 
 osThreadId ps_thread(psRun);
-
-
 void vRunPostStackHighWaterMark(void);
 
 #endif

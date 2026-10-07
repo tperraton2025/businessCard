@@ -1,9 +1,9 @@
 
 #include <main.h>
 
-#include <task_helpers.h>
 #include <stdint.h>
 #include <taskSys.h>
+#include <task_helpers.h>
 #include <task_i2s.h>
 
 #include <HD_I2S.h>
@@ -39,9 +39,7 @@ typedef struct sAttr_I2s
     uint16_t i2sSoundRed;
 } sAttr_I2s;
 
-
-
-psPcmReq sPcmRequest(void)
+psPcmReq psPcmRequest(void)
 {
     psPcmReq psPcm = pvPortMalloc(sizeof(struct sPcmReq));
     if (!psPcm)
@@ -55,8 +53,13 @@ psPcmReq sPcmRequest(void)
     return psPcm;
 }
 
-int16_t *pi16_PcmData(psPcmReq req)
+void vPcmFree(psPcmReq psPcmReq)
+{
+    vPortFree(psPcmReq->i16_data);
+    vPortFree(psPcmReq);
+}
+
+int16_t *pi16_pcm(psPcmReq req)
 {
     return req->i16_data;
 }
- 
