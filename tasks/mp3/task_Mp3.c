@@ -47,7 +47,7 @@ void taskMp3_Loop(const void *arg)
     for (;;)
     {
         xQueueReceive(atr->mp3_queue, &atr->mp3_cmd, (TickType_t)HAL_MAX_DELAY);
-        vMp3task_fopen("0:/victory.mp3");
+        vMp3task_fopen("0:/augh_16k.mp3");
     }
 }
 
