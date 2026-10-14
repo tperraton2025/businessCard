@@ -28,15 +28,8 @@
 
 /* Includes ------------------------------------------------------------------*/
 
-#if defined(STM32F401xE)
-#include "stm32f4xx.h"
-#include "stm32f4xx_hal.h"
-#elif defined(STM32G491xx)
 #include "stm32g4xx.h"
 #include "stm32g4xx_hal.h"
-#else
-#error "no stm32 family defined"
-#endif
 
 #include "usbd_def.h"
 
