@@ -1,9 +1,10 @@
 
-#include <stdint.h>
-#include <stddef.h>
 #include <sString.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <string.h>
 
+#include <core_assert.h>
 #include <core_util.h>
 #include <gPort.h>
 #include <sRgb.h>
@@ -17,24 +18,23 @@ typedef struct sString
     uint32_t bufSize;
 } sString;
 
-psString psStringNew(const char *const str, uint32_t uiLen)
+psString psStringNew(const char *const str, uint32_t uiBuffSize)
 {
+    uint32_t strLen = uiBuffSize ? uiBuffSize : strnlen(str, MAX_STRING_LEN) + 1;
 
-    uint32_t strLen = uiLen ? uiLen : strnlen(str, MAX_STRING_LEN);
-
-    if (!strLen)
-        return NULL;
+    assert(strLen);
 
     psString nStr = malloc(sizeof(sString));
 
     if (nStr)
     {
-        nStr->str = malloc(strLen + 1U);
+        nStr->bufSize = strLen;
+        nStr->str = malloc(nStr->bufSize);
+
         if (nStr->str)
         {
             strcpy(nStr->str, str);
             nStr->len = str ? strLen : 0;
-            nStr->bufSize = strLen + 1U;
             return nStr;
         }
         goto fail;
@@ -45,7 +45,7 @@ fail:
     return NULL;
 }
 
-void sStringFree(struct sString *str)
+void vStringFree(struct sString *str)
 {
     if (str->str)
     {
@@ -106,4 +106,17 @@ int32_t iStringAppend(struct sString *psString, const char *const str)
         return 0;
     }
     return -1;
+}
+
+int32_t iStringSanityCheck(const struct sString *const psString)
+{
+    if (!psString)
+    {
+        return -1;
+    }
+    if (uiStringLen(psString) > uiStringMaxLen())
+    {
+        return -1;
+    }
+    return 0;
 }
