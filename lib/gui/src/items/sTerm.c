@@ -58,7 +58,7 @@ static sAnsiColor ansiColors[] = {{.color = &blk, .str = ANSI_TMOD_BLACK},
 
 /** private GUI api */
 
-static uint32_t iTerminalParseString(psTerm psTerm, const char *chr);
+static uint32_t iTerminalParseChar(psTerm psTerm, const char *chr);
 static uint32_t iTerminalParseAnsiTextMode(psTerm psTerm, const char *chr);
 static uint32_t iTerminalParseAnsi(psTerm psTerm, const char *chr);
 
@@ -71,22 +71,23 @@ static void vTerminalPomptLastLines(psTerm psTerm);
 sArea iAreaTerminalGetStringArea(psTerm psTerm);
 sArea sAreaTerminalGetTextArea(psTerm psTerm);
 
-static int32_t iTerminalPrompt(psTerm psTerm,
-                               const struct sString *const psStr)
+static int32_t iTerminalParseString(psTerm psTerm,
+                                    const struct sString *const psStr)
 {
-    int32_t ret = 0;
+    int32_t ret = iStringSanityCheck(psStr);
+    assert(0U == uiStringLen(psTerm->sString));
 
-    if (!psStr)
-        return -1;
-
-    uint16_t usCharOffset = 0U;
-
-    uint32_t len = uiStringLen(psStr);
-
-    for (; usCharOffset < len;)
+    if (!ret)
     {
-        usCharOffset += iTerminalParseString(psTerm, &sStringData(psStr)[usCharOffset]);
+        uint16_t usCharOffset = 0U;
+        uint32_t len = uiStringLen(psStr);
+
+        for (; usCharOffset < len;)
+        {
+            usCharOffset += iTerminalParseChar(psTerm, &sStringData(psStr)[usCharOffset]);
+        }
     }
+
     return ret;
 }
 
@@ -133,7 +134,7 @@ static void vTerminalPomptLastLines(psTerm psTerm)
     {
         psString str = NULL;
         for (uint32_t ii = frstLine;
-             ii < strcnt;
+             ii <= strcnt;
              ii++)
         {
             str = (psString)pvRingBufPeek(psTerm->strings, ii);
@@ -141,7 +142,7 @@ static void vTerminalPomptLastLines(psTerm psTerm)
             {
                 break;
             }
-            iTerminalPrompt(psTerm, str);
+            iTerminalParseString(psTerm, str);
         }
     }
 }
@@ -246,7 +247,7 @@ static uint32_t iTerminalParseAnsi(psTerm psTerm, const char *chr)
             string = pvRingBufPopFirst(psTerm->strings);
             if (string)
             {
-                sStringFree(string);
+                vStringFree(string);
                 string = pvRingBufPopFirst(psTerm->strings);
             }
         } while (string);
@@ -294,7 +295,7 @@ uint32_t iTerminalFlush(psTerm psTerm)
     return 0;
 }
 
-uint32_t iTerminalParseString(psTerm psTerm, const char *chr)
+uint32_t iTerminalParseChar(psTerm psTerm, const char *chr)
 {
     switch (*chr)
     {
@@ -316,10 +317,13 @@ uint32_t iTerminalParseString(psTerm psTerm, const char *chr)
     }
     default:
     {
-        if (iStringAppendChar(psTerm->sString, *chr))
+        if (psTerm->sFontUsed->get(*chr))
         {
-            iTerminalFlush(psTerm);
-            iStringAppendChar(psTerm->sString, *chr);
+            if (iStringAppendChar(psTerm->sString, *chr))
+            {
+                iTerminalFlush(psTerm);
+                iStringAppendChar(psTerm->sString, *chr);
+            }
         }
         return 1;
     }
@@ -333,7 +337,7 @@ int32_t iTerminalPrintf(void *pvItm, const char *const str)
 
     if (!iRingBufSpaceLeft(psTerm->strings))
     {
-        sStringFree(pvRingBufPopFirst(psTerm->strings));
+        vStringFree(pvRingBufPopFirst(psTerm->strings));
         iTerminalWipeText(psTerm);
     }
 
@@ -390,7 +394,7 @@ void *psTermNew(struct sItem *psItem)
 
     psTerm->strings = psRingBufNew(psTerm->focus.end.sY);
 
-    psTerm->sString = psStringNew(NULL, 25);
+    psTerm->sString = psStringNew(NULL, 8U);
     assert(psTerm->strings);
 
     psTerm->sAreaTxt.end.sX = psTerm->sThick;
