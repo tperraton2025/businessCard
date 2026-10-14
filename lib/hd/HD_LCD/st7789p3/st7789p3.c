@@ -25,9 +25,10 @@ typedef struct sSt7789p3
     sArea fullArea;
     sArea activeArea;
 
-    psGpioDef psGpio_dc;
-    psGpioDef psGpio_cs;
-    psGpioDef psGpio_en;
+    pcsGpioDef psGpio_dc; 
+    pcsGpioDef psGpio_en;
+
+    psSpiDev psLcdSpi;
 
 } sSt7789p3;
 
@@ -42,16 +43,11 @@ void iSt7789_cmd(void *pvDrv, const ST7789P3_cmd cmd)
     struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
 
     assert(!HD_Gpio_Set(driver->psGpio_dc, 0));
-    assert(!HD_Gpio_Set(driver->psGpio_cs, 0));
-    assert(!HD_SPI_Transmit_DMA(&data, 1U));
 
+    HD_SPI_Select(driver->psLcdSpi);
+    assert(!HD_SPI_Transmit_DMA(driver->psLcdSpi, &data, 1U));
     ulTaskNotifyTake(pdTRUE, HAL_MAX_DELAY);
-    size_t wait = 5000;
-    while (wait && (HAL_SPI_STATE_READY != HAL_SPI_GetState(&hspi_lcd)))
-    {
-        wait--;
-    }
-    assert(!HD_Gpio_Set(driver->psGpio_cs, 1));
+    HD_SPI_UnSelect(driver->psLcdSpi);
 }
 
 void iSt7789_data(void *pvDrv, const uint8_t *data, const uint32_t size)
@@ -59,16 +55,10 @@ void iSt7789_data(void *pvDrv, const uint8_t *data, const uint32_t size)
     struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
 
     assert(!HD_Gpio_Set(driver->psGpio_dc, 1));
-    assert(!HD_Gpio_Set(driver->psGpio_cs, 0));
-    assert(!HD_SPI_Transmit_DMA(data, size));
-
+    HD_SPI_Select(driver->psLcdSpi);
+    assert(!HD_SPI_Transmit_DMA(driver->psLcdSpi, data, size));
     ulTaskNotifyTake(pdTRUE, HAL_MAX_DELAY);
-    size_t wait = 5000;
-    while (wait && (HAL_SPI_STATE_READY != HAL_SPI_GetState(&hspi_lcd)))
-    {
-        wait--;
-    }
-    assert(!HD_Gpio_Set(driver->psGpio_cs, 1));
+    HD_SPI_UnSelect(driver->psLcdSpi);
 }
 
 static int32_t iSt7789On(void *pvDrv)
@@ -289,19 +279,21 @@ int32_t iSt7789p3Init(void *pvDrv, void *pvFuncs)
     driver->vsa = 320;
 
     driver->psGpio_dc = HD_Gpio_ByName("LCD dc pin");
-    driver->psGpio_cs = HD_Gpio_ByName("LCD cs pin");
     driver->psGpio_en = HD_Gpio_ByName("LCD nrst pin");
 
-    assert(!HD_Gpio_Set(driver->psGpio_cs, 1));
+    HD_SPI_Init("SPI1");
+    driver->psLcdSpi = HD_SPI_Device("SPI1", "LCD cs pin");
+    
     pwm_start();
 
-    assert(!HD_Gpio_Set(driver->psGpio_en, 0));
-    sleep(150);
-    assert(!HD_Gpio_Set(driver->psGpio_en, 1));
+    HD_Gpio_Set(driver->psGpio_en, 0);
     sleep(150);
 
-    iSt7789_cmd(pvDrv, st77xx_slpout);  // Out of sleep mode, no arguments, delay >120ms
-    iSt7789_cmd(pvDrv, st77xx_invoff);  // Set invert color mode off
+    HD_Gpio_Set(driver->psGpio_en, 1);
+    sleep(150);
+
+    iSt7789_cmd(pvDrv, st77xx_slpout); // Out of sleep mode, no arguments, delay >120ms
+    iSt7789_cmd(pvDrv, st77xx_invoff); // Set invert color mode off
 
     int32_t ret = 0;
 

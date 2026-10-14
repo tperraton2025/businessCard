@@ -1,11 +1,69 @@
-#include <HD_SPI.h>
+#define SPI_DEVICES_CNT (1)
 
-int32_t HD_SPI_Transmit_DMA(const uint8_t *pu8_data, size_t u32_size)
+#include <HD_GPIO.h>
+#include <HD_SPI.h>
+#include <core_assert.h>
+#include <core_util.h>
+typedef struct sSpiDev
 {
-  return MX_SPI_Transmit_DMA(pu8_data, u32_size);
+  psSPi spi;
+  pcsGpioDef cs;
+} sSpiDev;
+
+static sSpiDev sSpiDevArr[SPI_DEVICES_CNT];
+static uint32_t u32_spiDevCnt;
+
+void HD_SPI_Init(const char *const name)
+{
+  struct sSpi *dev = MX_SPI_ByName(name);
+  assert(dev);
+  return MX_SPI_Init(dev);
+}
+
+int32_t HD_SPI_Transmit_DMA(sSpiDev *pDev,
+                            const uint8_t *pu8_data,
+                            size_t u32_size)
+{
+  return MX_SPI_Transmit_DMA(pDev->spi,
+                             pu8_data,
+                             u32_size);
 }
 
 void MX_SPI_TxCpltCallback(void)
 {
   HD_SPI_TxCpltCallback();
+}
+
+sSpiDev *HD_SPI_Device(const char *const pcSpiName,
+                       const char *const pcGpioName)
+{
+  assert(ARRAY_DIM(sSpiDevArr) > u32_spiDevCnt);
+  sSpiDev *dev = &sSpiDevArr[u32_spiDevCnt];
+
+  dev->spi = MX_SPI_ByName(pcSpiName);
+  dev->cs = HD_Gpio_ByName(pcGpioName);
+
+  assert(dev->spi);
+  assert(dev->cs);
+
+  u32_spiDevCnt++;
+
+  return dev;
+}
+
+int32_t HD_SPI_Select(sSpiDev *pDev)
+{
+  assert(pDev);
+  return HD_Gpio_Set(pDev->cs, 0);
+}
+
+int32_t HD_SPI_UnSelect(sSpiDev *pDev)
+{
+  assert(pDev); 
+  uint16_t wait = UINT16_MAX;
+  while (wait && (MX_SPI_Busy(pDev->spi)))
+  {
+    wait--;
+  }
+  return HD_Gpio_Set(pDev->cs, 1);
 }
