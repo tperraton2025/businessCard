@@ -3,19 +3,13 @@
 
 #include <stdint.h>
 
-typedef struct sGpioDef *psGpioDef;
+typedef const struct sGpioDef *pcsGpioDef;
 
-const psGpioDef HD_Gpio_ExtiByName(const char *pcc_name);
+pcsGpioDef HD_Gpio_ByName(const char *pcc_name);
 
-const char *const HD_Gpio_ExtiName(uint16_t u16_pin);
+const char *const HD_Gpio_Name(pcsGpioDef pcsGpioDef);
 
-const char *HD_Gpio_Name(const psGpioDef psGpioDef);
+int32_t HD_Gpio_Set(pcsGpioDef pcsGpioDef, const int32_t state);
 
-const psGpioDef HD_Gpio_ExtiByPin(uint16_t u16_pin);
-const psGpioDef HD_Gpio_ByName(const char *pcc_name);
-
-int32_t HD_Gpio_Set(const psGpioDef psGpioDef,
-                 const int32_t state);
-
-void HD_GPIO_EXTI_Callback(uint16_t u16_pin);
+void HD_GPIO_EXTI_Callback(pcsGpioDef pcsGpioDef);
 #endif
