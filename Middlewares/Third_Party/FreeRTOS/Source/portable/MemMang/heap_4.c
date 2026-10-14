@@ -259,6 +259,8 @@ void *pvReturn = NULL;
 	#endif
 
 	configASSERT( ( ( ( size_t ) pvReturn ) & ( size_t ) portBYTE_ALIGNMENT_MASK ) == 0 );
+	configASSERT( ( ( uint8_t* )pvReturn <  ( ucHeap + configTOTAL_HEAP_SIZE )) &&
+	 			( ( uint8_t* )pvReturn > ucHeap ));
 	return pvReturn;
 }
 /*-----------------------------------------------------------*/
