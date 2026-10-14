@@ -53,7 +53,7 @@ uint32_t vLogStrlen(const char *const str,
     size += strlen(pccLogHeader[severity]);
     size += timestamp ? uiTimeStampLen() : 0;
     size += strlen(str);
-    size += 1;
+    size += sizeof("/n");
 
     assert(size < uiStringMaxLen());
     return size;
@@ -105,7 +105,7 @@ psLogMsg vLogNew(const char *const str,
     }
 
     offset += vLogStr(ret->msg + offset,
-                      size - offset,
+                      size - offset + 1,
                       str);
 
     assert(offset <= size);

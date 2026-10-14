@@ -20,25 +20,19 @@ typedef struct sString
 
 psString psStringNew(const char *const str, uint32_t uiBuffSize)
 {
-    uint32_t strLen = uiBuffSize ? uiBuffSize : strnlen(str, MAX_STRING_LEN) + 1;
-
-    assert(strLen);
-
+    uint32_t strLen = str ? strnlen(str, MAX_STRING_LEN) : 0U;
     psString nStr = malloc(sizeof(sString));
+    assert(nStr);
+    
+    nStr->bufSize = MAX(strLen + 1, uiBuffSize);
+    nStr->str = malloc(nStr->bufSize);
+    assert(nStr->str);
+    
+    strcpy(nStr->str, str);
+    nStr->len = strLen;
+    return nStr;
 
-    if (nStr)
-    {
-        nStr->bufSize = strLen;
-        nStr->str = malloc(nStr->bufSize);
-
-        if (nStr->str)
-        {
-            strcpy(nStr->str, str);
-            nStr->len = str ? strLen : 0;
-            return nStr;
-        }
-        goto fail;
-    }
+    goto fail;
 
 fail:
     free(nStr);

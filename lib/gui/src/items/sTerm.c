@@ -71,6 +71,19 @@ static void vTerminalPomptLastLines(psTerm psTerm);
 sArea iAreaTerminalGetStringArea(psTerm psTerm);
 sArea sAreaTerminalGetTextArea(psTerm psTerm);
 
+uint32_t iTerminalFlush(psTerm psTerm)
+{
+    if (uiStringLen(psTerm->sString))
+    {
+        iTerminalDrawString(psTerm, psTerm->sString);
+        iTerminalMoveCursor(psTerm,
+                            psTerm->sCursor.sLine,
+                            psTerm->sCursor.sColn + uiStringLen(psTerm->sString));
+        iStringClear(psTerm->sString);
+    }
+    return 0;
+}
+
 static int32_t iTerminalParseString(psTerm psTerm,
                                     const struct sString *const psStr)
 {
@@ -85,6 +98,10 @@ static int32_t iTerminalParseString(psTerm psTerm,
         for (; usCharOffset < len;)
         {
             usCharOffset += iTerminalParseChar(psTerm, &sStringData(psStr)[usCharOffset]);
+        }
+        if (uiStringLen(psTerm->sString))
+        {
+            iTerminalFlush(psTerm);
         }
     }
 
@@ -134,7 +151,7 @@ static void vTerminalPomptLastLines(psTerm psTerm)
     {
         psString str = NULL;
         for (uint32_t ii = frstLine;
-             ii <= strcnt;
+             ii < strcnt;
              ii++)
         {
             str = (psString)pvRingBufPeek(psTerm->strings, ii);
@@ -283,16 +300,6 @@ int32_t iTerminalDrawString(psTerm psTerm, struct sString *psString)
     iRenderSetBColor(psTerm->sItem.psRender, psTerm->cpsRgbBack);
 
     return iItemDrawString(&psTerm->sItem, &sAreaChar, psString);
-}
-
-uint32_t iTerminalFlush(psTerm psTerm)
-{
-    iTerminalDrawString(psTerm, psTerm->sString);
-    iTerminalMoveCursor(psTerm,
-                        psTerm->sCursor.sLine,
-                        psTerm->sCursor.sColn + uiStringLen(psTerm->sString));
-    iStringClear(psTerm->sString);
-    return 0;
 }
 
 uint32_t iTerminalParseChar(psTerm psTerm, const char *chr)
