@@ -1,6 +1,6 @@
+#include <core_assert.h>
 #include <enum.h>
 #include <gPort.h>
-#include <core_assert.h>
 
 #include <fonts.h>
 #include <sBuf.h>
@@ -9,7 +9,6 @@
 
 #include <stdint.h>
 #include <string.h>
-
 
 typedef struct
 {
@@ -67,8 +66,8 @@ int32_t iRenderEditPixelAt(struct sRender *psRender, const sRgb *psRgb, uint32_t
     uint8_t *pucData = pucBufData(psPixBuf->buf);
 
     uint32_t iBytesWritten = psRender->psRgbFrm->encode(psRgb,
-                                                            pucData,
-                                                            uiPixOff);
+                                                        pucData,
+                                                        uiPixOff);
     *uiLoad += iBytesWritten;
 
     assert(*uiLoad <= *uiSize);
@@ -85,8 +84,8 @@ int32_t iRenderEditNextPixel(struct sRender *psRender, const sRgb *psRgb)
     uint8_t *pucData = pucBufData(psPixBuf->buf);
 
     uint32_t iBytesWritten = psRender->psRgbFrm->encode(psRgb,
-                                                            pucData,
-                                                            *uiLoad);
+                                                        pucData,
+                                                        *uiLoad);
     *uiLoad += iBytesWritten;
 
     assert(*uiLoad <= *uiSize);
@@ -133,26 +132,23 @@ int32_t iRenderString(psRender psRender, struct sString *psString)
     for (uint32_t ii = 0; ii < uiStringLen(psString); ii++)
     {
         const uint8_t *lookup = psRender->sFontUsed->get(sStringData(psString)[ii]);
+        assert(lookup);
+        const sRgb *color = NULL;
 
-        if (lookup)
+        for (uint32_t line = 0;
+             line < psRender->sFontUsed->usHeight;
+             line++)
         {
-            const sRgb *color = NULL;
-
-            for (uint32_t line = 0;
-                 line < psRender->sFontUsed->usHeight;
-                 line++)
+            for (uint32_t coln = 0;
+                 coln < psRender->sFontUsed->usWidth;
+                 coln++)
             {
-                for (uint32_t coln = 0;
-                     coln < psRender->sFontUsed->usWidth;
-                     coln++)
-                {
-                    color = (lookup[line] << coln) & 0x80 ? psRender->sRgbFrntColor : psRender->sRgbBackColor;
+                color = (lookup[line] << coln) & 0x80 ? psRender->sRgbFrntColor : psRender->sRgbBackColor;
 
-                    uint32_t uiCharOff = ii * psRender->sFontUsed->usWidth + coln;
-                    uint32_t uiLineOff = line * sAreaWidth(&psRender->sArea);
+                uint32_t uiCharOff = ii * psRender->sFontUsed->usWidth + coln;
+                uint32_t uiLineOff = line * sAreaWidth(&psRender->sArea);
 
-                    iRenderEditPixelAt(psRender, color, (uiCharOff + uiLineOff) * psRender->psRgbFrm->uiBppx);
-                }
+                iRenderEditPixelAt(psRender, color, (uiCharOff + uiLineOff) * psRender->psRgbFrm->uiBppx);
             }
         }
     }
