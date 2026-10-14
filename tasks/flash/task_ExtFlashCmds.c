@@ -1,6 +1,7 @@
 #include <main.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
 #include <task_helpers.h>
 
 #include <core_assert.h>

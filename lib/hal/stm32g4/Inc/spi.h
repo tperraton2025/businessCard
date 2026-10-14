@@ -31,19 +31,22 @@ extern "C"
 #include <stdint.h>
 
   /* USER CODE BEGIN Includes */
-
+  typedef struct sSpi *psSPi;
   /* USER CODE END Includes */
-
-  extern SPI_HandleTypeDef hspi_lcd;
 
   /* USER CODE BEGIN Private defines */
 
   /* USER CODE END Private defines */
 
-  void MX_SPI1_Init(void);
+  void MX_SPI_Init(psSPi pspi);
+  void MX_SPI_GetState(psSPi pspi);
+  struct sSpi *MX_SPI_ByName(const char *const pcSpiName);
 
   /* USER CODE BEGIN Prototypes */
-  int32_t MX_SPI_Transmit_DMA(const uint8_t *pu8_data, size_t u32_size);
+  int32_t MX_SPI_Busy(psSPi pDev);
+  int32_t MX_SPI_Transmit_DMA(psSPi pDev,
+                              const uint8_t *pu8_data,
+                              size_t u32_size);
   void MX_SPI_TxCpltCallback(void);
   /* USER CODE END Prototypes */
 

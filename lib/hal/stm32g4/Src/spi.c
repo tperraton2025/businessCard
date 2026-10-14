@@ -19,6 +19,9 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "spi.h"
+#include <core_assert.h>
+#include <core_util.h>
+#include <string.h>
 /* USER CODE BEGIN 0 */
 
 /* USER CODE END 0 */
@@ -26,8 +29,16 @@
 SPI_HandleTypeDef hspi_lcd;
 DMA_HandleTypeDef hdma_spi1_tx;
 
+typedef struct sSpi
+{
+  const char *name;
+  SPI_HandleTypeDef *pSpi;
+} sSpi;
+
+sSpi pSpiArr[] = {{.name = "SPI1", .pSpi = &hspi_lcd}};
+
 /* SPI1 init function */
-void MX_SPI1_Init(void)
+void MX_SPI_Init(struct sSpi *hspi)
 {
 
   /* USER CODE BEGIN SPI1_Init 0 */
@@ -37,20 +48,20 @@ void MX_SPI1_Init(void)
   /* USER CODE BEGIN SPI1_Init 1 */
 
   /* USER CODE END SPI1_Init 1 */
-  hspi_lcd.Instance = SPI1;
-  hspi_lcd.Init.Mode = SPI_MODE_MASTER;
-  hspi_lcd.Init.Direction = SPI_DIRECTION_1LINE;
-  hspi_lcd.Init.DataSize = SPI_DATASIZE_8BIT;
-  hspi_lcd.Init.CLKPolarity = SPI_POLARITY_HIGH;
-  hspi_lcd.Init.CLKPhase = SPI_PHASE_2EDGE;
-  hspi_lcd.Init.NSS = SPI_NSS_SOFT;
-  hspi_lcd.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_2;
-  hspi_lcd.Init.FirstBit = SPI_FIRSTBIT_MSB;
-  hspi_lcd.Init.TIMode = SPI_TIMODE_DISABLE;
+  hspi->pSpi->Instance = SPI1;
+  hspi->pSpi->Init.Mode = SPI_MODE_MASTER;
+  hspi->pSpi->Init.Direction = SPI_DIRECTION_1LINE;
+  hspi->pSpi->Init.DataSize = SPI_DATASIZE_8BIT;
+  hspi->pSpi->Init.CLKPolarity = SPI_POLARITY_HIGH;
+  hspi->pSpi->Init.CLKPhase = SPI_PHASE_2EDGE;
+  hspi->pSpi->Init.NSS = SPI_NSS_SOFT;
+  hspi->pSpi->Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_2;
+  hspi->pSpi->Init.FirstBit = SPI_FIRSTBIT_MSB;
+  hspi->pSpi->Init.TIMode = SPI_TIMODE_DISABLE;
 
-  hspi_lcd.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+  hspi->pSpi->Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
 
-  if (HAL_SPI_Init(&hspi_lcd) != HAL_OK)
+  if (HAL_SPI_Init(hspi->pSpi) != HAL_OK)
   {
     Error_Handler();
   }
@@ -133,14 +144,39 @@ void HAL_SPI_MspDeInit(SPI_HandleTypeDef *spiHandle)
 }
 
 /* USER CODE BEGIN 1 */
-
-int32_t MX_SPI_Transmit_DMA(const uint8_t *pu8_data, size_t u32_size)
+struct sSpi *MX_SPI_ByName(const char *const pcSpiName)
 {
-  return HAL_SPI_Transmit_DMA(&hspi_lcd, pu8_data, u32_size);
+  struct sSpi *ret = NULL;
+  for (size_t ii = 0U;
+       ii < ARRAY_DIM(pSpiArr);
+       ii++)
+  {
+    if (!strcmp(pSpiArr[ii].name, pcSpiName))
+    {
+      ret = &pSpiArr[ii];
+      break;
+    }
+  }
+  return ret;
+}
+
+int32_t MX_SPI_Transmit_DMA(psSPi pDev,
+                            const uint8_t *pu8_data,
+                            size_t u32_size)
+{
+  assert(pDev);
+  assert(u32_size);
+  assert(pu8_data);
+  return HAL_SPI_Transmit_DMA(pDev->pSpi, pu8_data, u32_size);
 }
 
 void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 {
   MX_SPI_TxCpltCallback();
+}
+
+int32_t MX_SPI_Busy(psSPi pDev)
+{
+  return HAL_SPI_STATE_READY != HAL_SPI_GetState(pDev->pSpi);
 }
 /* USER CODE END 1 */

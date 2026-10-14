@@ -7,22 +7,28 @@
 
 typedef enum eEnum
 {
-    eLOG_LEVEL_START,
-    eLOG_LEVEL_CMD = eLOG_LEVEL_START,
-    eLOG_LEVEL_DEBUG,
-    eLOG_LEVEL_INFO,
-    eLOG_LEVEL_ERROR,
-    eLOG_LEVEL_FATAL,
-    eLOG_LEVEL_STOP,
+  eLOG_LEVEL_START,
+  eLOG_LEVEL_CMD = eLOG_LEVEL_START,
+  eLOG_LEVEL_DEBUG,
+  eLOG_LEVEL_INFO,
+  eLOG_LEVEL_ERROR,
+  eLOG_LEVEL_FATAL,
+  eLOG_LEVEL_STOP,
 
-    eTASK_MSG_START,
-    eTASK_MSG_LOG,
-    eTASK_MSG_SYS,
-    eTASK_MSG_TICK,
-    eTASK_MSG_R_DATA,
-    eTASK_MSG_W_DATA,
-    eTASK_MSG_STOP
+  eTASK_MSG_START,
+  eTASK_MSG_LOG,
+  eTASK_MSG_SYS,
+  eTASK_MSG_TICK,
+  eTASK_MSG_R_DATA,
+  eTASK_MSG_W_DATA,
+  eTASK_MSG_STOP
 } eEnum;
+
+typedef struct
+{
+  eEnum id;
+  void *data;
+} sTaskMsg;
 
 void *pvPortMalloc(size_t);
 void *pvPortCalloc(size_t, size_t);
@@ -37,29 +43,37 @@ void vPortFree(void *ptr);
 
 #define free(ptr) vPortFree(ptr)
 
- 
 typedef struct sRun *psRun;
 typedef struct sTaskMsg *psTaskMsg;
 
 typedef struct sLogMsg *psLogMsg;
 
-int iTaskMsgQueue(osMessageQId *psQue,
-                  uint32_t u32Qus,
-                  uint32_t u32Its);
+int32_t iTaskMsgQueue(osMessageQId *psQue,
+                      uint32_t u32Qus,
+                      uint32_t u32Its);
 
 void vLogInit(void);
 void vLogFree(psLogMsg);
-void vLogTimeMs(uint32_t, uint32_t);
 void vLog(const char *const, uint32_t, uint32_t);
 
-psLogMsg vLogNew(const char *const, uint32_t, uint32_t);
-const char *pccLogGetStr(void *);
+const char *pccLogStr(void *);
 struct sRun *psRunNew(const osThreadDef_t *, uint32_t);
 
 void vRunnerFree(struct sRun *);
 void *pv_attr(struct sRun *);
-
+const char *taskName(psRun psRunner);
 osThreadId ps_thread(psRun);
-void vRunPostStackHighWaterMark(void);
 
+void vRunPostStackHighWaterMark(const char *const name);
+void vRunPostFreeHeap(void);
+void vRunPostLowestFreeHeap(void);
+
+void vLog_Gen_u32(const char *const, uint32_t);
+void vLog_Gen_strcat(const char *const,
+                     const char *const,
+                     uint32_t,
+                     uint32_t);
+
+uint32_t iRunnerPost(struct sRun *psRun, void *pvMsg, eEnum eType);
+uint32_t iRunnerReceive(struct sRun *psRun, sTaskMsg *sTaskMsg);
 #endif

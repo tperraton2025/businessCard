@@ -4,8 +4,8 @@
 #include <HD_GPIO.h>
 
 #include <taskGui.h>
-#include <task_Mp3.h>
 #include <taskSys.h>
+#include <task_Mp3.h>
 #include <task_i2s.h>
 
 #include <core_util.h>
@@ -15,9 +15,9 @@ typedef struct
 {
     osMessageQId psQueue_Touch;
     psPcmReq ps_pcm_req;
-    psGpioDef touchSet;
-    psGpioDef touchUp;
-    psGpioDef touchDown;
+    pcsGpioDef touchSet;
+    pcsGpioDef touchUp;
+    pcsGpioDef touchDown;
 } sAttr_Sys;
 
 void sysTask_Loop(const void *);
@@ -36,7 +36,7 @@ void sysTask_Init(void)
 
     sAttr_Sys *atr = (sAttr_Sys *)pv_attr(runner);
 
-    osMessageQDef(touchQueue, 8, uint16_t);
+    osMessageQDef(touchQueue, 8, pcsGpioDef);
     atr->psQueue_Touch = osMessageCreate(osMessageQ(touchQueue), NULL);
     atr->ps_pcm_req = psPcmRequest();
 
@@ -51,13 +51,11 @@ void sysTask_Loop(const void *arg)
 
     for (;;)
     {
-        uint16_t GPIO_Pin = 0;
-        uint32_t ret = xQueueReceive(atr->psQueue_Touch, &GPIO_Pin, 1000);
+        pcsGpioDef gpioDef = 0;
+        uint32_t ret = xQueueReceive(atr->psQueue_Touch, &gpioDef, 1000);
 
         if (ret == pdPASS)
         {
-            psGpioDef gpioDef = HD_Gpio_ExtiByPin(GPIO_Pin);
-
             if (atr->touchSet == gpioDef)
             {
                 i32TaskMp3_SendCmd(SYS_CMD_PAUSE_REPLAY);
@@ -68,11 +66,11 @@ void sysTask_Loop(const void *arg)
             }
             else if (atr->touchUp == gpioDef)
             {
-                i32TaskI2s_SendCmd(SYS_CMD_VOL_DOWN);
+                i32TaskI2s_SendCmd(SYS_CMD_VOL_UP);
             }
 
             vLog(HD_Gpio_Name(gpioDef),
-                 eLOG_LEVEL_DEBUG,
+                 eLOG_LEVEL_INFO,
                  0);
 
             vi2sTask_SendPacket(atr->ps_pcm_req,
@@ -82,16 +80,11 @@ void sysTask_Loop(const void *arg)
     }
 }
 
-void HD_GPIO_EXTI_Callback(uint16_t u16_pin)
+void HD_GPIO_EXTI_Callback(pcsGpioDef pcsGpioDef)
 {
-    BaseType_t pxHigherPriorityTaskWoken = 0;
     sAttr_Sys *atr = (sAttr_Sys *)pv_attr(runner);
 
     xQueueSendFromISR(atr->psQueue_Touch,
-                      &u16_pin,
-                      &pxHigherPriorityTaskWoken);
-    if (pxHigherPriorityTaskWoken)
-    {
-        portYIELD_FROM_ISR(&pxHigherPriorityTaskWoken);
-    }
+                      &pcsGpioDef,
+                      NULL);
 }

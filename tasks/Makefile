@@ -1,8 +1,7 @@
 # C sources
 C_SOURCES += \
-tasks/taskGui.c \
 tasks/taskSys.c \
-tasks/taskHelpers.c \
+tasks/interTask.c \
 tasks/logger.c \
 
 # C includes
@@ -23,4 +22,8 @@ endif
 
 ifdef ENABLE_IMU
 include tasks/imu/Makefile
+endif
+
+ifdef ENABLE_GUI
+include tasks/gui/Makefile
 endif

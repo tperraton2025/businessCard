@@ -12,8 +12,9 @@
 
 typedef struct sPcmReq *psPcmReq;
 psPcmReq psPcmRequest(void);
-void vPcmFree(psPcmReq psPcmReq);
+void vPcmRequestFree(psPcmReq psPcmReq);
 int16_t *pi16_pcm(psPcmReq req);
+void v_Clearpcm(psPcmReq req);
 
 void i2sTask_Init(void);
 

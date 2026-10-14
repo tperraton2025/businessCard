@@ -16,10 +16,9 @@ struct sTaskMsg
 };
 
 // TODO
-uint32_t uiLogPost(struct sLogMsg *log);
- 
+unsigned int uiLogPost(struct sLogMsg *log);
 
-static eEnum eEnumMin = eLOG_LEVEL_INFO;
+static const eEnum eEnumMin = eLOG_LEVEL_INFO;
 
 typedef struct sLogMsg
 {
@@ -31,26 +30,40 @@ const char *pccLogHeader[eLOG_LEVEL_STOP] = {
     "",
     "[" ANSI_TMOD_YELLOW "DBG" ANSI_TMOD_WHITE "]",
     "[" ANSI_TMOD_GREEN "OK" ANSI_TMOD_WHITE "]",
-    "[" ANSI_TMOD_RED "ERROR" ANSI_TMOD_WHITE "]",
-    "[" ANSI_TMOD_RED "FATAL ERROR" ANSI_TMOD_WHITE "]"};
+    "[" ANSI_TMOD_RED "ERR" ANSI_TMOD_WHITE "]",
+    "[" ANSI_TMOD_RED "OK" ANSI_TMOD_WHITE "]"};
 
-uint32_t vLogSize(const char *const str,
-                  uint32_t severity,
-                  uint32_t timestamp)
+static int32_t vLogStr(char *logstr,
+                       size_t size,
+                       const char *const str)
+{
+    int32_t ret = snprintf(logstr,
+                           size,
+                           "%s\n",
+                           str);
+    assert(ret > 0);
+    return ret;
+}
+
+uint32_t vLogStrlen(const char *const str,
+                    uint32_t severity,
+                    uint32_t timestamp)
 {
     uint32_t size = 0;
     size += strlen(pccLogHeader[severity]);
     size += timestamp ? uiTimeStampLen() : 0;
-    size += strnlen(str, uiStringMaxLen() - size - 1);
+    size += strlen(str);
     size += 1;
 
     assert(size < uiStringMaxLen());
     return size;
 }
 
-uint32_t vLogHeader(sLogMsg *ret, uint32_t size)
+int32_t vLogHeader(sLogMsg *ret, uint32_t size)
 {
-    return snprintf(ret->msg, size, "%s", pccLogHeader[ret->lvl]);
+    int32_t offset = snprintf(ret->msg, size, "%s", pccLogHeader[ret->lvl]);
+    assert(offset > 0);
+    return offset;
 }
 
 uint32_t vLogTimeStamp(sLogMsg *ret,
@@ -61,7 +74,7 @@ uint32_t vLogTimeStamp(sLogMsg *ret,
     return uiTimeStamp(&sTime, ret->msg + offset);
 }
 
-const char *pccLogGetStr(void *ptr)
+const char *pccLogStr(void *ptr)
 {
     sLogMsg *log = (sLogMsg *)ptr;
     return log->msg;
@@ -73,26 +86,26 @@ psLogMsg vLogNew(const char *const str,
 {
     assert(str && (eLOG_LEVEL_STOP > severity));
 
-    sLogMsg *ret = pvPortMalloc(sizeof(sLogMsg));
+    sLogMsg *ret = malloc(sizeof(sLogMsg));
     assert(ret);
 
-    uint32_t size = vLogSize(str,
-                             severity,
-                             timestamp);
-    ret->msg = pvPortMalloc(size);
+    uint32_t size = vLogStrlen(str,
+                               severity,
+                               timestamp);
+    ret->msg = malloc(size);
     assert(ret->msg);
 
     ret->lvl = severity;
 
-    int offset = vLogHeader(ret, size);
+    int32_t offset = vLogHeader(ret, size);
 
     if (timestamp)
     {
         offset += vLogTimeStamp(ret, offset);
     }
 
-    offset += sprintf(ret->msg + offset,
-                      "%s\n",
+    offset += vLogStr(ret->msg + offset,
+                      size - offset,
                       str);
 
     assert(offset <= size);
@@ -125,7 +138,11 @@ void vLogTimeMs(uint32_t uiMs,
         return;
 
     char pcTimeMs[32] = "";
-    sprintf(pcTimeMs, "duration: %lu", uiMs);
+
+    snprintf(pcTimeMs,
+             sizeof(pcTimeMs),
+             "duration: %lu ms",
+             uiMs);
 
     psLogMsg msg = vLogNew(pcTimeMs, severity, 0);
     uiLogPost(msg);
@@ -137,24 +154,54 @@ void vLogInit(void)
     MX_RTC_SetTime(&sTime);
 }
 
-// #define HEAP_BYTE_STR_DEF "heap 1234567"
-// #define HEAP_BYTE_STR_FMT "heap %6u"
-// static char heapByteStr[] = HEAP_BYTE_STR_DEF;
-
-// assert(sizeof(heapByteStr) > sprintf(heapByteStr, HEAP_BYTE_STR_FMT, xPortGetFreeHeapSize()));
-// vLog(heapByteStr, eLOG_LEVEL_INFO, 0);
-
-#define WATERMARK_DFT "max task name len 0123456"
-#define WATERMARK_FMT "%s : stack %lu"
-
-char pcWaterMarkLog[] = WATERMARK_DFT;
-
-void vRunPostStackHighWaterMark(void)
+/**TODO fix this */
+void vRunPostStackHighWaterMark(const char *const name)
 {
-    int len = sprintf(pcWaterMarkLog,
-                      WATERMARK_FMT,
-                      pcTaskGetName(NULL),
-                      uxTaskGetStackHighWaterMark(NULL));
-    assert(len < sizeof(pcWaterMarkLog));
-    vLog(pcWaterMarkLog, eLOG_LEVEL_INFO, 0);
+    vLog_Gen_u32(name, uxTaskGetStackHighWaterMark(NULL));
+}
+
+void vRunPostFreeHeap(void)
+{
+    vLog_Gen_u32("free heap", xPortGetFreeHeapSize());
+}
+
+void vRunPostLowestFreeHeap(void)
+{
+    vLog_Gen_u32("lowest heap", xPortGetMinimumEverFreeHeapSize());
+}
+
+#define GENERIC_I32_STR_FMT "%s = %li"
+
+void vLog_Gen_u32(const char *const pi8_label,
+                  uint32_t u32_val)
+{
+    char pc_log_buffer[64];
+    assert(sizeof(pc_log_buffer) > strnlen(pi8_label, sizeof(pc_log_buffer)));
+    assert(1 < strnlen(pi8_label, sizeof(pc_log_buffer)));
+    int len = snprintf(pc_log_buffer,
+                       sizeof(pc_log_buffer),
+                       GENERIC_I32_STR_FMT,
+                       pi8_label,
+                       u32_val);
+
+    assert(len < sizeof(pc_log_buffer));
+    vLog(pc_log_buffer, eLOG_LEVEL_INFO, 0);
+}
+
+#define GENERIC_STRCAT_FMT "%s%s"
+
+void vLog_Gen_strcat(const char *const pi8_str1,
+                     const char *const pi8_str2,
+                     uint32_t logLevel,
+                     uint32_t timeStamp)
+{
+    char pc_log_buffer[64];
+    int len = snprintf(pc_log_buffer,
+                       sizeof(pc_log_buffer),
+                       GENERIC_STRCAT_FMT,
+                       pi8_str1,
+                       pi8_str2);
+
+    assert(len < sizeof(pc_log_buffer));
+    vLog(pc_log_buffer, logLevel, timeStamp);
 }

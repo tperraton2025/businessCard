@@ -24,13 +24,7 @@
 /-----------------------------------------------------------------------------*/
 #include "main.h"
 
-#if defined(STM32F401xE)
-#include "stm32f4xx_hal.h"
-#elif defined(STM32G491xx)
 #include "stm32g4xx_hal.h"
-#else
-#error "no stm32 family defined"
-#endif
 
 #include "cmsis_os.h" /* _FS_REENTRANT set to 1 and CMSIS API chosen */
 

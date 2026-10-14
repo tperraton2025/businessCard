@@ -37,18 +37,21 @@ extern "C"
   /* USER CODE END Includes */
 
   /* USER CODE BEGIN Private defines */
-
+  typedef struct sGpioDef *psGpioDef;
+  typedef const struct sGpioDef *pcsGpioDef;
   /* USER CODE END Private defines */
 
   void MX_GPIO_Init(void);
 
   /* USER CODE BEGIN Prototypes */
 
-  int32_t MX_Gpio_Set(void *pv_port,
-                      uint16_t u16_pin,
-                      int32_t i32_state);
+  pcsGpioDef MX_Gpio_ByName(const char *const name);
+  const char *MX_Gpio_Name(pcsGpioDef pcsGpioDef);
 
-  void MX_GPIO_EXTI_Callback(uint16_t u16_pin);
+  int32_t MX_Gpio_Set(pcsGpioDef pcsGpioDef, int32_t i32_state);
+  int32_t MX_Gpio_RegisterExti(pcsGpioDef pcsGpioDef);
+
+  void MX_GPIO_EXTI_Callback(pcsGpioDef pcsGpioDef);
   /* USER CODE END Prototypes */
 
 #ifdef __cplusplus

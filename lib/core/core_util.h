@@ -72,4 +72,5 @@
         }                     \
     } while (0);
 
+
 #endif /* _UTIL_H_ */

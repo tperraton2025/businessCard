@@ -33,11 +33,7 @@ DMA_HandleTypeDef hdma_spi2_tx;
 void MX_I2S2_Init(uint32_t audio_freq)
 {
 
-  /* USER CODE BEGIN I2S2_Init 0 */
-  if (!IS_I2S_AUDIO_FREQ(audio_freq))
-  { 
-    Error_Handler();
-  }
+  /* USER CODE BEGIN I2S2_Init 0 */ 
   /* USER CODE END I2S2_Init 0 */
 
   /* USER CODE BEGIN I2S2_Init 1 */
@@ -73,7 +69,7 @@ void HAL_I2S_MspInit(I2S_HandleTypeDef *i2sHandle)
     /** Initializes the peripherals clocks
      */
     PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_I2S;
-    PeriphClkInit.I2sClockSelection = RCC_I2SCLKSOURCE_SYSCLK;
+    PeriphClkInit.I2sClockSelection = RCC_I2SCLKSOURCE_HSI;
     if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
     {
       Error_Handler();

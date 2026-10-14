@@ -22,6 +22,7 @@ MCU = $(CPU) -mthumb $(FPU) $(FLOAT-ABI)
 #ENABLE_IMU = true
 ENABLE_I2S = true
 ENABLE_MP3 = true
+ENABLE_GUI = true
 ENABLE_FLASH = true
 
 # C defines

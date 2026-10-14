@@ -1,9 +1,9 @@
 
 #include <main.h>
 
-#include <task_helpers.h>
 #include <stdint.h>
 #include <taskSys.h>
+#include <task_helpers.h>
 #include <task_i2s.h>
 
 #include <HD_I2S.h>
@@ -75,7 +75,7 @@ void i2sTask_Init(void)
 
         atr->i2sSoundRed = 2;
 
-        MX_I2S2_Init(16000U);
+        MX_I2S2_Init(8000);
 
         xTaskNotifyGive(ps_thread(runner_i2s));
 
@@ -208,7 +208,7 @@ void vi2sTask_SendPacket(psPcmReq req, int16_t *data, uint32_t len)
     req->pu16_data = data;
     req->u32_samples = MIN(len, PCM_MAX_SAMPLES);
     req->task = xTaskGetCurrentTaskHandle();
-    
+
     sAttr_I2s *atr = (sAttr_I2s *)pv_attr(runner_i2s);
 
     xQueueSend(atr->i2sTxQueue, &req, HAL_MAX_DELAY);
@@ -217,12 +217,7 @@ void vi2sTask_SendPacket(psPcmReq req, int16_t *data, uint32_t len)
 
 void HD_I2S_TxCpltCallback(void)
 {
-    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-
-    vTaskNotifyGiveFromISR(ps_thread(runner_i2s),
-                           &xHigherPriorityTaskWoken);
-
-    portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
+    vTaskNotifyGiveFromISR(ps_thread(runner_i2s), NULL);
 }
 
 BaseType_t i32TaskI2s_SendCmd(uint16_t i2sCmd)

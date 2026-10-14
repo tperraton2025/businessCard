@@ -21,11 +21,21 @@
 /* Includes ------------------------------------------------------------------*/
 #include <main.h>
 
+#include <core_assert.h>
+#include <core_util.h>
 #include <gpio.h>
+
 #include <stdint.h>
+#include <string.h>
 
 /* USER CODE BEGIN 0 */
+typedef struct sGpioDef
+{
+  GPIO_InitTypeDef conf;
+  GPIO_TypeDef *port;
 
+  const char *name;
+} sGpioDef;
 /* USER CODE END 0 */
 
 /*----------------------------------------------------------------------------*/
@@ -33,86 +43,105 @@
 /*----------------------------------------------------------------------------*/
 /* USER CODE BEGIN 1 */
 
-/* USER CODE END 1 */
+static const sGpioDef *psExtiArr[16];
 
-/** Configure pins as
- * Analog
- * Input
- * Output
- * EVENT_OUT
- * EXTI
- */
+static const sGpioDef sGpioDefs[] = {
+    {.name = "capacitive touch set",
+     .port = TOUCH_SET_GPIO_Port,
+     .conf = {.Pin = TOUCH_SET_Pin,
+              .Mode = GPIO_MODE_IT_FALLING,
+              .Pull = GPIO_PULLUP,
+              .Speed = GPIO_SPEED_FREQ_HIGH}},
+    {.name = "capacitive touch up",
+     .port = TOUCH_UP_GPIO_Port,
+     .conf = {.Pin = TOUCH_UP_Pin,
+              .Mode = GPIO_MODE_IT_FALLING,
+              .Pull = GPIO_PULLUP,
+              .Speed = GPIO_SPEED_FREQ_HIGH}},
+    {.name = "capacitive touch down",
+     .port = TOUCH_DOWN_GPIO_Port,
+     .conf = {.Pin = TOUCH_DOWN_Pin,
+              .Mode = GPIO_MODE_IT_FALLING,
+              .Pull = GPIO_PULLUP,
+              .Speed = GPIO_SPEED_FREQ_HIGH}},
+    {.name = "IMU alert 0",
+     .port = IMU_ALERT0_GPIO_Port,
+     .conf = {.Pin = IMU_ALERT0_Pin,
+              .Mode = GPIO_MODE_INPUT,
+              .Pull = GPIO_NOPULL,
+              .Speed = GPIO_SPEED_FREQ_LOW}},
+    {.name = "IMU alert 1",
+     .port = IMU_ALERT1_GPIO_Port,
+     .conf = {.Pin = IMU_ALERT1_Pin,
+              .Mode = GPIO_MODE_INPUT,
+              .Pull = GPIO_NOPULL,
+              .Speed = GPIO_SPEED_FREQ_LOW}},
+    {.name = "Flash wp pin",
+     .port = FLASH_WP_GPIO_Port,
+     .conf = {.Pin = FLASH_WP_Pin,
+              .Mode = GPIO_NOPULL,
+              .Speed = GPIO_SPEED_FREQ_LOW}},
+    {.name = "LCD cs pin",
+     .port = SPI1_DISP_CS_GPIO_Port,
+     .conf = {.Pin = SPI1_DISP_CS_Pin,
+              .Mode = GPIO_MODE_OUTPUT_PP,
+              .Speed = GPIO_SPEED_FREQ_HIGH}},
+    {.name = "LCD dc pin",
+     .port = SPI1_DISP_DC_GPIO_Port,
+     .conf = {.Pin = SPI1_DISP_DC_Pin,
+              .Mode = GPIO_MODE_OUTPUT_PP,
+              .Pull = GPIO_PULLDOWN,
+              .Speed = GPIO_SPEED_FREQ_HIGH}},
+    {.name = "LCD nrst pin",
+     .port = DISP_NRST_GPIO_Port,
+     .conf = {.Pin = DISP_NRST_Pin,
+              .Mode = GPIO_MODE_OUTPUT_PP,
+              .Pull = GPIO_PULLDOWN,
+              .Speed = GPIO_SPEED_FREQ_LOW}}};
+
+static inline uint8_t MX_ExtiIndex(uint32_t pin)
+{
+  uint8_t ret = __CLZ(__RBIT(pin));
+  assert(ret < ARRAY_DIM(psExtiArr));
+  return ret;
+}
+
+static inline int32_t MX_Gpio_SanityCheck(pcsGpioDef psGpioDef)
+{
+  return (psGpioDef < sGpioDefs) ||
+         (psGpioDef > &sGpioDefs[ARRAY_DIM(sGpioDefs) - 1]);
+}
+
+int32_t MX_Gpio_RegisterExti(pcsGpioDef psGpioDef)
+{
+  if (!MX_Gpio_SanityCheck(psGpioDef))
+  {
+    psExtiArr[MX_ExtiIndex(psGpioDef->conf.Pin)] = psGpioDef;
+    return 0;
+  }
+  return -1;
+}
+
 void MX_GPIO_Init(void)
 {
-
-  GPIO_InitTypeDef GPIO_InitStruct = {0};
 
   /* GPIO Ports Clock Enable */
   __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4 | SPI_FLASH_CS_Pin | FLASH_WP_Pin, GPIO_PIN_RESET);
-
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOC, SPI1_DISP_DC_Pin | SPI1_DISP_CS_Pin, GPIO_PIN_RESET);
-
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, DISP_NRST_Pin | GPIO_PIN_8, GPIO_PIN_RESET);
-
-  /*Configure GPIO pins : TOUCH_SET_Pin TOUCH_UP_Pin TOUCH_DOWN_Pin */
-  GPIO_InitStruct.Pin = TOUCH_SET_Pin | TOUCH_UP_Pin; //| TOUCH_DOWN_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : PA4 SPI_FLASH_CS_Pin FLASH_WP_Pin */
-  GPIO_InitStruct.Pin = GPIO_PIN_4 | SPI_FLASH_CS_Pin | FLASH_WP_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : IMU_ALERT0_Pin */
-  GPIO_InitStruct.Pin = IMU_ALERT0_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(IMU_ALERT0_GPIO_Port, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : IMU_ALERT1_Pin */
-  GPIO_InitStruct.Pin = IMU_ALERT1_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(IMU_ALERT1_GPIO_Port, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : SPI1_DISP_DC_Pin */
-  GPIO_InitStruct.Pin = SPI1_DISP_DC_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_PULLDOWN;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-  HAL_GPIO_Init(SPI1_DISP_DC_GPIO_Port, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : SPI1_DISP_CS_Pin */
-  GPIO_InitStruct.Pin = SPI1_DISP_CS_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-  HAL_GPIO_Init(SPI1_DISP_CS_GPIO_Port, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : DISP_NRST_Pin */
-  GPIO_InitStruct.Pin = DISP_NRST_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_PULLDOWN;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(DISP_NRST_GPIO_Port, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : PB8 */
-  GPIO_InitStruct.Pin = GPIO_PIN_8;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+  for (size_t ii = 0;
+       ii < ARRAY_DIM(sGpioDefs);
+       ii++)
+  {
+    HAL_GPIO_Init(sGpioDefs[ii].port, &sGpioDefs[ii].conf);
+    if ((GPIO_MODE_IT_RISING == sGpioDefs[ii].conf.Mode) ||
+        (GPIO_MODE_IT_FALLING == sGpioDefs[ii].conf.Mode) ||
+        (GPIO_MODE_IT_RISING_FALLING == sGpioDefs[ii].conf.Mode))
+    {
+      MX_Gpio_RegisterExti(&sGpioDefs[ii]);
+    }
+  }
 
   /* EXTI interrupt init*/
   HAL_NVIC_SetPriority(EXTI15_10_IRQn, 5, 0);
@@ -121,14 +150,12 @@ void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 2 */
 
-int32_t MX_Gpio_Set(void *pv_port,
-                    uint16_t u16_pin,
-                    int32_t i32_state)
+int32_t MX_Gpio_Set(pcsGpioDef psGpioDef, int32_t i32_state)
 {
-  if (pv_port)
+  if (!MX_Gpio_SanityCheck(psGpioDef))
   {
-    HAL_GPIO_WritePin((GPIO_TypeDef *)pv_port,
-                      u16_pin,
+    HAL_GPIO_WritePin(psGpioDef->port,
+                      psGpioDef->conf.Pin,
                       i32_state);
     return 0;
   }
@@ -137,7 +164,36 @@ int32_t MX_Gpio_Set(void *pv_port,
 
 void HAL_GPIO_EXTI_Callback(uint16_t u16_pin)
 {
-  MX_GPIO_EXTI_Callback(u16_pin);
+  uint8_t index = MX_ExtiIndex(u16_pin);
+  assert(psExtiArr[index]);
+  MX_GPIO_EXTI_Callback(psExtiArr[index]);
+}
+
+pcsGpioDef MX_Gpio_ByName(const char *const name)
+{
+  pcsGpioDef ret = NULL;
+
+  for (size_t ii = 0;
+       ii < ARRAY_DIM(sGpioDefs);
+       ii++)
+  {
+    if (!strcmp(name, sGpioDefs[ii].name))
+    {
+      ret = &sGpioDefs[ii];
+      break;
+    }
+  }
+  return ret;
+}
+
+const char *MX_Gpio_Name(pcsGpioDef psGpioDef)
+{
+  const char *ret = NULL;
+  if (!MX_Gpio_SanityCheck(psGpioDef))
+  {
+    ret = psGpioDef->name;
+  }
+  return ret;
 }
 
 /* USER CODE END 2 */

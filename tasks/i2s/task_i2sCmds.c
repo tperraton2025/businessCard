@@ -41,19 +41,27 @@ typedef struct sAttr_I2s
 
 psPcmReq psPcmRequest(void)
 {
-    psPcmReq psPcm = pvPortMalloc(sizeof(struct sPcmReq));
+    psPcmReq psPcm = malloc(sizeof(struct sPcmReq));
+    
     if (!psPcm)
     {
         return NULL;
     }
+    
+    psPcm->i16_data = malloc(FRAME_SAMPLES_CNT);
+    
+    if (!psPcm->i16_data)
+    {
+        free(psPcm);
+    }
 
     psPcm->task = xTaskGetCurrentTaskHandle();
-    psPcm->i16_data = pvPortMalloc(FRAME_SAMPLES_CNT);
     psPcm->u32_samples = FRAME_SAMPLES_CNT;
+
     return psPcm;
 }
 
-void vPcmFree(psPcmReq psPcmReq)
+void vPcmRequestFree(psPcmReq psPcmReq)
 {
     vPortFree(psPcmReq->i16_data);
     vPortFree(psPcmReq);
@@ -62,4 +70,9 @@ void vPcmFree(psPcmReq psPcmReq)
 int16_t *pi16_pcm(psPcmReq req)
 {
     return req->i16_data;
+}
+
+void v_Clearpcm(psPcmReq req)
+{
+    memset(req->i16_data, 0 , req->u32_samples);
 }

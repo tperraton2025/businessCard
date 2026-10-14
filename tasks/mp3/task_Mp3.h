@@ -5,5 +5,4 @@ void mp3Task_Init(void);
 
 BaseType_t i32TaskMp3_SendCmd(unsigned short sysCmd);
 void vMp3task_fopen(const char *fname);
-
 #endif

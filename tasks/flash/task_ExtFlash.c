@@ -15,6 +15,7 @@ int iExtFlashTask_EnableWrite(void);
 int iExtFlashTask_Test(uint32_t u32_add);
 
 #define SFS_MESSAGE_QUEUE_SIZE (8)
+#define SFS_FILE_HANDLES (8)
 
 static void vExtFlashTask_Loop(void const *argument);
 
@@ -23,12 +24,14 @@ const osThreadDef_t psDefFlash = {.name = "taskflash",
                                   .tpriority = osPriorityIdle,
                                   .instances = 0,
                                   .stacksize = 256};
-static psRun runner;
+static psRun runner_flash;
 
 typedef struct sAttrFlash
 {
     osMessageQId sFsMessages;
     osMutexId sStateMutex;
+    FIL *f_handle[SFS_FILE_HANDLES];
+
 } sAttrFlash;
 
 FATFS sFatfs;
@@ -39,9 +42,9 @@ FATFS sFatfs;
  */
 void flhTask_Init(void)
 {
-    runner = psRunNew(&psDefFlash, sizeof(sAttrFlash));
+    runner_flash = psRunNew(&psDefFlash, sizeof(sAttrFlash));
 
-    sAttrFlash *attr = (sAttrFlash *)pv_attr(runner);
+    sAttrFlash *attr = (sAttrFlash *)pv_attr(runner_flash);
 
     iTaskMsgQueue(&attr->sFsMessages,
                   SFS_MESSAGE_QUEUE_SIZE,
@@ -63,7 +66,7 @@ void flhTask_Init(void)
 void vExtFlashTask_Loop(void const *argument)
 {
     /* Infinite loop */
-    sAttrFlash *attr = (sAttrFlash *)pv_attr(runner);
+    sAttrFlash *attr = (sAttrFlash *)pv_attr(runner_flash);
 
     osDelay(1000);
 
@@ -73,9 +76,9 @@ void vExtFlashTask_Loop(void const *argument)
         {
             iExtFlashTask_Test(ii);
             osDelay(500);
-            }
-            */
-           vExtFlashTask_OpenUSB();
+        }
+        */
+        vExtFlashTask_OpenUSB();
     }
     for (;;)
     {
@@ -83,7 +86,7 @@ void vExtFlashTask_Loop(void const *argument)
 
         xQueueReceive(attr->sFsMessages, &fname, HAL_MAX_DELAY);
 
-        vRunPostStackHighWaterMark();
+        vRunPostStackHighWaterMark("test");
 
         /* switch (sFlashIo.e_enum)
         {
@@ -110,17 +113,15 @@ void vExtFlashTask_Loop(void const *argument)
 void HD_QSPI_TxCpltCallBack()
 {
     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-    vTaskNotifyGiveFromISR(ps_thread(runner),
+    vTaskNotifyGiveFromISR(ps_thread(runner_flash),
                            &xHigherPriorityTaskWoken);
-    portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 }
 
 void HD_QSPI_RxCpltCallBack()
 {
     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-    vTaskNotifyGiveFromISR(ps_thread(runner),
+    vTaskNotifyGiveFromISR(ps_thread(runner_flash),
                            &xHigherPriorityTaskWoken);
-    portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
 }
 
 void vExtFlashTask_Req(eEnum e_enum,
@@ -128,23 +129,74 @@ void vExtFlashTask_Req(eEnum e_enum,
                        uint32_t u32_add,
                        uint16_t u16_len)
 {
-    sAttrFlash *attr = (sAttrFlash *)pv_attr(runner);
-    BaseType_t taskAwoken;
+    sAttrFlash *attr = (sAttrFlash *)pv_attr(runner_flash);
     sFlashIo sFlashIo = {pu8_buf,
                          u32_add,
                          u16_len,
                          e_enum};
 
-    xQueueSendFromISR(attr->sFsMessages, &sFlashIo, &taskAwoken);
-    portYIELD_FROM_ISR(taskAwoken);
+    xQueueSendFromISR(attr->sFsMessages, &sFlashIo, NULL);
 }
 
 int32_t iExtFlashTask_Ready(void)
 {
-    sAttrFlash *attr = (sAttrFlash *)pv_attr(runner);
+    sAttrFlash *attr = (sAttrFlash *)pv_attr(runner_flash);
 
     int32_t isReady = HD_Flash_Ready() &&
                       !uxQueueMessagesWaitingFromISR(attr->sFsMessages);
 
     return (isReady);
+}
+
+int32_t iExtFlash_f_open(const char *fname, FIL *pfile)
+{
+    FRESULT res;
+    size_t u32_fhi = 0;
+    sAttrFlash *attr = (sAttrFlash *)pv_attr(runner_flash);
+
+    for (size_t u32_fhi = 0; u32_fhi < SFS_FILE_HANDLES; u32_fhi++)
+    {
+        if (!attr->f_handle[u32_fhi])
+            break;
+    }
+
+    if (u32_fhi == SFS_FILE_HANDLES)
+        return -1;
+
+    attr->f_handle[u32_fhi] = malloc(sizeof(FIL));
+    if (!attr->f_handle[u32_fhi])
+        return -1;
+
+    res = f_open(attr->f_handle[u32_fhi], fname, FA_READ);
+
+    if (FR_OK == res)
+    {
+        vLog(fname, eLOG_LEVEL_INFO, 0U);
+        pfile = attr->f_handle[u32_fhi];
+        return 0;
+    }
+    else
+    {
+        vLog_Gen_strcat(fname, " not found", eLOG_LEVEL_ERROR, 0U);
+        free(attr->f_handle[u32_fhi]);
+        return -1;
+    }
+    return res;
+}
+
+int32_t iExtFlash_f_read(void *ppvfh,
+                         void *pvfbuff,
+                         size_t u32flen,
+                         size_t *u32fread)
+{
+    return (int32_t)f_read((FIL *)ppvfh,
+                           pvfbuff,
+                           u32flen,
+                           u32fread);
+}
+
+void iExtFlash_f_close(void *ppvfh)
+{
+    vLog("mp3: closing", eLOG_LEVEL_INFO, 0U);
+    f_close(ppvfh);
 }
