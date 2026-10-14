@@ -86,11 +86,3 @@ uint32_t uiLogPost(struct sLogMsg *log)
 {
     return iRunnerPost(runner_gui, log, eTASK_MSG_LOG);
 }
-
-int32_t HD_SPI_TxCpltCallback(void)
-{
-    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
-    vTaskNotifyGiveFromISR(ps_thread(runner_gui),
-                           &xHigherPriorityTaskWoken);
-    return 0;
-}

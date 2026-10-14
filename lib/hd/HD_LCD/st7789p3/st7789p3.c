@@ -12,6 +12,8 @@
 
 /** @array Init command */
 
+static TaskHandle_t pTask;
+
 typedef struct sSt7789p3
 {
     uint8_t madctl;
@@ -25,7 +27,7 @@ typedef struct sSt7789p3
     sArea fullArea;
     sArea activeArea;
 
-    pcsGpioDef psGpio_dc; 
+    pcsGpioDef psGpio_dc;
     pcsGpioDef psGpio_en;
 
     psSpiDev psLcdSpi;
@@ -45,7 +47,7 @@ void iSt7789_cmd(void *pvDrv, const ST7789P3_cmd cmd)
     assert(!HD_Gpio_Set(driver->psGpio_dc, 0));
 
     HD_SPI_Select(driver->psLcdSpi);
-    assert(!HD_SPI_Transmit_DMA(driver->psLcdSpi, &data, 1U));
+    assert(!HD_SPI_Transmit_DMA(driver->psLcdSpi, &data, 1U, HD_SPI_TxCpltCallback));
     ulTaskNotifyTake(pdTRUE, HAL_MAX_DELAY);
     HD_SPI_UnSelect(driver->psLcdSpi);
 }
@@ -56,7 +58,7 @@ void iSt7789_data(void *pvDrv, const uint8_t *data, const uint32_t size)
 
     assert(!HD_Gpio_Set(driver->psGpio_dc, 1));
     HD_SPI_Select(driver->psLcdSpi);
-    assert(!HD_SPI_Transmit_DMA(driver->psLcdSpi, data, size));
+    assert(!HD_SPI_Transmit_DMA(driver->psLcdSpi, data, size, HD_SPI_TxCpltCallback));
     ulTaskNotifyTake(pdTRUE, HAL_MAX_DELAY);
     HD_SPI_UnSelect(driver->psLcdSpi);
 }
@@ -246,6 +248,8 @@ int32_t iSt7789p3Init(void *pvDrv, void *pvFuncs)
     struct sLcdm *funcs = (struct sLcdm *)pvFuncs;
     struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
 
+    pTask = xTaskGetCurrentTaskHandle();
+
     funcs->enable = iSt7789On;
     funcs->disable = iSt7789Off;
     funcs->dimm = iSt7789Dimm;
@@ -283,7 +287,7 @@ int32_t iSt7789p3Init(void *pvDrv, void *pvFuncs)
 
     HD_SPI_Init("SPI1");
     driver->psLcdSpi = HD_SPI_Device("SPI1", "LCD cs pin");
-    
+
     pwm_start();
 
     HD_Gpio_Set(driver->psGpio_en, 0);
@@ -307,4 +311,12 @@ int32_t iSt7789p3Init(void *pvDrv, void *pvFuncs)
     iSt7789_cmd(pvDrv, st77xx_dispon); // Display turn on
 
     return ret;
+}
+
+int32_t HD_SPI_TxCpltCallback(void)
+{
+    BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+    vTaskNotifyGiveFromISR(pTask,
+                           &xHigherPriorityTaskWoken);
+    return 0;
 }

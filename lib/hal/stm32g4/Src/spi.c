@@ -172,7 +172,7 @@ int32_t MX_SPI_Transmit_DMA(psSPi pDev,
 
 void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 {
-  MX_SPI_TxCpltCallback();
+  MX_SPI_TxCpltCallback(hspi);
 }
 
 int32_t MX_SPI_Busy(psSPi pDev)

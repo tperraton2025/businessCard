@@ -8,6 +8,8 @@ typedef struct sSpiDev
 {
   psSPi spi;
   pcsGpioDef cs;
+  int32_t (*tx_callback)(void);
+  int32_t (*rx_callback)(void);
 } sSpiDev;
 
 static sSpiDev sSpiDevArr[SPI_DEVICES_CNT];
@@ -22,16 +24,28 @@ void HD_SPI_Init(const char *const name)
 
 int32_t HD_SPI_Transmit_DMA(sSpiDev *pDev,
                             const uint8_t *pu8_data,
-                            size_t u32_size)
+                            size_t u32_size,
+                            int32_t (*callback)(void))
 {
+  pDev->tx_callback = callback;
   return MX_SPI_Transmit_DMA(pDev->spi,
                              pu8_data,
                              u32_size);
 }
 
-void MX_SPI_TxCpltCallback(void)
+void MX_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 {
-  HD_SPI_TxCpltCallback();
+  for (size_t ii = 0;
+       ii < ARRAY_DIM(sSpiDevArr);
+       ii++)
+  {
+    if (sSpiDevArr[ii].tx_callback)
+    {
+      sSpiDevArr[ii].tx_callback();
+      break;
+    }
+  }
+
 }
 
 sSpiDev *HD_SPI_Device(const char *const pcSpiName,
@@ -59,7 +73,7 @@ int32_t HD_SPI_Select(sSpiDev *pDev)
 
 int32_t HD_SPI_UnSelect(sSpiDev *pDev)
 {
-  assert(pDev); 
+  assert(pDev);
   uint16_t wait = UINT16_MAX;
   while (wait && (MX_SPI_Busy(pDev->spi)))
   {

@@ -47,7 +47,7 @@ extern "C"
   int32_t MX_SPI_Transmit_DMA(psSPi pDev,
                               const uint8_t *pu8_data,
                               size_t u32_size);
-  void MX_SPI_TxCpltCallback(void);
+  void MX_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi);
   /* USER CODE END Prototypes */
 
 #ifdef __cplusplus
