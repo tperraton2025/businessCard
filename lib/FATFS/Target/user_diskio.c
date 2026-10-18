@@ -33,6 +33,7 @@
 /* USER CODE BEGIN DECL */
 
 /* Includes ------------------------------------------------------------------*/
+#include <ff.h>
 #include "ff_gen_drv.h"
 #include <HD_ExtFlash.h>
 #include <task_ExtFlash.h>
@@ -121,9 +122,9 @@ DRESULT USER_read(
 )
 {
   /* USER CODE BEGIN READ */
-  iExtFlash_Rdata(sector * 4096,
+  iExtFlash_Rdata(sector * _MAX_SS,
                   buff,
-                  count * 4096);
+                  count * _MAX_SS);
   while (!HD_Flash_Ready())
   {
   }
@@ -148,9 +149,9 @@ DRESULT USER_write(
 )
 {
   /* USER CODE BEGIN WRITE */
-  iExtFlash_Wdata(sector * 4096,
+  iExtFlash_Wdata(sector * _MAX_SS,
                   buff,
-                  count * 4096);
+                  count * _MAX_SS);
   /* USER CODE HERE */
   return RES_OK;
   /* USER CODE END WRITE */
@@ -176,7 +177,7 @@ DRESULT USER_ioctl(
   switch (cmd)
   {
   case GET_SECTOR_SIZE:
-    *((WORD *)buff) = 4096;
+    *((WORD *)buff) = _MAX_SS;
     break;
 
   default:

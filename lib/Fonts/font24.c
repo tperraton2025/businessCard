@@ -38,6 +38,9 @@
 /* Includes ------------------------------------------------------------------*/
 #include "fonts.h"
 
+#define FONT_W (17) /* Width */
+#define FONT_H (24) /* Height */
+
 const uint8_t Font24_Table [] = 
 {
 	// @0 ' ' (17 pixels wide)
@@ -2511,11 +2514,21 @@ const uint8_t Font24_Table [] =
 	0x00, 0x00, 0x00, //                  
 };
 
-sFont Font24 = {
+static const uint8_t *getfontCharTable(const int8_t chr)
+{
+	const unsigned short lookupOffSet = (chr - ' ');
+	if (lookupOffSet > ('~' - ' '))
+	{
+		return NULL;
+	}
+	return &Font24_Table[lookupOffSet * FONT_H];
+}
+
+sFont sFont24 = {
 	17, /* Width */
 	24, /* Height */
 	sizeof(Font24_Table),
-	Font24_Table,
+	getfontCharTable,
 };
 
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

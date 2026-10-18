@@ -1,7 +1,7 @@
 #include <main.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <stdint.h>
 #include <task_helpers.h>
 
 #include <core_assert.h>
@@ -12,8 +12,8 @@
 #include "usb_device.h"
 #include <HD_ExtFlash.h>
 
-#define FLASH_TEST_STRING "Flash Test success !Flash Test success !Flash Test success !Flash Test success !Flash Test success !Flash Test success !Flash Test success !Flash Test success !Flash Test success !Flash Test success !Flash Test success !Flash Test success !Flash Test suc\0"
-#define FLASH_TEST_ATTEMTS (5)
+#include <ff.h>
+#include <ff_help.h>
 
 char aucFlashData[256];
 
@@ -33,7 +33,7 @@ int32_t iExtFlash_IdentifyChip()
 
 int32_t iExtFlashTask_EnableWrite()
 {
-    unsigned int enabled = HD_Flash_Wenabled();
+    int32_t enabled = HD_Flash_Wenabled();
 
     while (!enabled)
     {
@@ -129,20 +129,26 @@ int32_t iExtFlashTask_Rdata(uint32_t u32_addr,
 int32_t iExtFlashTask_Test(uint32_t u32_add)
 {
     assert(u32_add % 256 == 0);
+
+    char testString[256] = {0};
+
+    memset(testString, 0xaa, sizeof(testString));
+
     iExtFlashTask_Wdata(u32_add,
-                        (uint8_t *)FLASH_TEST_STRING,
-                        sizeof(FLASH_TEST_STRING));
+                        (uint8_t *)testString,
+                        sizeof(testString));
     iExtFlashTask_Rdata(u32_add,
                         (uint8_t *)aucFlashData,
-                        sizeof(FLASH_TEST_STRING));
+                        sizeof(testString));
 
-    if (!strncmp(FLASH_TEST_STRING,
+    if (!strncmp(testString,
                  (const char *)aucFlashData,
-                 sizeof(FLASH_TEST_STRING)))
+                 sizeof(testString)))
     {
         vLog((const char *)aucFlashData, eLOG_LEVEL_INFO, 0);
         return 0;
     }
+
     vLog("Flash test failed !", eLOG_LEVEL_ERROR, 0);
     return -1;
 }
@@ -151,4 +157,35 @@ void vExtFlashTask_OpenUSB(void)
 {
     vLog("Initializing USB mass storage", eLOG_LEVEL_INFO, 0);
     MX_USB_Device_Init();
+}
+
+uint32_t uiLogPostExtFlash(const struct sLogMsg *const log)
+{
+    FIL *log_file = malloc(sizeof(FIL));
+    assert(log_file);
+
+    uint8_t flag = FA_OPEN_APPEND | FA_READ | FA_WRITE;
+
+    FRESULT ret = f_open(log_file, "0:/log.txt", flag | FA_CREATE_NEW);
+    if (FR_OK == ret)
+    {
+        f_expand(log_file, 1024, FEXP_ALLOC);
+    }
+    else if (FR_EXIST == ret)
+    {
+        ret = f_open(log_file, "0:/log.txt", flag | FA_OPEN_EXISTING);
+    }
+
+    if (FR_OK == ret)
+    {
+        ret = f_printf(log_file,
+                       "%-s",
+                       pccLogStr((const void *const)log));
+        assert(ret > 0);
+        ret = f_sync(log_file);
+        assert(FR_OK == ret);
+        f_close(log_file);
+    }
+    free(log_file);
+    return ret;
 }

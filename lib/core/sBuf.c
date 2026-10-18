@@ -98,7 +98,7 @@ void vRingBufFree(struct sRingBuf *psRBuf)
     free(psRBuf);
 }
 
-int iRingBufPushFront(struct sRingBuf *psRBuf, void *pvIt)
+int32_t iRingBufPushFront(struct sRingBuf *psRBuf, void *pvIt)
 {
     assert(psRBuf);
     assert(pvIt);
@@ -114,7 +114,7 @@ int iRingBufPushFront(struct sRingBuf *psRBuf, void *pvIt)
     return 0;
 }
 
-int iRingBufPushBack(struct sRingBuf *psRBuf, void *pvIt)
+int32_t iRingBufPushBack(struct sRingBuf *psRBuf, void *pvIt)
 {
     if (psRBuf->ppvData[psRBuf->uiTail])
     {
@@ -171,12 +171,12 @@ void *pvRingBufPeek(struct sRingBuf *psRBuf, uint32_t offset)
     return psRBuf->ppvData[(psRBuf->uiTail + offset) % psRBuf->uiLen];
 }
 
-int iRingBufSpaceLeft(struct sRingBuf *psRBuf)
+int32_t iRingBufSpaceLeft(struct sRingBuf *psRBuf)
 {
     return psRBuf->uiLen - psRBuf->uiCount;
 }
 
-int iRingBufItemsCount(struct sRingBuf *psRBuf)
+int32_t iRingBufItemsCount(struct sRingBuf *psRBuf)
 {
     return psRBuf->uiCount;
 }

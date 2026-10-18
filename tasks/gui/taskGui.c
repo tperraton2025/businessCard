@@ -1,6 +1,5 @@
 #include <main.h>
 #include <stdint.h>
-#include <stdio.h>
 #include <string.h>
 
 #include <runtime.h>
@@ -59,7 +58,7 @@ static void guiTask_loop(void const *argument)
         runtime_start();
         if (eTASK_MSG_LOG == msg.id)
         {
-            struct sLogMsg *log = (struct sLogMsg *)msg.data;
+            const struct sLogMsg *const log = (struct sLogMsg *)msg.data;
             iGuiPrintf(pccLogStr(log));
             vLogFree(log);
         }
@@ -82,7 +81,11 @@ static void guiTask_loop(void const *argument)
     }
 }
 
-uint32_t uiLogPost(struct sLogMsg *log)
+uint32_t uiLogPostGui(const struct sLogMsg *const log)
 {
+    while (!runner_gui)
+    {
+        osDelay(100);
+    }
     return iRunnerPost(runner_gui, log, eTASK_MSG_LOG);
 }

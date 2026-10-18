@@ -228,7 +228,7 @@ uint32_t sStopWatchStop(void)
   return htim_MicroSecond.Instance->CNT;
 }
 
-int MX_PWM_PulseWidth(uint32_t pulse)
+int32_t MX_PWM_PulseWidth(uint32_t pulse)
 {
   if (pulse > 1000)
   {
@@ -249,12 +249,12 @@ int MX_PWM_PulseWidth(uint32_t pulse)
   return 0;
 }
 
-int MX_PWM_Start(void)
+int32_t MX_PWM_Start(void)
 {
   return HAL_TIM_PWM_Start(&htim_pwm, TIM_CHANNEL_1);
 }
 
-int MX_PWM_Stop(void)
+int32_t MX_PWM_Stop(void)
 {
   return HAL_TIM_PWM_Stop(&htim_pwm, TIM_CHANNEL_1);
 }

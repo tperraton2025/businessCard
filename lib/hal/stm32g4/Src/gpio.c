@@ -58,12 +58,12 @@ static const sGpioDef sGpioDefs[] = {
               .Mode = GPIO_MODE_IT_FALLING,
               .Pull = GPIO_PULLUP,
               .Speed = GPIO_SPEED_FREQ_HIGH}},
-    {.name = "capacitive touch down",
+/*     {.name = "capacitive touch down",
      .port = TOUCH_DOWN_GPIO_Port,
      .conf = {.Pin = TOUCH_DOWN_Pin,
               .Mode = GPIO_MODE_IT_FALLING,
               .Pull = GPIO_PULLUP,
-              .Speed = GPIO_SPEED_FREQ_HIGH}},
+              .Speed = GPIO_SPEED_FREQ_HIGH}}, */
     {.name = "IMU alert 0",
      .port = IMU_ALERT0_GPIO_Port,
      .conf = {.Pin = IMU_ALERT0_Pin,
@@ -114,12 +114,12 @@ static inline int32_t MX_Gpio_SanityCheck(pcsGpioDef psGpioDef)
 
 int32_t MX_Gpio_RegisterExti(pcsGpioDef psGpioDef)
 {
-  if (!MX_Gpio_SanityCheck(psGpioDef))
+  if (MX_Gpio_SanityCheck(psGpioDef))
   {
-    psExtiArr[MX_ExtiIndex(psGpioDef->conf.Pin)] = psGpioDef;
-    return 0;
+    return -1;
   }
-  return -1;
+  psExtiArr[MX_ExtiIndex(psGpioDef->conf.Pin)] = psGpioDef;
+  return 0;
 }
 
 void MX_GPIO_Init(void)
@@ -152,14 +152,14 @@ void MX_GPIO_Init(void)
 
 int32_t MX_Gpio_Set(pcsGpioDef psGpioDef, int32_t i32_state)
 {
-  if (!MX_Gpio_SanityCheck(psGpioDef))
+  if (MX_Gpio_SanityCheck(psGpioDef))
   {
-    HAL_GPIO_WritePin(psGpioDef->port,
-                      psGpioDef->conf.Pin,
-                      i32_state);
-    return 0;
+    return -1;
   }
-  return -1;
+  HAL_GPIO_WritePin(psGpioDef->port,
+                    psGpioDef->conf.Pin,
+                    i32_state);
+  return 0;
 }
 
 void HAL_GPIO_EXTI_Callback(uint16_t u16_pin)

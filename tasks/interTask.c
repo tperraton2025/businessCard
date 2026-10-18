@@ -11,7 +11,6 @@
 
 #define TASK_QUEUE_SIZE (16U)
 
-
 struct sRun
 {
   osThreadId id;
@@ -50,9 +49,9 @@ void vRunnerFree(struct sRun *run)
   free(run);
 }
 
-uint32_t iRunnerPost(struct sRun *psRun, void *pvMsg, eEnum eType)
+uint32_t iRunnerPost(struct sRun *psRun, const void *const pvMsg, eEnum eType)
 {
-  sTaskMsg msg = {.id = eType, .data = pvMsg};
+  sTaskMsg msg = {.id = eType, .data = (void *)pvMsg};
   return xQueueGenericSend(psRun->qid,
                            &msg,
                            portMAX_DELAY,
@@ -99,14 +98,15 @@ void MX_FREERTOS_Init(void)
 {
   /* Create the thread(s) */
 
+  guiTask_Init();
   sysTask_Init();
+
 #ifdef ENABLE_IMU
   imuTask_Init();
 #endif
 #ifdef ENABLE_FLASH
   flhTask_Init();
 #endif
-  guiTask_Init();
 #ifdef ENABLE_I2S
   i2sTask_Init();
 #endif

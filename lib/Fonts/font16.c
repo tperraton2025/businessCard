@@ -1768,7 +1768,7 @@ static const uint8_t *getfontCharTable(const int8_t chr)
 	return &Font16_Table[lookupOffSet * FONT_H];
 }
 
-sFont Font16 = {
+sFont sFont16 = {
 	FONT_W,
 	FONT_H,
 	.usSize = sizeof(Font16_Table),

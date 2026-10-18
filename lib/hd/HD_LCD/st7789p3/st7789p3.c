@@ -12,7 +12,7 @@
 
 /** @array Init command */
 
-static TaskHandle_t pTask;
+static TaskHandle_t pTask = NULL;
 
 typedef struct sSt7789p3
 {
@@ -44,6 +44,7 @@ void iSt7789_cmd(void *pvDrv, const ST7789P3_cmd cmd)
     uint8_t data = cmd;
     struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
 
+    pTask = xTaskGetCurrentTaskHandle();
     assert(!HD_Gpio_Set(driver->psGpio_dc, 0));
 
     HD_SPI_Select(driver->psLcdSpi);
@@ -56,6 +57,7 @@ void iSt7789_data(void *pvDrv, const uint8_t *data, const uint32_t size)
 {
     struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
 
+    pTask = xTaskGetCurrentTaskHandle();
     assert(!HD_Gpio_Set(driver->psGpio_dc, 1));
     HD_SPI_Select(driver->psLcdSpi);
     assert(!HD_SPI_Transmit_DMA(driver->psLcdSpi, data, size, HD_SPI_TxCpltCallback));
@@ -248,8 +250,6 @@ int32_t iSt7789p3Init(void *pvDrv, void *pvFuncs)
     struct sLcdm *funcs = (struct sLcdm *)pvFuncs;
     struct sSt7789p3 *driver = (struct sSt7789p3 *)pvDrv;
 
-    pTask = xTaskGetCurrentTaskHandle();
-
     funcs->enable = iSt7789On;
     funcs->disable = iSt7789Off;
     funcs->dimm = iSt7789Dimm;
@@ -316,7 +316,9 @@ int32_t iSt7789p3Init(void *pvDrv, void *pvFuncs)
 int32_t HD_SPI_TxCpltCallback(void)
 {
     BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+    assert(pTask);
     vTaskNotifyGiveFromISR(pTask,
                            &xHigherPriorityTaskWoken);
+    pTask = NULL;
     return 0;
 }

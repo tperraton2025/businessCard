@@ -19,8 +19,9 @@ typedef enum eEnum
   eTASK_MSG_LOG,
   eTASK_MSG_SYS,
   eTASK_MSG_TICK,
-  eTASK_MSG_R_DATA,
-  eTASK_MSG_W_DATA,
+  eTASK_MSG_F_OPEN,
+  eTASK_MSG_F_CLOSE,
+  eTASK_MSG_F_ACK,
   eTASK_MSG_STOP
 } eEnum;
 
@@ -53,10 +54,10 @@ int32_t iTaskMsgQueue(osMessageQId *psQue,
                       uint32_t u32Its);
 
 void vLogInit(void);
-void vLogFree(psLogMsg);
+void vLogFree(const struct sLogMsg *const);
 void vLog(const char *const, uint32_t, uint32_t);
 
-const char *pccLogStr(void *);
+const char *pccLogStr(const void *const);
 struct sRun *psRunNew(const osThreadDef_t *, uint32_t);
 
 void vRunnerFree(struct sRun *);
@@ -74,6 +75,6 @@ void vLog_Gen_strcat(const char *const,
                      uint32_t,
                      uint32_t);
 
-uint32_t iRunnerPost(struct sRun *psRun, void *pvMsg, eEnum eType);
+uint32_t iRunnerPost(struct sRun *psRun, const void *const pvMsg, eEnum eType);
 uint32_t iRunnerReceive(struct sRun *psRun, sTaskMsg *sTaskMsg);
 #endif

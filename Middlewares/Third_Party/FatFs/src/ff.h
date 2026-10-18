@@ -353,6 +353,12 @@ int ff_del_syncobj (_SYNC_t sobj);				/* Delete a sync object */
 #define AM_DIR	0x10	/* Directory */
 #define AM_ARC	0x20	/* Archive */
 
+#define FEXP_PREPA (0x00)
+#define FEXP_ALLOC (0x01)
+
+#define FMOUNT_LATER (0x00)
+#define FMOUNT_NOW (0x01)
+
 
 #ifdef __cplusplus
 }

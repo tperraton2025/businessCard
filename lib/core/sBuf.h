@@ -38,10 +38,10 @@ extern "C"
 
     void vRingBufFree(struct sRingBuf *psRBuf);
 
-    int iRingBufPushFront(struct sRingBuf *psRBuf, void *pvIt);
-    int iRingBufPushBack(struct sRingBuf *psRBuf, void *pvIt);
-    int iRingBufSpaceLeft(struct sRingBuf *psRBuf);
-    int iRingBufItemsCount(struct sRingBuf *psRBuf);
+    int32_t iRingBufPushFront(struct sRingBuf *psRBuf, void *pvIt);
+    int32_t iRingBufPushBack(struct sRingBuf *psRBuf, void *pvIt);
+    int32_t iRingBufSpaceLeft(struct sRingBuf *psRBuf);
+    int32_t iRingBufItemsCount(struct sRingBuf *psRBuf);
 
     void *pvRingBufPopFirst(struct sRingBuf *psRBuf);
     void *pvRingBufPopLast(struct sRingBuf *psRBuf);

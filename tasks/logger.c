@@ -15,9 +15,6 @@ struct sTaskMsg
     void *data;
 };
 
-// TODO
-unsigned int uiLogPost(struct sLogMsg *log);
-
 static const eEnum eEnumMin = eLOG_LEVEL_INFO;
 
 typedef struct sLogMsg
@@ -25,6 +22,24 @@ typedef struct sLogMsg
     char *msg;
     eEnum lvl;
 } sLogMsg;
+
+typedef uint32_t (*uiLogPoster)(const struct sLogMsg *const log);
+
+uint32_t uiLogPostGui(const struct sLogMsg *const log);
+uint32_t uiLogPostExtFlash(const struct sLogMsg *const log);
+
+static uiLogPoster posters[] = {uiLogPostGui, uiLogPostExtFlash};
+static uint8_t u8pind = 0;
+
+static uint32_t uiLogPost(const struct sLogMsg *const log)
+{
+    assert(posters[u8pind]);
+    while (!posters[u8pind](log))
+    {
+        u8pind++;
+    }
+    return 0;
+}
 
 const char *pccLogHeader[eLOG_LEVEL_STOP] = {
     "",
@@ -67,14 +82,14 @@ int32_t vLogHeader(sLogMsg *ret, uint32_t size)
 }
 
 uint32_t vLogTimeStamp(sLogMsg *ret,
-                       int offset)
+                       int32_t offset)
 {
     sTime sTime = {0};
     MX_RTC_GetTime(&sTime);
     return uiTimeStamp(&sTime, ret->msg + offset);
 }
 
-const char *pccLogStr(void *ptr)
+const char *pccLogStr(const void *const ptr)
 {
     sLogMsg *log = (sLogMsg *)ptr;
     return log->msg;
@@ -112,12 +127,12 @@ psLogMsg vLogNew(const char *const str,
     return ret;
 }
 
-void vLogFree(sLogMsg *log)
+void vLogFree(const sLogMsg *const log)
 {
     assert(log);
     assert(log->msg);
-    vPortFree(log->msg);
-    vPortFree(log);
+    vPortFree((void *)log->msg);
+    vPortFree((void *)log);
 }
 
 void vLog(const char *const str,
@@ -178,13 +193,14 @@ void vLog_Gen_u32(const char *const pi8_label,
     char pc_log_buffer[64];
     assert(sizeof(pc_log_buffer) > strnlen(pi8_label, sizeof(pc_log_buffer)));
     assert(1 < strnlen(pi8_label, sizeof(pc_log_buffer)));
-    int len = snprintf(pc_log_buffer,
-                       sizeof(pc_log_buffer),
-                       GENERIC_I32_STR_FMT,
-                       pi8_label,
-                       u32_val);
+    int32_t len = snprintf(pc_log_buffer,
+                           sizeof(pc_log_buffer),
+                           GENERIC_I32_STR_FMT,
+                           pi8_label,
+                           u32_val);
 
     assert(len < sizeof(pc_log_buffer));
+    assert(len > 0);
     vLog(pc_log_buffer, eLOG_LEVEL_INFO, 0);
 }
 
@@ -196,12 +212,13 @@ void vLog_Gen_strcat(const char *const pi8_str1,
                      uint32_t timeStamp)
 {
     char pc_log_buffer[64];
-    int len = snprintf(pc_log_buffer,
-                       sizeof(pc_log_buffer),
-                       GENERIC_STRCAT_FMT,
-                       pi8_str1,
-                       pi8_str2);
+    int32_t len = snprintf(pc_log_buffer,
+                           sizeof(pc_log_buffer),
+                           GENERIC_STRCAT_FMT,
+                           pi8_str1,
+                           pi8_str2);
 
     assert(len < sizeof(pc_log_buffer));
+    assert(len > 0);
     vLog(pc_log_buffer, logLevel, timeStamp);
 }

@@ -46,7 +46,7 @@
 /**
  *  Bound value using low and high limits.
  *
- *  Evaluate to a number in the range, endpoint inclusive.
+ *  Evaluate to a number in the range, endpoint32_t inclusive.
  */
 #define BOUND(low, high, value) \
     MAX(MIN(high, value), low)
