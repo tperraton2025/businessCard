@@ -28,27 +28,26 @@ typedef struct pcmBuffer
     int16_t data[PCM_MAX_SAMPLES];
 } pcmBuffer_t;
 
-typedef struct sAttr_I2s
+typedef struct sAttrI2s 
 {
     osMessageQId i2sTxQueue;
-    osMessageQId sysCmdQueue;
 
     uint32_t bufId;
     pcmBuffer_t *buff[I2S_RUNNER_PCM_CNT];
     uint16_t i2sSoundAmp;
     uint16_t i2sSoundRed;
-} sAttr_I2s;
+} sAttrI2s; 
 
 psPcmReq psPcmRequest(void)
 {
-    psPcmReq psPcm = malloc(sizeof(struct sPcmReq));
+    psPcmReq psPcm = calloc(1, sizeof(struct sPcmReq));
 
     if (!psPcm)
     {
         return NULL;
     }
 
-    psPcm->i16_data = malloc(FRAME_SAMPLES_CNT);
+    psPcm->i16_data = calloc(1, FRAME_SAMPLES_CNT);
 
     if (!psPcm->i16_data)
     {

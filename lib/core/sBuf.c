@@ -116,14 +116,16 @@ int32_t iRingBufPushFront(struct sRingBuf *psRBuf, void *pvIt)
 
 int32_t iRingBufPushBack(struct sRingBuf *psRBuf, void *pvIt)
 {
-    if (psRBuf->ppvData[psRBuf->uiTail])
+    uint32_t uiTryTail = psRBuf->uiTail ? psRBuf->uiTail - 1 : (psRBuf->uiLen - 1);
+    if (psRBuf->ppvData[uiTryTail])
     {
         return -1;
     }
 
     psRBuf->uiCount++;
-    psRBuf->ppvData[psRBuf->uiTail] = pvIt;
-    psRBuf->uiTail = psRBuf->uiTail ? psRBuf->uiTail - 1 : (psRBuf->uiLen - 1);
+    psRBuf->ppvData[uiTryTail] = pvIt;
+    psRBuf->uiTail = uiTryTail;
+
     return 0;
 }
 

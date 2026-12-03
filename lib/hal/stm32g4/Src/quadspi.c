@@ -38,11 +38,11 @@ void MX_QUADSPI1_Init(void)
 
   /* USER CODE END QUADSPI1_Init 1 */
   hqspi1.Instance = QUADSPI;
-  hqspi1.Init.ClockPrescaler = 127;
+  hqspi1.Init.ClockPrescaler = 2;
   hqspi1.Init.FifoThreshold = 1;
   hqspi1.Init.SampleShifting = QSPI_SAMPLE_SHIFTING_NONE;
   hqspi1.Init.FlashSize = 20;
-  hqspi1.Init.ChipSelectHighTime = QSPI_CS_HIGH_TIME_1_CYCLE;
+  hqspi1.Init.ChipSelectHighTime = QSPI_CS_HIGH_TIME_8_CYCLE;
   hqspi1.Init.ClockMode = QSPI_CLOCK_MODE_0;
   hqspi1.Init.FlashID = QSPI_FLASH_ID_1;
   hqspi1.Init.DualFlash = QSPI_DUALFLASH_DISABLE;
@@ -93,14 +93,14 @@ void HAL_QSPI_MspInit(QSPI_HandleTypeDef *qspiHandle)
                           GPIO_PIN_6 | GPIO_PIN_7;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
-    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
     GPIO_InitStruct.Alternate = GPIO_AF10_QUADSPI;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
     GPIO_InitStruct.Pin = GPIO_PIN_0 | GPIO_PIN_1;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
-    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
     GPIO_InitStruct.Alternate = GPIO_AF10_QUADSPI;
     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
@@ -114,7 +114,7 @@ void HAL_QSPI_MspInit(QSPI_HandleTypeDef *qspiHandle)
     hdma_quadspi.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
     hdma_quadspi.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
     hdma_quadspi.Init.Mode = DMA_NORMAL;
-    hdma_quadspi.Init.Priority = DMA_PRIORITY_LOW;
+    hdma_quadspi.Init.Priority = DMA_PRIORITY_VERY_HIGH;
     if (HAL_DMA_Init(&hdma_quadspi) != HAL_OK)
     {
       Error_Handler();
@@ -200,7 +200,7 @@ int32_t MX_QSPI_1LSetup(uint32_t uiCommand,
   qspiCmd.Instruction = uiCommand;
   qspiCmd.Address = uiAddress;
   qspiCmd.InstructionMode = QSPI_INSTRUCTION_1_LINE;
-  qspiCmd.DummyCycles = 8;
+  qspiCmd.DummyCycles = 0;
   qspiCmd.AddressMode = uiAdrLines;
   qspiCmd.AddressSize = QSPI_ADDRESS_24_BITS;
   qspiCmd.DataMode = QSPI_DATA_1_LINE;
@@ -211,30 +211,32 @@ int32_t MX_QSPI_1LSetup(uint32_t uiCommand,
 
 int32_t MX_QSPI_4LSetup(uint32_t uiCommand,
                         uint32_t uiAddress,
-                        uint32_t uiNbData)
+                        uint32_t uiNbData,
+                        uint32_t dummyCycles)
 {
   QSPI_CommandTypeDef qspiCmd = {0};
 
   qspiCmd.Instruction = uiCommand;
   qspiCmd.Address = uiAddress;
   qspiCmd.NbData = uiNbData;
-  qspiCmd.DummyCycles = 8;
-  qspiCmd.DataMode = QSPI_DATA_4_LINES;
-  qspiCmd.AddressMode = QSPI_ADDRESS_4_LINES;
-  qspiCmd.AddressSize = QSPI_ADDRESS_24_BITS;
+  qspiCmd.DummyCycles = dummyCycles;
   qspiCmd.InstructionMode = QSPI_INSTRUCTION_1_LINE;
+  qspiCmd.AlternateByteMode = QSPI_ALTERNATE_BYTES_NONE;
+  qspiCmd.AddressMode = QSPI_ADDRESS_1_LINE;
+  qspiCmd.AddressSize = QSPI_ADDRESS_24_BITS;
+  qspiCmd.DataMode = QSPI_DATA_4_LINES;
 
   return HAL_QSPI_Command(&hqspi1, &qspiCmd, MX_QSPI_DELAY_IN_MS);
 }
 
-int32_t MX_QSPI_Receive(uint8_t *pucData)
+int32_t MX_QSPI_Receive(const uint8_t *pucData)
 {
-  return HAL_QSPI_Receive(&hqspi1, pucData, MX_QSPI_DELAY_IN_MS);
+  return HAL_QSPI_Receive(&hqspi1, (uint8_t *)pucData, MX_QSPI_DELAY_IN_MS);
 }
 
-int32_t MX_QSPI_Transmit(uint8_t *pucData)
+int32_t MX_QSPI_Transmit(const uint8_t *pucData)
 {
-  return HAL_QSPI_Transmit(&hqspi1, pucData, MX_QSPI_DELAY_IN_MS);
+  return HAL_QSPI_Transmit(&hqspi1, (uint8_t *)pucData, MX_QSPI_DELAY_IN_MS);
 }
 
 int32_t MX_QSPI_Receive_DMA(uint8_t *pucData)

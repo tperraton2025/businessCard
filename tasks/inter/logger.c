@@ -15,7 +15,8 @@ struct sTaskMsg
     void *data;
 };
 
-static const eEnum eEnumMin = eLOG_LEVEL_INFO;
+#define POSTERS_COUNT (3U)
+static const eEnum eEnumMin = eLOG_LEVEL_START;
 
 typedef struct sLogMsg
 {
@@ -26,23 +27,65 @@ typedef struct sLogMsg
 typedef uint32_t (*uiLogPoster)(const struct sLogMsg *const log);
 
 uint32_t uiLogPostGui(const struct sLogMsg *const log);
-uint32_t uiLogPostExtFlash(const struct sLogMsg *const log);
 
-static uiLogPoster posters[] = {uiLogPostGui, uiLogPostExtFlash};
-static uint8_t u8pind = 0;
+static uiLogPoster posters[POSTERS_COUNT] = {uiLogPostGui};
 
 static uint32_t uiLogPost(const struct sLogMsg *const log)
 {
-    assert(posters[u8pind]);
-    while (!posters[u8pind](log))
+    uint8_t u8pind = 0;
+
+    do
+    {
+        posters[u8pind](log);
+        u8pind++;
+    } while (posters[u8pind]);
+
+    return 0;
+}
+
+int32_t uiRegisterPoster(void *poster)
+{
+    uint8_t u8pind = 0;
+
+    while (posters[u8pind] && (u8pind < POSTERS_COUNT))
     {
         u8pind++;
+    }
+
+    if (POSTERS_COUNT > u8pind)
+    {
+        posters[u8pind] = poster;
+        return 0;
+    }
+
+    return -1;
+}
+
+int32_t uiUnregisterPoster(void *poster)
+{
+    uint8_t u8pind = POSTERS_COUNT - 1;
+    void *other = NULL;
+
+    while (u8pind)
+    {
+        if (!other && (poster != posters[u8pind]))
+        {
+            other = posters[u8pind];
+            posters[u8pind] = NULL;
+        }
+        else
+        {
+            posters[u8pind] = other;
+            break;
+        }
+        u8pind--;
     }
     return 0;
 }
 
-const char *pccLogHeader[eLOG_LEVEL_STOP] = {
+const char *const pccLogHeader[eLOG_LEVEL_END] = {
     "",
+    "[OK]",
     "[" ANSI_TMOD_YELLOW "DBG" ANSI_TMOD_WHITE "]",
     "[" ANSI_TMOD_GREEN "OK" ANSI_TMOD_WHITE "]",
     "[" ANSI_TMOD_RED "ERR" ANSI_TMOD_WHITE "]",
@@ -65,9 +108,9 @@ uint32_t vLogStrlen(const char *const str,
                     uint32_t timestamp)
 {
     uint32_t size = 0;
-    size += strlen(pccLogHeader[severity]);
     size += timestamp ? uiTimeStampLen() : 0;
     size += strlen(str);
+    size += strlen(pccLogHeader[severity]);
     size += sizeof("/n");
 
     assert(size < uiStringMaxLen());
@@ -77,7 +120,6 @@ uint32_t vLogStrlen(const char *const str,
 int32_t vLogHeader(sLogMsg *ret, uint32_t size)
 {
     int32_t offset = snprintf(ret->msg, size, "%s", pccLogHeader[ret->lvl]);
-    assert(offset > 0);
     return offset;
 }
 
@@ -99,19 +141,18 @@ psLogMsg vLogNew(const char *const str,
                  uint32_t severity,
                  uint32_t timestamp)
 {
-    assert(str && (eLOG_LEVEL_STOP > severity));
+    assert(str && (eLOG_LEVEL_END > severity));
 
-    sLogMsg *ret = malloc(sizeof(sLogMsg));
+    sLogMsg *ret = calloc(1, sizeof(sLogMsg));
     assert(ret);
 
     uint32_t size = vLogStrlen(str,
                                severity,
                                timestamp);
-    ret->msg = malloc(size);
+    ret->msg = calloc(1, size);
     assert(ret->msg);
 
     ret->lvl = severity;
-
     int32_t offset = vLogHeader(ret, size);
 
     if (timestamp)
@@ -143,7 +184,29 @@ void vLog(const char *const str,
         return;
 
     psLogMsg msg = vLogNew(str, severity, timestamp);
-    uiLogPost(msg);
+    uiLogPostGui(msg);
+}
+
+void vLogGui(const char *const str,
+             uint32_t severity,
+             uint32_t timestamp)
+{
+    if (eEnumMin > severity)
+        return;
+
+    psLogMsg msg = vLogNew(str, severity, timestamp);
+    uiLogPostGui(msg);
+}
+
+void vLogFlash(const char *const str,
+               uint32_t severity,
+               uint32_t timestamp)
+{
+    if (eEnumMin > severity)
+        return;
+
+    psLogMsg msg = vLogNew(str, severity, timestamp);
+    uiLogPostToFile(msg);
 }
 
 void vLogTimeMs(uint32_t uiMs,
@@ -160,7 +223,7 @@ void vLogTimeMs(uint32_t uiMs,
              uiMs);
 
     psLogMsg msg = vLogNew(pcTimeMs, severity, 0);
-    uiLogPost(msg);
+    uiLogPostGui(msg);
 }
 
 void vLogInit(void)

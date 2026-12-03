@@ -30,3 +30,9 @@ void MX_GPIO_EXTI_Callback(pcsGpioDef pcsGpioDef)
 {
     HD_GPIO_EXTI_Callback(pcsGpioDef);
 }
+
+void HD_GPIO_Init(const char *pcc_name)
+{
+    pcsGpioDef def = HD_Gpio_ByName(pcc_name);
+    MX_Gpio_Init(def);
+}

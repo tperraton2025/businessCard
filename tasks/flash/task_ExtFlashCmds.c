@@ -4,97 +4,111 @@
 #include <string.h>
 #include <task_helpers.h>
 
-#include <core_assert.h>
 #include <core_util.h>
+#include <runtime.h>
 
 #include <task_ExtFlash.h>
 
 #include "usb_device.h"
 #include <HD_ExtFlash.h>
+#include <core_assert.h>
 
 #include <ff.h>
 #include <ff_help.h>
 
-char aucFlashData[256];
+sAttrFlash *attrFlash(void);
 
-int32_t iExtFlash_IdentifyChip()
+int32_t iExtFlash_EnableWrite()
 {
-    if (!HD_Flash_Identify())
+    return HD_Flash_WEn();
+}
+
+int32_t iExtFlash_Init()
+{
+    if (!HD_Flash_Init())
     {
-        vLog("id flash", eLOG_LEVEL_INFO, 0);
-        return 0;
+        vLog("id flash success", eLOG_LEVEL_INFO, 0);
+
+        HD_Flash_Reset();
+        osDelay(100);
     }
     else
     {
-        vLog("id flash", eLOG_LEVEL_ERROR, 0);
-        return -1;
+        vLog("id flash failed", eLOG_LEVEL_ERROR, 0);
     }
-}
 
-int32_t iExtFlashTask_EnableWrite()
-{
-    int32_t enabled = HD_Flash_Wenabled();
+    assert(!HD_Flash_WpDis());
 
-    while (!enabled)
-    {
-        HD_Flash_Wenable();
-        enabled = HD_Flash_Wenabled();
-    }
-    if (enabled)
-    {
-        vLog("enabled flash wp", eLOG_LEVEL_INFO, 0);
-    }
-    else
-    {
-        vLog("couldnot disable wp", eLOG_LEVEL_ERROR, 0);
-    }
-    return enabled;
-}
-
-int32_t iExtFlashTask_Wdata(uint32_t u32_addr,
-                            uint8_t *u8_data,
-                            uint16_t u16_len)
-{
-    iExtFlashTask_EnableWrite();
-
-    ulTaskNotifyTake(pdTRUE, 0);
-
-    HD_Flash_Wdata(u32_addr, u8_data, u16_len);
-
-    ulTaskNotifyTake(pdTRUE, HAL_MAX_DELAY);
-
-    while (HD_Flash_Wip())
-    {
-        vLog("wip...", eLOG_LEVEL_INFO, 0);
-        osDelay(5);
-    }
+#ifdef ENABLE_QUAD_SPI
+    assert(!HD_Flash_QuEn());
+#endif
     return 0;
+}
+
+int32_t iExtFlash_Wait(void)
+{
+    while (!HD_Flash_Ready())
+    {
+    }
+    HD_Flash_Wip();
+}
+
+int32_t iExtFlash_ForbiddenSectors(uint32_t u32_addr)
+{
+    int32_t ret = (0x1e0000 < u32_addr) && (0x1fffff > u32_addr);
+    return ret;
+}
+
+int32_t iExtFlash_EraseSect(uint32_t u32_addr)
+{
+    int32_t ret = 0;
+    runtime_init();
+    runtime_start();
+
+    iExtFlash_EnableWrite();
+    iExtFlash_Wait();
+    HD_Flash_EraseSector(u32_addr);
+    iExtFlash_Wait();
+    HD_Flash_WaitEraseCplt(u32_addr);
+
+    runtime_stop();
+    runtime_eval();
+    return ret;
 }
 
 int32_t iExtFlash_Wdata(uint32_t u32_addr,
                         const uint8_t *u8_data,
                         uint16_t u16_len)
 {
-    for (size_t ii = 0; ii < u16_len; ii += 256)
+    int32_t ret = 0;
+
+    /*iExtFlash_EraseSect(u32_addr);*/
+
+    uint32_t buffLen = HD_Flash_BufferLen();
+
+    for (size_t ii = 0;
+         ii < u16_len && !ret;
+         ii += buffLen)
     {
-        while (HD_Flash_Wip())
-        {
-        }
+        uint32_t txLen = MIN(buffLen, u16_len - ii);
 
-        while (!HD_Flash_Wenabled())
-        {
-            HD_Flash_Wenable();
-        }
+        // tryagain:
 
-        HD_Flash_Wdata(u32_addr + ii,
-                       u8_data + ii,
-                       MIN(256, u16_len - ii));
+        iExtFlash_EnableWrite();
 
-        while (!HD_Flash_Ready())
+        ret = HD_Flash_Wdata(u32_addr + ii,
+                             u8_data + ii,
+                             txLen);
+        iExtFlash_Wait();
+
+        if (HD_Flash_CheckRead(u32_addr + ii, u8_data + ii))
         {
+            ret = -1;
+            break;
         }
     }
-    return 0;
+
+    return ret;
 }
 
 int32_t iExtFlash_Rdata(uint32_t u32_addr,
@@ -103,89 +117,70 @@ int32_t iExtFlash_Rdata(uint32_t u32_addr,
 {
     memset(u8_data, 0, u16_len);
 
-    HD_Flash_Rdata(u32_addr,
-                   u8_data,
-                   u16_len);
-
-    return 0;
+    return HD_Flash_Rdata(u32_addr,
+                          u8_data,
+                          u16_len);
 }
 
-int32_t iExtFlashTask_Rdata(uint32_t u32_addr,
+int32_t iExtFlash_Wdata_DMA(uint32_t u32_addr,
+                            const uint8_t *u8_data,
+                            uint16_t u16_len)
+{
+    uint32_t buffLen = HD_Flash_BufferLen();
+    int32_t ret = 0;
+    for (size_t ii = 0;
+         ii < u16_len && !ret;
+         ii += buffLen)
+    {
+        iExtFlash_EnableWrite();
+
+        ret = HD_Flash_Wdata_DMA(u32_addr + ii,
+                                 u8_data + ii,
+                                 MIN(buffLen, u16_len - ii));
+
+        xTaskNotifyWait(TASK_NOTIFY_QSPIW,
+                        TASK_NOTIFY_QSPIW,
+                        NULL,
+                        HAL_MAX_DELAY);
+
+        iExtFlash_Wait();
+    }
+    return ret;
+}
+
+int32_t iExtFlash_Rdata_DMA(uint32_t u32_addr,
                             uint8_t *u8_data,
                             uint16_t u16_len)
 {
     memset(u8_data, 0, u16_len);
 
-    ulTaskNotifyTake(pdTRUE, 0);
+    int32_t ret = HD_Flash_Rdata_DMA(u32_addr,
+                                     u8_data,
+                                     u16_len);
 
-    HD_Flash_Rdata(u32_addr,
-                   u8_data,
-                   u16_len);
-
-    ulTaskNotifyTake(pdTRUE, HAL_MAX_DELAY);
-    return 0;
-}
-
-int32_t iExtFlashTask_Test(uint32_t u32_add)
-{
-    assert(u32_add % 256 == 0);
-
-    char testString[256] = {0};
-
-    memset(testString, 0xaa, sizeof(testString));
-
-    iExtFlashTask_Wdata(u32_add,
-                        (uint8_t *)testString,
-                        sizeof(testString));
-    iExtFlashTask_Rdata(u32_add,
-                        (uint8_t *)aucFlashData,
-                        sizeof(testString));
-
-    if (!strncmp(testString,
-                 (const char *)aucFlashData,
-                 sizeof(testString)))
-    {
-        vLog((const char *)aucFlashData, eLOG_LEVEL_INFO, 0);
-        return 0;
-    }
-
-    vLog("Flash test failed !", eLOG_LEVEL_ERROR, 0);
-    return -1;
+    xTaskNotifyWait(TASK_NOTIFY_QSPIR,
+                    TASK_NOTIFY_QSPIW,
+                    NULL,
+                    HAL_MAX_DELAY);
+    return ret;
 }
 
 void vExtFlashTask_OpenUSB(void)
 {
-    vLog("Initializing USB mass storage", eLOG_LEVEL_INFO, 0);
-    MX_USB_Device_Init();
+    sAttrFlash *attr = attrFlash();
+    if (attr)
+    {
+        vLog("Initializing USB mass storage", eLOG_LEVEL_INFO, 0);
+        MX_USB_Device_Init();
+    }
 }
 
-uint32_t uiLogPostExtFlash(const struct sLogMsg *const log)
+void vExtFlashTask_CloseUSB(void)
 {
-    FIL *log_file = malloc(sizeof(FIL));
-    assert(log_file);
-
-    uint8_t flag = FA_OPEN_APPEND | FA_READ | FA_WRITE;
-
-    FRESULT ret = f_open(log_file, "0:/log.txt", flag | FA_CREATE_NEW);
-    if (FR_OK == ret)
+    sAttrFlash *attr = attrFlash();
+    if (attr)
     {
-        f_expand(log_file, 1024, FEXP_ALLOC);
+        MX_USB_Device_DeInit();
+        vLog("Ejected USB mass storage", eLOG_LEVEL_INFO, 0);
     }
-    else if (FR_EXIST == ret)
-    {
-        ret = f_open(log_file, "0:/log.txt", flag | FA_OPEN_EXISTING);
-    }
-
-    if (FR_OK == ret)
-    {
-        ret = f_printf(log_file,
-                       "%-s",
-                       pccLogStr((const void *const)log));
-        assert(ret > 0);
-        ret = f_sync(log_file);
-        assert(FR_OK == ret);
-        f_close(log_file);
-    }
-    free(log_file);
-    return ret;
 }

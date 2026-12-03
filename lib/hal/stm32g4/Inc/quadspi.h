@@ -37,13 +37,13 @@ extern "C"
     extern QSPI_HandleTypeDef hqspi1;
 
     /* USER CODE BEGIN Private defines */
-#define MX_QSPI_DELAY_IN_MS (5U)
+#define MX_QSPI_DELAY_IN_MS (100000U)
     /* USER CODE END Private defines */
 
     void MX_QUADSPI1_Init(void);
     void MX_QSPI_MspDeInit(void);
     /* USER CODE BEGIN Prototypes */
-    
+
     int32_t MX_QSPI_IsReady(void);
 
     int32_t MX_QSPI_SetupRawBytes(uint32_t uiNbData);
@@ -54,10 +54,11 @@ extern "C"
                             uint32_t uiNbData);
     int32_t MX_QSPI_4LSetup(uint32_t uiCommand,
                             uint32_t uiAddress,
-                            uint32_t uiNbData);
+                            uint32_t uiNbData,
+                            uint32_t dummyCycles);
 
-    int32_t MX_QSPI_Receive(uint8_t *pucData);
-    int32_t MX_QSPI_Transmit(uint8_t *pucData);
+    int32_t MX_QSPI_Receive(const uint8_t *pucData);
+    int32_t MX_QSPI_Transmit(const uint8_t *pucData);
 
     int32_t MX_QSPI_Receive_DMA(uint8_t *pucData);
     int32_t MX_QSPI_Transmit_DMA(const uint8_t *pucData);

@@ -8,8 +8,10 @@
 #include <string.h>
 
 #include <core_assert.h>
+#include <core_util.h>
 
-#define TASK_QUEUE_SIZE (16U)
+#define TASK_QUEUE_SIZE (32U)
+#define TASK_ARRAY_SIZE (16U)
 
 struct sRun
 {
@@ -19,19 +21,21 @@ struct sRun
   void *attr;
 };
 
+static struct sRun *runners[TASK_ARRAY_SIZE];
+static uint8_t rId = 0;
+
 struct sRun *psRunNew(const osThreadDef_t *thdef,
                       uint32_t attrSz)
 {
-  struct sRun *ret = malloc(sizeof(struct sRun));
+  struct sRun *ret = calloc(1, sizeof(struct sRun));
   assert(ret);
   memset(ret, 0, sizeof(struct sRun));
 
   if (attrSz)
   {
-    ret->attr = malloc(attrSz);
+    ret->attr = calloc(1, attrSz);
     assert(ret->attr);
     memset(ret->attr, 0, attrSz);
-    assert(ret->attr);
   }
 
   ret->id = osThreadCreate(thdef, NULL);
@@ -39,6 +43,9 @@ struct sRun *psRunNew(const osThreadDef_t *thdef,
   assert(!iTaskMsgQueue(&ret->qid,
                         TASK_QUEUE_SIZE,
                         sizeof(sTaskMsg)));
+
+  assert(rId < ARRAY_DIM(runners));
+  runners[rId++] = ret;
 
   return ret;
 }
@@ -49,18 +56,26 @@ void vRunnerFree(struct sRun *run)
   free(run);
 }
 
+void vRunnerBroadCast(const void *const pvMsg, eEnum eType)
+{
+  for (size_t ii = 0; ii < ARRAY_DIM(runners); ii++)
+  {
+    assert(iRunnerPost(runners[ii], pvMsg, eType));
+  }
+}
+
 uint32_t iRunnerPost(struct sRun *psRun, const void *const pvMsg, eEnum eType)
 {
   sTaskMsg msg = {.id = eType, .data = (void *)pvMsg};
   return xQueueGenericSend(psRun->qid,
                            &msg,
-                           portMAX_DELAY,
+                           0,
                            queueSEND_TO_BACK);
 }
 
-uint32_t iRunnerReceive(struct sRun *psRun, sTaskMsg *sTaskMsg)
+uint32_t iRunnerReceive(struct sRun *psRun, sTaskMsg *sTaskMsg, uint32_t delay)
 {
-  return xQueueReceive(psRun->qid, sTaskMsg, portMAX_DELAY);
+  return xQueueReceive(psRun->qid, sTaskMsg, delay);
 }
 
 int32_t iTaskMsgQueue(osMessageQId *psQue,
@@ -98,14 +113,17 @@ void MX_FREERTOS_Init(void)
 {
   /* Create the thread(s) */
 
-  guiTask_Init();
+  LogTask_Init();
+
+#ifdef ENABLE_FLASH
+  flashTask_Init();
+#endif
+
+  guiTask_Init(); 
   sysTask_Init();
 
 #ifdef ENABLE_IMU
   imuTask_Init();
-#endif
-#ifdef ENABLE_FLASH
-  flhTask_Init();
 #endif
 #ifdef ENABLE_I2S
   i2sTask_Init();
@@ -140,7 +158,7 @@ void *pvPortCalloc(size_t xBlockCount, size_t xWantedSize)
   {
     return NULL;
   }
-  memset(ret, (int)0, xBlockCount * xWantedSize);
+  memset(ret, (int32_t)0, xBlockCount * xWantedSize);
   return ret;
 }
 

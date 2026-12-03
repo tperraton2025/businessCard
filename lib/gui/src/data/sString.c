@@ -21,13 +21,13 @@ typedef struct sString
 psString psStringNew(const char *const str, uint32_t uiBuffSize)
 {
     uint32_t strLen = str ? strnlen(str, MAX_STRING_LEN) : 0U;
-    psString nStr = malloc(sizeof(sString));
+    psString nStr = calloc(1, sizeof(sString));
     assert(nStr);
-    
+
     nStr->bufSize = MAX(strLen + 1, uiBuffSize);
-    nStr->str = malloc(nStr->bufSize);
+    nStr->str = calloc(1, nStr->bufSize);
     assert(nStr->str);
-    
+
     strcpy(nStr->str, str);
     nStr->len = strLen;
     return nStr;

@@ -1,25 +1,20 @@
 #ifndef TASK_FLASH_H
 #define TASK_FLASH_H
 
+#include <app_fatfs.h>
+#include <ff_help.h>
 #include <stdint.h>
 #include <task_helpers.h>
 
-void flhTask_Init(void);
+#define TEST_STRING_LEN (256)
 
-int32_t iExtFlashTask_Wdata(uint32_t u32Addr,
-                            uint8_t *u8Data,
-                            uint16_t u16Len);
-int32_t iExtFlashTask_Rdata(uint32_t u32Addr,
-                            uint8_t *u8Data,
-                            uint16_t u16Len);
+#define TASK_NOTIFY_EJECT (0x00000001)
+#define TASK_NOTIFY_QSPIR (0x00000002)
+#define TASK_NOTIFY_QSPIW (0x00000004)
 
-int32_t iExtFlashTask_Ready(void);
+void flashTask_Init(void);
 
-void vExtFlashTask_Req(eEnum e_enum,
-                       uint8_t *pu8_buf,
-                       uint32_t u32_add,
-                       uint16_t u16_len);
-void vExtFlashTask_OpenUSB(void);
+void vtask_ExtFlashEject(void);
 
 int32_t iExtFlash_Rdata(uint32_t u32_addr,
                         uint8_t *u8_data,
@@ -27,12 +22,26 @@ int32_t iExtFlash_Rdata(uint32_t u32_addr,
 int32_t iExtFlash_Wdata(uint32_t u32_addr,
                         const uint8_t *u8_data,
                         uint16_t u16_len);
-typedef struct sFlashIo
-{
-    uint8_t *pu8_buf;
-    uint32_t u32_add;
-    uint16_t u16_len;
-    eEnum e_enum;
-} sFlashIo;
 
+int32_t iExtFlash_Rdata_DMA(uint32_t u32_addr,
+                            uint8_t *u8_data,
+                            uint16_t u16_len);
+int32_t iExtFlash_Wdata_DMA(uint32_t u32_addr,
+                            const uint8_t *u8_data,
+                            uint16_t u16_len);
+int32_t iExtFlash_Wait(void);
+
+int32_t iExtFlash_Init(void);
+int32_t iExtFlashTask_EnableWrite(void);
+
+void vAwaitFlashReady();
+
+
+typedef struct sAttrFlash
+{
+    osSemaphoreId startSem;
+
+    FATFS *fs;
+
+} sAttrFlash;
 #endif

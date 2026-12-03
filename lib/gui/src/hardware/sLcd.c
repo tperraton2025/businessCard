@@ -9,9 +9,7 @@
 #include <core_assert.h>
 #include <core_util.h>
 
-#include <stddef.h>
 #include <stdint.h>
-#include <string.h>
 
 typedef struct sLcd
 {
@@ -39,7 +37,6 @@ int32_t iLcdUpload(psLcd psLcd, psBuf psBuf, eGuiEnum mode)
     {
         return -1;
     }
-
 
     uint8_t *pucData = pucBufData(psBuf);
     uint32_t *uiLoad = uiBufLoad(psBuf);

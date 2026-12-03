@@ -32,9 +32,9 @@ OPT = -O0
 #######################################
 # Build path
 BUILD_DIR = build
-LIBRARY_DIR = build/lib
-OBJECTS_DIR = build/objects
-OUTPUT_DIR = build/output
+LIBRARY_DIR = $(BUILD_DIR)/lib
+OBJECTS_DIR = $(BUILD_DIR)/objects
+OUTPUT_DIR = $(BUILD_DIR)/output
 
 include lib/Makefile tasks/Makefile Middlewares/Makefile
 
@@ -76,7 +76,7 @@ $(MCU) $(AS_DEFS) $(AS_INCLUDES) $(OPT) 	\
 
 CFLAGS += 									\
 $(MCU) $(C_DEFS) $(C_INCLUDES) $(OPT) 		\
--Wall -fdata-sections 						\
+-fdata-sections 						\
 -Werror -ffunction-sections
 
 ifeq ($(DEBUG), 1)
@@ -98,7 +98,7 @@ LIBS = -lc -lm -lnosys
 LIBDIR = 
 LDFLAGS = $(MCU) -specs=nano.specs 				\
 -T$(LDSCRIPT) $(LIBDIR) $(LIBS) 				\
--Wl,-Map=$(OUTPUT_DIR)/$(TARGET).map,--cref 	\
+-Wl,-Map=$(OUTPUT_DIR)/$(TARGET).map,--cref		\
 -Wl,--gc-sections 								\
 -Wl,--print-memory-usage 						\
 -Wall 
@@ -107,7 +107,7 @@ LDFLAGS = $(MCU) -specs=nano.specs 				\
 
 all: $(TARGET)
 
-$(TARGET): $(OUTPUT_DIR)/$(TARGET).elf
+$(TARGET): $(OUTPUT_DIR)/$(TARGET).elf $(OUTPUT_DIR)/$(TARGET).hex $(OUTPUT_DIR)/$(TARGET).bin | $(OUTPUT_DIR)
 
 #######################################
 # build the application
@@ -135,24 +135,23 @@ $(OBJECTS_DIR)/%.o: %.S Makefile | $(OBJECTS_DIR)
 	$(AS) -c $(CFLAGS) $< -o $@
 
 # output files recipes
-$(OUTPUT_DIR)/$(TARGET).elf: $(OBJECTS) Makefile  | $(OUTPUT_DIR)
+$(OUTPUT_DIR)/$(TARGET).elf: $(OBJECTS) Makefile 
 	$(CC) $(OBJECTS) $(LDFLAGS) -o $@
 	$(SZ) $@
 
-$(OUTPUT_DIR)/%.hex: $(OUTPUT_DIR)/$(TARGET).elf | $(OUTPUT_DIR)
-	$(HEX) $< $@
+$(OUTPUT_DIR)/%.hex: $(OUTPUT_DIR)/$(TARGET).elf
+	$(HEX) $(OUTPUT_DIR)/$(TARGET).elf $@
 
-$(OUTPUT_DIR)/%.bin: $(OUTPUT_DIR)/$(TARGET).elf | $(OUTPUT_DIR)
+$(OUTPUT_DIR)/%.bin: $(OUTPUT_DIR)/$(TARGET).elf
 	$(BIN) $< $@
-	
 
 $(OUTPUT_DIR): | $(BUILD_DIR)
 	@mkdir -p $@
 
-$(OBJECTS_DIR):
+$(OBJECTS_DIR): | $(BUILD_DIR)
 	@mkdir -p $@
 
-$(LIBRARY_DIR):
+$(LIBRARY_DIR): | $(BUILD_DIR)
 	@mkdir -p $@
 
 $(BUILD_DIR):

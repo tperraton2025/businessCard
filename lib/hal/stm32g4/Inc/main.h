@@ -79,6 +79,10 @@ extern "C"
 #define SPI1_DISP_CS_GPIO_Port GPIOC
 #define DISP_NRST_Pin GPIO_PIN_6
 #define DISP_NRST_GPIO_Port GPIOB
+#define SPI_FLASH_WP_Pin GPIO_PIN_7
+#define SPI_FLASH_WP_GPIO_Port GPIOA
+#define SPI_FLASH_IO2_Pin GPIO_PIN_7
+#define SPI_FLASH_IO2_GPIO_Port GPIOA
 
   /* USER CODE BEGIN Private defines */
 

@@ -44,8 +44,7 @@ typedef struct sGpioDef
 /* USER CODE BEGIN 1 */
 
 static const sGpioDef *psExtiArr[16];
-
-static const sGpioDef sGpioDefs[] = {
+static const sGpioDef xStartGpioDefs[] = {
     {.name = "capacitive touch set",
      .port = TOUCH_SET_GPIO_Port,
      .conf = {.Pin = TOUCH_SET_Pin,
@@ -58,12 +57,12 @@ static const sGpioDef sGpioDefs[] = {
               .Mode = GPIO_MODE_IT_FALLING,
               .Pull = GPIO_PULLUP,
               .Speed = GPIO_SPEED_FREQ_HIGH}},
-/*     {.name = "capacitive touch down",
+    {.name = "capacitive touch down",
      .port = TOUCH_DOWN_GPIO_Port,
      .conf = {.Pin = TOUCH_DOWN_Pin,
               .Mode = GPIO_MODE_IT_FALLING,
               .Pull = GPIO_PULLUP,
-              .Speed = GPIO_SPEED_FREQ_HIGH}}, */
+              .Speed = GPIO_SPEED_FREQ_HIGH}},
     {.name = "IMU alert 0",
      .port = IMU_ALERT0_GPIO_Port,
      .conf = {.Pin = IMU_ALERT0_Pin,
@@ -76,15 +75,11 @@ static const sGpioDef sGpioDefs[] = {
               .Mode = GPIO_MODE_INPUT,
               .Pull = GPIO_NOPULL,
               .Speed = GPIO_SPEED_FREQ_LOW}},
-    {.name = "Flash wp pin",
-     .port = FLASH_WP_GPIO_Port,
-     .conf = {.Pin = FLASH_WP_Pin,
-              .Mode = GPIO_NOPULL,
-              .Speed = GPIO_SPEED_FREQ_LOW}},
     {.name = "LCD cs pin",
      .port = SPI1_DISP_CS_GPIO_Port,
      .conf = {.Pin = SPI1_DISP_CS_Pin,
               .Mode = GPIO_MODE_OUTPUT_PP,
+              .Pull = GPIO_NOPULL,
               .Speed = GPIO_SPEED_FREQ_HIGH}},
     {.name = "LCD dc pin",
      .port = SPI1_DISP_DC_GPIO_Port,
@@ -99,6 +94,21 @@ static const sGpioDef sGpioDefs[] = {
               .Pull = GPIO_PULLDOWN,
               .Speed = GPIO_SPEED_FREQ_LOW}}};
 
+static const sGpioDef xModifGpioDefs[] = {
+    {.name = "flash wp",
+     .port = SPI_FLASH_WP_GPIO_Port,
+     .conf = {.Pin = SPI_FLASH_WP_Pin,
+              .Mode = GPIO_MODE_OUTPUT_PP,
+              .Pull = GPIO_PULLUP,
+              .Speed = GPIO_SPEED_FREQ_HIGH}},
+    {.name = "flash qspi io 2",
+     .port = SPI_FLASH_IO2_GPIO_Port,
+     .conf = {.Pin = SPI_FLASH_IO2_Pin,
+              .Mode = GPIO_MODE_AF_PP,
+              .Alternate = GPIO_AF10_QUADSPI,
+              .Pull = GPIO_NOPULL,
+              .Speed = GPIO_SPEED_FREQ_HIGH}}};
+
 static inline uint8_t MX_ExtiIndex(uint32_t pin)
 {
   uint8_t ret = __CLZ(__RBIT(pin));
@@ -108,8 +118,10 @@ static inline uint8_t MX_ExtiIndex(uint32_t pin)
 
 static inline int32_t MX_Gpio_SanityCheck(pcsGpioDef psGpioDef)
 {
-  return (psGpioDef < sGpioDefs) ||
-         (psGpioDef > &sGpioDefs[ARRAY_DIM(sGpioDefs) - 1]);
+  return (psGpioDef <= xStartGpioDefs) &&
+             (psGpioDef >= &xStartGpioDefs[ARRAY_DIM(xStartGpioDefs) - 1]) ||
+         (psGpioDef <= xModifGpioDefs) &&
+             (psGpioDef >= &xModifGpioDefs[ARRAY_DIM(xModifGpioDefs) - 1]);
 }
 
 int32_t MX_Gpio_RegisterExti(pcsGpioDef psGpioDef)
@@ -131,15 +143,15 @@ void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   for (size_t ii = 0;
-       ii < ARRAY_DIM(sGpioDefs);
+       ii < ARRAY_DIM(xStartGpioDefs);
        ii++)
   {
-    HAL_GPIO_Init(sGpioDefs[ii].port, &sGpioDefs[ii].conf);
-    if ((GPIO_MODE_IT_RISING == sGpioDefs[ii].conf.Mode) ||
-        (GPIO_MODE_IT_FALLING == sGpioDefs[ii].conf.Mode) ||
-        (GPIO_MODE_IT_RISING_FALLING == sGpioDefs[ii].conf.Mode))
+    HAL_GPIO_Init(xStartGpioDefs[ii].port, &xStartGpioDefs[ii].conf);
+    if ((GPIO_MODE_IT_RISING == xStartGpioDefs[ii].conf.Mode) ||
+        (GPIO_MODE_IT_FALLING == xStartGpioDefs[ii].conf.Mode) ||
+        (GPIO_MODE_IT_RISING_FALLING == xStartGpioDefs[ii].conf.Mode))
     {
-      MX_Gpio_RegisterExti(&sGpioDefs[ii]);
+      MX_Gpio_RegisterExti(&xStartGpioDefs[ii]);
     }
   }
 
@@ -174,15 +186,30 @@ pcsGpioDef MX_Gpio_ByName(const char *const name)
   pcsGpioDef ret = NULL;
 
   for (size_t ii = 0;
-       ii < ARRAY_DIM(sGpioDefs);
+       ii < ARRAY_DIM(xStartGpioDefs);
        ii++)
   {
-    if (!strcmp(name, sGpioDefs[ii].name))
+    if (!strcmp(name, xStartGpioDefs[ii].name))
     {
-      ret = &sGpioDefs[ii];
+      ret = &xStartGpioDefs[ii];
       break;
     }
   }
+
+  if (!ret)
+  {
+    for (size_t ii = 0;
+         ii < ARRAY_DIM(xModifGpioDefs);
+         ii++)
+    {
+      if (!strcmp(name, xModifGpioDefs[ii].name))
+      {
+        ret = &xModifGpioDefs[ii];
+        break;
+      }
+    }
+  }
+
   return ret;
 }
 
@@ -195,5 +222,19 @@ const char *MX_Gpio_Name(pcsGpioDef psGpioDef)
   }
   return ret;
 }
+
+void MX_Gpio_Init(pcsGpioDef def)
+{
+  HAL_GPIO_Init(((struct sGpioDef *)def)->port,
+                &((struct sGpioDef *)def)->conf);
+}
+
+void MX_Gpio_DeInit(pcsGpioDef def)
+{
+  HAL_GPIO_DeInit(((struct sGpioDef *)def)->port,
+                  ((struct sGpioDef *)def)->conf.Pin);
+}
+
+
 
 /* USER CODE END 2 */

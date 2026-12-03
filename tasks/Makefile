@@ -1,8 +1,8 @@
 # C sources
 C_SOURCES += \
 tasks/taskSys.c \
-tasks/interTask.c \
-tasks/logger.c \
+tasks/inter/inter.c \
+tasks/inter/logger.c \
 
 # C includes
 C_INCLUDES +=  	\
@@ -14,6 +14,7 @@ endif
 
 ifdef ENABLE_FLASH
 include tasks/flash/Makefile
+include tasks/logger/Makefile
 endif
 
 ifdef ENABLE_MP3

@@ -42,6 +42,7 @@ extern "C"
   /* USER CODE END Private defines */
 
   void MX_GPIO_Init(void);
+  void MX_GPIO_DeInit(void);
 
   /* USER CODE BEGIN Prototypes */
 
@@ -52,6 +53,7 @@ extern "C"
   int32_t MX_Gpio_RegisterExti(pcsGpioDef pcsGpioDef);
 
   void MX_GPIO_EXTI_Callback(pcsGpioDef pcsGpioDef);
+  void MX_Gpio_Init(pcsGpioDef def);
   /* USER CODE END Prototypes */
 
 #ifdef __cplusplus

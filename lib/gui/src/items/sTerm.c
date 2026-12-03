@@ -88,7 +88,6 @@ static int32_t iTerminalParseString(psTerm psTerm,
                                     const struct sString *const psStr)
 {
     int32_t ret = iStringSanityCheck(psStr);
-    assert(0U == uiStringLen(psTerm->sString));
 
     if (!ret)
     {

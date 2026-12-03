@@ -22,7 +22,6 @@ void vi2sTask_SendPacket(struct sPcmReq *ps_req,
                          int16_t *i16_data,
                          uint32_t u32_len);
 
-
-BaseType_t i32TaskI2s_SendCmd(uint16_t u16_cmd);
+BaseType_t i32TaskI2s_SendCmd(uint16_t u16_cmd, void *data);
 
 #endif

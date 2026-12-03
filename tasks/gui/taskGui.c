@@ -50,7 +50,7 @@ static void guiTask_loop(void const *argument)
     for (;;)
     {
         sTaskMsg msg;
-        iRunnerReceive(runner_gui, &msg);
+        iRunnerReceive(runner_gui, &msg, HAL_MAX_DELAY);
 
         iGuiTick();
         // iGuiSwitchItem(actTerm);
@@ -85,7 +85,8 @@ uint32_t uiLogPostGui(const struct sLogMsg *const log)
 {
     while (!runner_gui)
     {
-        osDelay(100);
+        vTaskDelay(5);
     }
-    return iRunnerPost(runner_gui, log, eTASK_MSG_LOG);
+    assert(iRunnerPost(runner_gui, log, eTASK_MSG_LOG));
+    return pdPASS;
 }

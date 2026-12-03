@@ -3,6 +3,8 @@
 
 #include <taskGui.h>
 #include <taskSys.h>
+#include <task_Logger.h>
+#include <task_ExtFlash.h>
 
 #ifdef ENABLE_IMU
 #include <taskImu.h>

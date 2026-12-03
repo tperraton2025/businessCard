@@ -10,16 +10,14 @@
 #include <task_i2s.h>
 
 #include <core_util.h>
+#include <task_ExtFlash.h>
 
 #include <minimp3.h>
 
 typedef struct
 {
     osMessageQId mp3_queue;
-    uint16_t mp3_cmd;
-    mp3dec_t pmp3_dec;
-    mp3dec_frame_info_t mp3_info;
-} sAttr_Mp3;
+} sAttrMp3; 
 
 void taskMp3_Loop(const void *);
 
@@ -32,22 +30,25 @@ static psRun runner_mp3;
 
 void mp3Task_Init(void)
 {
-    runner_mp3 = psRunNew(&ps_DefMp3, sizeof(sAttr_Mp3));
-
-    sAttr_Mp3 *atr = (sAttr_Mp3 *)pv_attr(runner_mp3);
-
-    iTaskMsgQueue(&atr->mp3_queue, 4, sizeof(uint16_t));
+    runner_mp3 = psRunNew(&ps_DefMp3, 0);
 }
 
 void taskMp3_Loop(const void *arg)
 {
-    sAttr_Mp3 *atr = (sAttr_Mp3 *)pv_attr(runner_mp3);
+    vAwaitFlashReady();
 
     for (;;)
     {
-        xQueueReceive(atr->mp3_queue, &atr->mp3_cmd, (TickType_t)HAL_MAX_DELAY);
-        // vMp3task_fopen("0:/alarm.mp3");
+        sTaskMsg msg;
+        iRunnerReceive(runner_mp3, &msg, HAL_MAX_DELAY);
+        vMp3task_fopen("0:/separator.mp3");
+        vMp3task_fopen("0:/torgue1.mp3");
+        vMp3task_fopen("0:/torgue2.mp3");
+        vMp3task_fopen("0:/victory.mp3");
+        vMp3task_fopen("0:/alarm2.mp3");
         vMp3task_fopen("0:/augh16k.mp3");
+        vLogFlash(__FILE__, eLOG_LEVEL_NONE, xTaskGetTickCount());
+        vLogFlash("0:/alarm.mp3", eLOG_LEVEL_NONE, xTaskGetTickCount());
     }
 }
 
@@ -55,8 +56,8 @@ BaseType_t i32TaskMp3_SendCmd(uint16_t mp3_cmd)
 {
     if (ps_thread(runner_mp3))
     {
-        return xQueueSend(((sAttr_Mp3 *)pv_attr(runner_mp3))->mp3_queue,
-                          &mp3_cmd, 0);
+        assert(iRunnerPost(runner_mp3, NULL, mp3_cmd));
+        return pdPASS;
     }
     else
     {

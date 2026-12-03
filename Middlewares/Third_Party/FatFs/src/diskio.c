@@ -12,9 +12,10 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "diskio.h"
+#include "core_assert.h"
 #include "ff_gen_drv.h"
 
-#if defined ( __GNUC__ )
+#if defined(__GNUC__)
 #ifndef __weak
 #define __weak __attribute__((weak))
 #endif
@@ -23,18 +24,18 @@
 /* Private typedef -----------------------------------------------------------*/
 /* Private define ------------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
-extern Disk_drvTypeDef  disk;
+extern Disk_drvTypeDef disk;
 
 /* Private function prototypes -----------------------------------------------*/
 /* Private functions ---------------------------------------------------------*/
 
 /**
-  * @brief  Gets Disk Status
-  * @param  pdrv: Physical drive number (0..)
-  * @retval DSTATUS: Operation status
-  */
-DSTATUS disk_status (
-	BYTE pdrv		/* Physical drive number to identify the drive */
+ * @brief  Gets Disk Status
+ * @param  pdrv: Physical drive number (0..)
+ * @retval DSTATUS: Operation status
+ */
+DSTATUS disk_status(
+    BYTE pdrv /* Physical drive number to identify the drive */
 )
 {
   DSTATUS stat;
@@ -44,17 +45,17 @@ DSTATUS disk_status (
 }
 
 /**
-  * @brief  Initializes a Drive
-  * @param  pdrv: Physical drive number (0..)
-  * @retval DSTATUS: Operation status
-  */
-DSTATUS disk_initialize (
-	BYTE pdrv				/* Physical drive nmuber to identify the drive */
+ * @brief  Initializes a Drive
+ * @param  pdrv: Physical drive number (0..)
+ * @retval DSTATUS: Operation status
+ */
+DSTATUS disk_initialize(
+    BYTE pdrv /* Physical drive nmuber to identify the drive */
 )
 {
   DSTATUS stat = RES_OK;
 
-  if(disk.is_initialized[pdrv] == 0)
+  if (disk.is_initialized[pdrv] == 0)
   {
     disk.is_initialized[pdrv] = 1;
     stat = disk.drv[pdrv]->disk_initialize(disk.lun[pdrv]);
@@ -63,18 +64,18 @@ DSTATUS disk_initialize (
 }
 
 /**
-  * @brief  Reads Sector(s)
-  * @param  pdrv: Physical drive number (0..)
-  * @param  *buff: Data buffer to store read data
-  * @param  sector: Sector address (LBA)
-  * @param  count: Number of sectors to read (1..128)
-  * @retval DRESULT: Operation result
-  */
-DRESULT disk_read (
-	BYTE pdrv,		/* Physical drive nmuber to identify the drive */
-	BYTE *buff,		/* Data buffer to store read data */
-	DWORD sector,	        /* Sector address in LBA */
-	UINT count		/* Number of sectors to read */
+ * @brief  Reads Sector(s)
+ * @param  pdrv: Physical drive number (0..)
+ * @param  *buff: Data buffer to store read data
+ * @param  sector: Sector address (LBA)
+ * @param  count: Number of sectors to read (1..128)
+ * @retval DRESULT: Operation result
+ */
+DRESULT disk_read(
+    BYTE pdrv,    /* Physical drive nmuber to identify the drive */
+    BYTE *buff,   /* Data buffer to store read data */
+    DWORD sector, /* Sector address in LBA */
+    UINT count    /* Number of sectors to read */
 )
 {
   DRESULT res;
@@ -84,19 +85,19 @@ DRESULT disk_read (
 }
 
 /**
-  * @brief  Writes Sector(s)
-  * @param  pdrv: Physical drive number (0..)
-  * @param  *buff: Data to be written
-  * @param  sector: Sector address (LBA)
-  * @param  count: Number of sectors to write (1..128)
-  * @retval DRESULT: Operation result
-  */
+ * @brief  Writes Sector(s)
+ * @param  pdrv: Physical drive number (0..)
+ * @param  *buff: Data to be written
+ * @param  sector: Sector address (LBA)
+ * @param  count: Number of sectors to write (1..128)
+ * @retval DRESULT: Operation result
+ */
 #if _USE_WRITE == 1
-DRESULT disk_write (
-	BYTE pdrv,		/* Physical drive nmuber to identify the drive */
-	const BYTE *buff,	/* Data to be written */
-	DWORD sector,		/* Sector address in LBA */
-	UINT count        	/* Number of sectors to write */
+DRESULT disk_write(
+    BYTE pdrv,        /* Physical drive nmuber to identify the drive */
+    const BYTE *buff, /* Data to be written */
+    DWORD sector,     /* Sector address in LBA */
+    UINT count        /* Number of sectors to write */
 )
 {
   DRESULT res;
@@ -107,17 +108,17 @@ DRESULT disk_write (
 #endif /* _USE_WRITE == 1 */
 
 /**
-  * @brief  I/O control operation
-  * @param  pdrv: Physical drive number (0..)
-  * @param  cmd: Control code
-  * @param  *buff: Buffer to send/receive control data
-  * @retval DRESULT: Operation result
-  */
+ * @brief  I/O control operation
+ * @param  pdrv: Physical drive number (0..)
+ * @param  cmd: Control code
+ * @param  *buff: Buffer to send/receive control data
+ * @retval DRESULT: Operation result
+ */
 #if _USE_IOCTL == 1
-DRESULT disk_ioctl (
-	BYTE pdrv,		/* Physical drive nmuber (0..) */
-	BYTE cmd,		/* Control code */
-	void *buff		/* Buffer to send/receive control data */
+DRESULT disk_ioctl(
+    BYTE pdrv, /* Physical drive nmuber (0..) */
+    BYTE cmd,  /* Control code */
+    void *buff /* Buffer to send/receive control data */
 )
 {
   DRESULT res;
@@ -128,14 +129,28 @@ DRESULT disk_ioctl (
 #endif /* _USE_IOCTL == 1 */
 
 /**
-  * @brief  Gets Time from RTC
-  * @param  None
-  * @retval Time in DWORD
-  */
-__weak DWORD get_fattime (void)
+ * @brief  Gets Time from RTC
+ * @param  None
+ * @retval Time in DWORD
+ */
+__weak DWORD get_fattime(void)
 {
   return 0;
 }
 
-/************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
+const char *const pcsStrCmd[] = {"CTRL_SYNC",
+                                 "GET_SECTOR_COUNT",
+                                 "GET_SECTOR_SIZE",
+                                 "GET_BLOCK_SIZE",
+                                 "CTRL_TRIM",
+                                 "CTRL_POWER",
+                                 "CTRL_LOCK",
+                                 "CTRL_EJECT",
+                                 "CTRL_FORMAT"};
 
+const char *strCmd(uint8_t index)
+{
+  assert(index < sizeof(pcsStrCmd));
+  return pcsStrCmd[index];
+}
+/************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/

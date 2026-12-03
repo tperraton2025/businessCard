@@ -1,6 +1,6 @@
 #include <ff.h>
 
-static const char *ff_fb[] = {
+static const char *const ff_fb[] = {
 	"FR_OK",				  /* (0) Succeeded */
 	"FR_DISK_ERR",			  /* (1) A hard error occurred in the low level disk I/O layer */
 	"FR_INT_ERR",			  /* (2) Assertion failed */
@@ -23,6 +23,7 @@ static const char *ff_fb[] = {
 	"FR_INVALID_PARAMETER"	  /* (19) Given parameter is invalid */
 };
 
-const char *const fr_str(const FRESULT res) {
+const char *const fr_str(const FRESULT res)
+{
 	return ff_fb[res];
 }

@@ -5,6 +5,7 @@
 
 #include <taskGui.h>
 #include <taskSys.h>
+#include <task_ExtFlash.h>
 #include <task_Mp3.h>
 #include <task_i2s.h>
 
@@ -18,23 +19,23 @@ typedef struct
     pcsGpioDef touchSet;
     pcsGpioDef touchUp;
     pcsGpioDef touchDown;
-} sAttr_Sys;
+} sAttrSys; 
 
 void sysTask_Loop(const void *);
 
 const osThreadDef_t ps_DefSys = {.name = "startSystCtl",
                                  .pthread = sysTask_Loop,
-                                 .tpriority = osPriorityHigh,
+                                 .tpriority = osPriorityRealtime,
                                  .instances = 0,
                                  .stacksize = 192U};
 
-static psRun runner;
+static psRun runner_sys;
 
 void sysTask_Init(void)
 {
-    runner = psRunNew(&ps_DefSys, sizeof(sAttr_Sys));
+    runner_sys = psRunNew(&ps_DefSys, sizeof(sAttrSys)); 
 
-    sAttr_Sys *atr = (sAttr_Sys *)pv_attr(runner);
+    sAttrSys *atr = (sAttrSys *)pv_attr(runner_sys); 
 
     osMessageQDef(touchQueue, 8, pcsGpioDef);
     atr->psQueue_Touch = osMessageCreate(osMessageQ(touchQueue), NULL);
@@ -47,7 +48,7 @@ void sysTask_Init(void)
 
 void sysTask_Loop(const void *arg)
 {
-    sAttr_Sys *atr = (sAttr_Sys *)pv_attr(runner);
+    sAttrSys *atr = (sAttrSys *)pv_attr(runner_sys); 
 
     for (;;)
     {
@@ -58,17 +59,24 @@ void sysTask_Loop(const void *arg)
         {
             if (atr->touchSet == gpioDef)
             {
-                i32TaskMp3_SendCmd(SYS_CMD_PAUSE_REPLAY);
+                vtask_ExtFlashEject();
+                i32TaskMp3_SendCmd(eTASK_CMD_PAUSE_REPLAY);
             }
             else if (atr->touchDown == gpioDef)
             {
-                i32TaskI2s_SendCmd(SYS_CMD_VOL_DOWN);
+                i32TaskI2s_SendCmd(eTASK_CMD_VOL_DOWN, NULL);
             }
             else if (atr->touchUp == gpioDef)
             {
-                i32TaskI2s_SendCmd(SYS_CMD_VOL_UP);
+                i32TaskI2s_SendCmd(eTASK_CMD_VOL_UP, NULL);
             }
 
+            vLogFlash(__FILE__,
+                      eLOG_LEVEL_INFO,
+                      0);
+            vLogFlash(HD_Gpio_Name(gpioDef),
+                      eLOG_LEVEL_INFO,
+                      0);
             vLog(HD_Gpio_Name(gpioDef),
                  eLOG_LEVEL_INFO,
                  0);
@@ -82,7 +90,7 @@ void sysTask_Loop(const void *arg)
 
 void HD_GPIO_EXTI_Callback(pcsGpioDef pcsGpioDef)
 {
-    sAttr_Sys *atr = (sAttr_Sys *)pv_attr(runner);
+    sAttrSys *atr = (sAttrSys *)pv_attr(runner_sys); 
 
     xQueueSendFromISR(atr->psQueue_Touch,
                       &pcsGpioDef,

@@ -33,15 +33,18 @@
 /* USER CODE BEGIN DECL */
 
 /* Includes ------------------------------------------------------------------*/
-#include <ff.h>
 #include "ff_gen_drv.h"
 #include <HD_ExtFlash.h>
+#include <core_assert.h>
+#include <ff.h>
 #include <task_ExtFlash.h>
+#include <usb_device.h>
 
 #include <stdio.h>
 #include <string.h>
 
 /* Private typedef -----------------------------------------------------------*/
+#define SECTOR_LU(_sec) ((_sec)*_MAX_SS)
 /* Private define ------------------------------------------------------------*/
 
 /* Private variables ---------------------------------------------------------*/
@@ -122,13 +125,11 @@ DRESULT USER_read(
 )
 {
   /* USER CODE BEGIN READ */
-  iExtFlash_Rdata(sector * _MAX_SS,
-                  buff,
-                  count * _MAX_SS);
-  while (!HD_Flash_Ready())
-  {
-  }
-  return RES_OK;
+  int32_t ret = iExtFlash_Rdata(SECTOR_LU(sector),
+                                buff,
+                                count * _MAX_SS);
+  assert(ret == RES_OK);
+  return ret;
   /* USER CODE END READ */
 }
 
@@ -149,11 +150,13 @@ DRESULT USER_write(
 )
 {
   /* USER CODE BEGIN WRITE */
-  iExtFlash_Wdata(sector * _MAX_SS,
-                  buff,
-                  count * _MAX_SS);
+  int32_t ret = iExtFlash_Wdata(sector * _MAX_SS,
+                                buff,
+                                count * _MAX_SS);
+
+  ret = ret == 0 ? RES_OK : RES_ERROR;
   /* USER CODE HERE */
-  return RES_OK;
+  return ret;
   /* USER CODE END WRITE */
 }
 #endif /* _USE_WRITE == 1 */
@@ -177,12 +180,32 @@ DRESULT USER_ioctl(
   switch (cmd)
   {
   case GET_SECTOR_SIZE:
-    *((WORD *)buff) = _MAX_SS;
+  {
+    *((WORD *)buff) = 4096U;
     break;
-
+  }
+  case GET_SECTOR_COUNT:
+  {
+    *((DWORD *)buff) = 512U;
+    break;
+  }
+  case GET_BLOCK_SIZE:
+  {
+    *((DWORD *)buff) = 65535U;
+    break;
+  }
+  case CTRL_SYNC:
+  {
+    HD_Flash_Wip();
+    while (!HD_Flash_Ready())
+    {
+    }
+    break;
+  }
   default:
     break;
   }
+
   return res;
   /* USER CODE END IOCTL */
 }
