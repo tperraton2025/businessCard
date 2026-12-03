@@ -3,8 +3,8 @@
 
 #define PIXELS_BUF_SIZE (1024 * 3)
 
-void guiTask_Init(void);
-void guiTask_Free(void);
+void vGuiTask_Init(void);
+void vGuiTask_Free(void);
 
 
 #endif

@@ -18,12 +18,12 @@
 
 sAttrFlash *attrFlash(void);
 
-int32_t iExtFlash_EnableWrite()
+int32_t iTaskFlash_EnableWrite()
 {
     return HD_Flash_WEn();
 }
 
-int32_t iExtFlash_Init()
+int32_t iTaskFlash_Init()
 {
     if (!HD_Flash_Init())
     {
@@ -45,7 +45,7 @@ int32_t iExtFlash_Init()
     return 0;
 }
 
-int32_t iExtFlash_Wait(void)
+int32_t iTaskFlash_Wait(void)
 {
     while (!HD_Flash_Ready())
     {
@@ -53,22 +53,22 @@ int32_t iExtFlash_Wait(void)
     HD_Flash_Wip();
 }
 
-int32_t iExtFlash_ForbiddenSectors(uint32_t u32_addr)
+int32_t iTaskFlash_ForbiddenSectors(uint32_t u32_addr)
 {
     int32_t ret = (0x1e0000 < u32_addr) && (0x1fffff > u32_addr);
     return ret;
 }
 
-int32_t iExtFlash_EraseSect(uint32_t u32_addr)
+int32_t iTaskFlash_EraseSect(uint32_t u32_addr)
 {
     int32_t ret = 0;
     runtime_init();
     runtime_start();
 
-    iExtFlash_EnableWrite();
-    iExtFlash_Wait();
+    iTaskFlash_EnableWrite();
+    iTaskFlash_Wait();
     HD_Flash_EraseSector(u32_addr);
-    iExtFlash_Wait();
+    iTaskFlash_Wait();
     HD_Flash_WaitEraseCplt(u32_addr);
 
     runtime_stop();
@@ -76,13 +76,13 @@ int32_t iExtFlash_EraseSect(uint32_t u32_addr)
     return ret;
 }
 
-int32_t iExtFlash_Wdata(uint32_t u32_addr,
+int32_t iTaskFlash_Wdata(uint32_t u32_addr,
                         const uint8_t *u8_data,
                         uint16_t u16_len)
 {
     int32_t ret = 0;
 
-    /*iExtFlash_EraseSect(u32_addr);*/
+    /*iTaskFlash_EraseSect(u32_addr);*/
 
     uint32_t buffLen = HD_Flash_BufferLen();
 
@@ -94,12 +94,12 @@ int32_t iExtFlash_Wdata(uint32_t u32_addr,
 
         // tryagain:
 
-        iExtFlash_EnableWrite();
+        iTaskFlash_EnableWrite();
 
         ret = HD_Flash_Wdata(u32_addr + ii,
                              u8_data + ii,
                              txLen);
-        iExtFlash_Wait();
+        iTaskFlash_Wait();
 
         if (HD_Flash_CheckRead(u32_addr + ii, u8_data + ii))
         {
@@ -111,7 +111,7 @@ int32_t iExtFlash_Wdata(uint32_t u32_addr,
     return ret;
 }
 
-int32_t iExtFlash_Rdata(uint32_t u32_addr,
+int32_t iTaskFlash_Rdata(uint32_t u32_addr,
                         uint8_t *u8_data,
                         uint16_t u16_len)
 {
@@ -122,7 +122,7 @@ int32_t iExtFlash_Rdata(uint32_t u32_addr,
                           u16_len);
 }
 
-int32_t iExtFlash_Wdata_DMA(uint32_t u32_addr,
+int32_t iTaskFlash_Wdata_DMA(uint32_t u32_addr,
                             const uint8_t *u8_data,
                             uint16_t u16_len)
 {
@@ -132,7 +132,7 @@ int32_t iExtFlash_Wdata_DMA(uint32_t u32_addr,
          ii < u16_len && !ret;
          ii += buffLen)
     {
-        iExtFlash_EnableWrite();
+        iTaskFlash_EnableWrite();
 
         ret = HD_Flash_Wdata_DMA(u32_addr + ii,
                                  u8_data + ii,
@@ -143,12 +143,12 @@ int32_t iExtFlash_Wdata_DMA(uint32_t u32_addr,
                         NULL,
                         HAL_MAX_DELAY);
 
-        iExtFlash_Wait();
+        iTaskFlash_Wait();
     }
     return ret;
 }
 
-int32_t iExtFlash_Rdata_DMA(uint32_t u32_addr,
+int32_t iTaskFlash_Rdata_DMA(uint32_t u32_addr,
                             uint8_t *u8_data,
                             uint16_t u16_len)
 {

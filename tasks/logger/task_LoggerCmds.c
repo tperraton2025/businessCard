@@ -40,7 +40,7 @@ uint32_t i32_TaskLog_Init(void)
     return ret;
 }
 
-uint32_t uiLogFlashDeInit(void)
+int32_t i32_LogFlashDeInit(void)
 {
     osSemaphoreWait(attrLog()->startSem, HAL_MAX_DELAY);
     assert(FR_OK == f_sync(attrLog()->logFile));
@@ -107,7 +107,7 @@ int32_t i32_TaskLog_AppendToFile(const struct sLogMsg *const log)
     return ret == 0;
 }
 
-int32_t uiLogSaveFile(void)
+int32_t i32_LogSaveFile(void)
 {
     int32_t ret = f_sync(attrLog()->logFile);
     attrLog()->logVolume = 0;

@@ -54,7 +54,7 @@ void vMp3task_fopen(const char *fname)
     mp3Data = calloc(1, MINIMP3_FILE_WINDOW);
     f_read(mp3File, mp3Data, MINIMP3_FILE_WINDOW, &mp3Len);
 
-    psPcmReq psPcmReq = psPcmRequest();
+    psPcmReq psPcmReq = psPcm();
     assert(psPcmReq);
 
     mp3dec_init(&mp3Dec);
@@ -66,7 +66,7 @@ void vMp3task_fopen(const char *fname)
         samples = mp3dec_decode_frame(&mp3Dec,
                                       mp3Ptr,
                                       mp3Len,
-                                      pi16_pcm(psPcmReq),
+                                      pi16PcmData(psPcmReq),
                                       &mp3Info);
 
         if (mp3SamRate != mp3Info.hz >> 1)
@@ -87,7 +87,7 @@ void vMp3task_fopen(const char *fname)
         if (samples)
         {
             vi2sTask_SendPacket(psPcmReq,
-                                pi16_pcm(psPcmReq),
+                                pi16PcmData(psPcmReq),
                                 samples);
         }
 
@@ -95,7 +95,7 @@ void vMp3task_fopen(const char *fname)
 
     f_close(mp3File);
     free(mp3Data);
-    vPcmRequestFree(psPcmReq);
+    vPcmFree(psPcmReq);
 
 noFile:
     vRunPostLowestFreeHeap();

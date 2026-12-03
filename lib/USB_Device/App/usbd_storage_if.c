@@ -234,7 +234,7 @@ int8_t STORAGE_Read_FS(uint8_t lun,
                        uint16_t blk_len)
 {
   /* USER CODE BEGIN 6 */
-  iExtFlash_Rdata(blk_addr * STORAGE_BLK_SIZ,
+  iTaskFlash_Rdata(blk_addr * STORAGE_BLK_SIZ,
                   buf,
                   blk_len * STORAGE_BLK_SIZ);
   while (!HD_Flash_Ready())
@@ -256,7 +256,7 @@ int8_t STORAGE_Write_FS(uint8_t lun,
 {
   /* USER CODE BEGIN 7 */
 
-  iExtFlash_Wdata(blk_addr * STORAGE_BLK_SIZ,
+  iTaskFlash_Wdata(blk_addr * STORAGE_BLK_SIZ,
                   buf,
                   blk_len * STORAGE_BLK_SIZ);
 

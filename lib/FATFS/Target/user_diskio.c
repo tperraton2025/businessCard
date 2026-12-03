@@ -125,7 +125,7 @@ DRESULT USER_read(
 )
 {
   /* USER CODE BEGIN READ */
-  int32_t ret = iExtFlash_Rdata(SECTOR_LU(sector),
+  int32_t ret = iTaskFlash_Rdata(SECTOR_LU(sector),
                                 buff,
                                 count * _MAX_SS);
   assert(ret == RES_OK);
@@ -150,7 +150,7 @@ DRESULT USER_write(
 )
 {
   /* USER CODE BEGIN WRITE */
-  int32_t ret = iExtFlash_Wdata(sector * _MAX_SS,
+  int32_t ret = iTaskFlash_Wdata(sector * _MAX_SS,
                                 buff,
                                 count * _MAX_SS);
 

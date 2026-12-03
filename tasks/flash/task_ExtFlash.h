@@ -16,23 +16,23 @@ void flashTask_Init(void);
 
 void vtask_ExtFlashEject(void);
 
-int32_t iExtFlash_Rdata(uint32_t u32_addr,
+int32_t iTaskFlash_Rdata(uint32_t u32_addr,
                         uint8_t *u8_data,
                         uint16_t u16_len);
-int32_t iExtFlash_Wdata(uint32_t u32_addr,
+int32_t iTaskFlash_Wdata(uint32_t u32_addr,
                         const uint8_t *u8_data,
                         uint16_t u16_len);
 
-int32_t iExtFlash_Rdata_DMA(uint32_t u32_addr,
+int32_t iTaskFlash_Rdata_DMA(uint32_t u32_addr,
                             uint8_t *u8_data,
                             uint16_t u16_len);
-int32_t iExtFlash_Wdata_DMA(uint32_t u32_addr,
+int32_t iTaskFlash_Wdata_DMA(uint32_t u32_addr,
                             const uint8_t *u8_data,
                             uint16_t u16_len);
-int32_t iExtFlash_Wait(void);
+int32_t iTaskFlash_Wait(void);
 
-int32_t iExtFlash_Init(void);
-int32_t iExtFlashTask_EnableWrite(void);
+int32_t iTaskFlash_Init(void);
+int32_t iTaskFlashTask_EnableWrite(void);
 
 void vAwaitFlashReady();
 

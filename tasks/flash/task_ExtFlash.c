@@ -62,7 +62,7 @@ void vExtFlashTask_Loop(void const *argument)
 
     MX_FATFS_Init();
 
-    iExtFlash_Init();
+    iTaskFlash_Init();
 
     vExtFlashTask_OpenUSB();
     xTaskNotifyWait(TASK_NOTIFY_EJECT,

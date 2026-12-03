@@ -119,7 +119,7 @@ void MX_FREERTOS_Init(void)
   flashTask_Init();
 #endif
 
-  guiTask_Init(); 
+  vGuiTask_Init(); 
   sysTask_Init();
 
 #ifdef ENABLE_IMU

@@ -15,26 +15,26 @@
 
 #define GUI_MESSAGE_QUEUE_SIZE (8)
 
-static void guiTask_loop(void const *argument);
+static void vGuiTask_loop(void const *argument);
 
 static psRun runner_gui = NULL;
 const osThreadDef_t psDefGui = {.name = "taskGui",
-                                .pthread = guiTask_loop,
+                                .pthread = vGuiTask_loop,
                                 .tpriority = osPriorityRealtime,
                                 .instances = 0,
                                 .stacksize = 2048};
 
-void guiTask_Init(void)
+void vGuiTask_Init(void)
 {
     runner_gui = psRunNew(&psDefGui, 0);
 }
 
-void guiTask_Free(void)
+void vGuiTask_Free(void)
 {
     vRunnerFree(runner_gui);
 }
 
-static void guiTask_loop(void const *argument)
+static void vGuiTask_loop(void const *argument)
 {
     assert(!iGuiInit(psSt7789p3,
                      iSt7789p3Init,

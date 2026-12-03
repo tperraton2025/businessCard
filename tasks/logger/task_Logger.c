@@ -13,15 +13,9 @@
 
 int32_t i32_TaskLog_DumpFile(void);
 int32_t i32_TaskLog_Init(void);
-int32_t uiLogSaveFile(void);
+int32_t i32_LogSaveFile(void);
 
-uint32_t uiLogToFile(const struct sLogMsg *const log);
-
-uint32_t uiLogFlashDeInit(void);
 int32_t i32_LogTaskHandleMsg(sTaskMsg *msg);
-
-void vExtLogTask_OpenUSB(void);
-void vExtLogTask_CloseUSB(void);
 
 #define SFS_MESSAGE_QUEUE_SIZE (8)
 #define SFS_FILE_HANDLES (8)
@@ -77,7 +71,7 @@ void vLogTask_Loop(void const *argument)
         }
         if (attrLog()->logVolume > TASK_LOG_FS_THRESH)
         {
-
+            i32_LogSaveFile();
         }
     }
 }

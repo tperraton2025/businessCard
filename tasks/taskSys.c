@@ -39,7 +39,7 @@ void sysTask_Init(void)
 
     osMessageQDef(touchQueue, 8, pcsGpioDef);
     atr->psQueue_Touch = osMessageCreate(osMessageQ(touchQueue), NULL);
-    atr->ps_pcm_req = psPcmRequest();
+    atr->ps_pcm_req = psPcm();
 
     atr->touchDown = HD_Gpio_ByName("capacitive touch down");
     atr->touchSet = HD_Gpio_ByName("capacitive touch set");

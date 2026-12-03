@@ -28,7 +28,7 @@ typedef struct pcmBuffer
     int16_t data[PCM_MAX_SAMPLES];
 } pcmBuffer_t;
 
-typedef struct sAttrI2s 
+typedef struct sAttrI2s
 {
     osMessageQId i2sTxQueue;
 
@@ -36,23 +36,17 @@ typedef struct sAttrI2s
     pcmBuffer_t *buff[I2S_RUNNER_PCM_CNT];
     uint16_t i2sSoundAmp;
     uint16_t i2sSoundRed;
-} sAttrI2s; 
+} sAttrI2s;
 
-psPcmReq psPcmRequest(void)
+psPcmReq psPcm(void)
 {
     psPcmReq psPcm = calloc(1, sizeof(struct sPcmReq));
-
     if (!psPcm)
-    {
         return NULL;
-    }
 
     psPcm->i16_data = calloc(1, FRAME_SAMPLES_CNT);
-
     if (!psPcm->i16_data)
-    {
         free(psPcm);
-    }
 
     psPcm->task = xTaskGetCurrentTaskHandle();
     psPcm->u32_samples = FRAME_SAMPLES_CNT;
@@ -60,7 +54,7 @@ psPcmReq psPcmRequest(void)
     return psPcm;
 }
 
-void vPcmRequestFree(psPcmReq psPcmReq)
+void vPcmFree(psPcmReq psPcmReq)
 {
     if (psPcmReq)
     {
@@ -69,12 +63,7 @@ void vPcmRequestFree(psPcmReq psPcmReq)
     }
 }
 
-int16_t *pi16_pcm(psPcmReq req)
+int16_t *pi16PcmData(psPcmReq req)
 {
     return req->i16_data;
-}
-
-void v_Clearpcm(psPcmReq req)
-{
-    memset(req->i16_data, 0, req->u32_samples);
 }
